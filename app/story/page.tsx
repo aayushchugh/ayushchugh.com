@@ -13,7 +13,7 @@ const ogImage = {
 	url: "https://cdn.ayushchugh.com/open-graph/business-card.png",
 	width: 1200,
 	height: 630,
-	alt: "Ayush Chugh — Full Stack Developer and Team Lead",
+	alt: "Ayush Chugh — Software Engineer and Team Lead",
 };
 
 export const metadata: Metadata = {
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 		"Developer from Punjab",
 		"Chandigarh Developer",
 		"Learn to Code Story",
-		"Full Stack Developer Journey",
+		"Software Engineer Journey",
 		"Team Lead Developer India",
 		"Avenue Ticketing",
 		"Software Engineer Biography",
@@ -89,7 +89,7 @@ export default function StoryPage() {
 			"@type": "Person",
 			name: "Ayush Chugh",
 			url: "https://ayushchugh.com",
-			jobTitle: "Team Lead / Full Stack Developer",
+			jobTitle: "Team Lead / Software Engineer",
 			address: {
 				"@type": "PostalAddress",
 				addressLocality: "Chandigarh",
@@ -121,7 +121,6 @@ export default function StoryPage() {
 			<h1 className='font-medium text-2xl mb-6 tracking-tight font-["monospace"]'>
 				My Story 📖
 			</h1>
-			<p className="sr-only">{storyDescription}</p>
 
 			<div className="prose prose-neutral dark:prose-invert">
 				<p>

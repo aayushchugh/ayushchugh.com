@@ -81,7 +81,7 @@ export function generateSEOMetadata({
 // Common keywords across the site
 export const commonKeywords = [
 	"Ayush Chugh",
-	"Full Stack Developer",
+	"Software Engineer",
 	"Web Developer",
 	"React",
 	"Next.js",

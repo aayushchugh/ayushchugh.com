@@ -10,30 +10,28 @@ import ExperienceCounter from "./components/experience-counter";
 
 export const metadata: Metadata = {
 	metadataBase: new URL("https://ayushchugh.com"),
-	title: "Ayush Chugh - Full Stack Developer from India",
+	title: "Ayush Chugh - Software Engineer from India",
 	description:
-		"Ayush Chugh is a Full Stack Web Developer from Chandigarh, India specializing in React, Next.js, TypeScript & Node.js. Team Lead at Avenue Ticketing.",
+		"Ayush Chugh is a Software Engineer from Chandigarh, India specializing in React, Next.js, TypeScript & Node.js. Team Lead at Avenue Ticketing.",
 	keywords: [
 		"Ayush Chugh",
-		"Full Stack Developer",
+		"Software Engineer",
 		"Web Developer",
 		"React Developer",
 		"Next.js Developer",
 		"TypeScript Developer",
 		"Node.js Developer",
-		"Software Engineer",
 		"India Developer",
 		"Chandigarh Developer",
-		"Freelance Developer India",
 		"Portfolio",
 	],
 	alternates: {
 		canonical: "/",
 	},
 	openGraph: {
-		title: "Ayush Chugh - Full Stack Developer from India",
+		title: "Ayush Chugh - Software Engineer from India",
 		description:
-			"Full Stack Web Developer from Chandigarh, India specializing in React, Next.js, TypeScript & Node.js. Team Lead at Avenue Ticketing.",
+			"Software Engineer from Chandigarh, India specializing in React, Next.js, TypeScript & Node.js. Team Lead at Avenue Ticketing.",
 		url: "https://ayushchugh.com",
 		siteName: "Ayush Chugh's Portfolio",
 		images: [
@@ -41,16 +39,16 @@ export const metadata: Metadata = {
 				url: "https://cdn.ayushchugh.com/open-graph/business-card.png",
 				width: 1200,
 				height: 630,
-				alt: "Ayush Chugh - Full Stack Developer Portfolio",
+				alt: "Ayush Chugh - Software Engineer Portfolio",
 			},
 		],
 		type: "website",
 	},
 	twitter: {
 		card: "summary_large_image",
-		title: "Ayush Chugh - Full Stack Developer from India",
+		title: "Ayush Chugh - Software Engineer from India",
 		description:
-			"Full Stack Web Developer from Chandigarh, India specializing in React, Next.js, TypeScript & Node.js. Team Lead at Avenue Ticketing.",
+			"Software Engineer from Chandigarh, India specializing in React, Next.js, TypeScript & Node.js. Team Lead at Avenue Ticketing.",
 		images: ["https://cdn.ayushchugh.com/open-graph/business-card.png"],
 		creator: "@aayushchugh",
 		site: "@aayushchugh",
@@ -64,17 +62,12 @@ export default function Page() {
 		name: "Ayush Chugh",
 		url: "https://ayushchugh.com",
 		image: "https://cdn.ayushchugh.com/open-graph/business-card.png",
-		jobTitle: "Full Stack Web Developer",
+		jobTitle: "Software Engineer",
 		worksFor: [
 			{
 				"@type": "Organization",
 				name: "Avenue Ticketing",
 				url: config.companies.avenueTicketing,
-			},
-			{
-				"@type": "Organization",
-				name: "Ravix Studio",
-				url: config.companies.ravixStudio,
 			},
 		],
 		sameAs: [
@@ -103,9 +96,6 @@ export default function Page() {
 				type="application/ld+json"
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
 			/>
-			<p className="sr-only">
-				Ayush Chugh is a Full Stack Web Developer based in Chandigarh, India. He specializes in building modern web applications using React, Next.js, TypeScript, Node.js, PostgreSQL, and AWS. Currently serving as Team Lead at Avenue Ticketing, Ayush has professional experience building production applications since 2021. He is available for freelance web development projects and collaborations.
-			</p>
 			<header className="mb-6">
 				<div className="flex items-center gap-3 mb-2 flex-wrap">
 					<h1 className='font-medium text-2xl tracking-tight font-["monospace"]'>
@@ -122,7 +112,7 @@ export default function Page() {
 					)}
 				</div>
 				<p className="text-lg prose prose-neutral dark:prose-invert">
-					I'm a Full Stack Web Developer from Chandigarh, India, with{" "}
+					I'm a software engineer from Chandigarh, India, with{" "}
 					<ExperienceCounter />, trying to make the internet a bit cooler one
 					website at a time.
 				</p>
@@ -150,7 +140,7 @@ export default function Page() {
 							Avenue Ticketing
 						</Badge>
 					</span>
-					where I lead a team of 7
+					where I lead a team of
 					developers building a ticketing platform for event organizers and
 					attendees. From Nov 2025 to March 2026 I was also the{" "}
 					<strong>Co-founder & CTO</strong> at{" "}
@@ -256,9 +246,6 @@ export default function Page() {
 
 			<div className="mb-8 prose prose-neutral dark:prose-invert">
 				<h2>GitHub Contributions</h2>
-				<p className="sr-only">
-					Ayush Chugh's GitHub contribution graph showing daily open-source coding activity. Ayush actively contributes to repositories involving React, Next.js, TypeScript, and Node.js projects on GitHub as aayushchugh.
-				</p>
 				<GitHubCalendar username="aayushchugh" />
 			</div>
 
@@ -314,7 +301,7 @@ export default function Page() {
 							<span className="mr-2 text-neutral-600">📧</span>
 							{config.socials.email}
 						</p>
-						<span className="sr-only">Send an email to Ayush Chugh for freelance inquiries or collaboration</span>
+						<span className="sr-only">Send an email to Ayush Chugh</span>
 					</a>
 				</div>
 			</nav>

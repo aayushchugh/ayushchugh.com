@@ -65,6 +65,21 @@ const nextConfig = {
 				destination: "/blog",
 				permanent: true,
 			},
+			{
+				source: "/blog/you-don't-need-more-tutorials-you-need-enginnering-skills",
+				destination: "/blog/you-don't-need-more-tutorials-you-need-engineering-skills",
+				permanent: true,
+			},
+			{
+				source: "/blog/what-is-a-system-and-how-enginners-think-about-systems",
+				destination: "/blog/what-is-a-system-and-how-engineers-think-about-systems",
+				permanent: true,
+			},
+			{
+				source: "/blog/why-govt-websitesh-have-bad-design",
+				destination: "/blog/why-govt-websites-have-bad-design",
+				permanent: true,
+			},
 		];
 	},
 	async rewrites() {

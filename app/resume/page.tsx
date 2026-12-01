@@ -10,13 +10,12 @@ export const metadata: Metadata = {
 	metadataBase: new URL("https://ayushchugh.com"),
 	title: "Resume",
 	description:
-		"Ayush Chugh's resume: Team Lead at Avenue Ticketing. Full Stack Developer experienced in React, Next.js, TypeScript & Node.js.",
+		"Ayush Chugh's resume: Team Lead at Avenue Ticketing. Software Engineer experienced in React, Next.js, TypeScript & Node.js.",
 	keywords: [
 		"Ayush Chugh Resume",
-		"Full Stack Developer Resume",
+		"Software Engineer Resume",
 		"Web Developer CV",
 		"React Developer Resume",
-		"Software Engineer Resume",
 		"Work Experience",
 		"Hire Developer India",
 		"TypeScript Developer Resume",
@@ -27,24 +26,24 @@ export const metadata: Metadata = {
 	openGraph: {
 		type: "article",
 		url: "https://ayushchugh.com/resume",
-		title: "Resume - Full Stack Developer Experience | Ayush Chugh",
+		title: "Resume - Software Engineer Experience | Ayush Chugh",
 		siteName: "Ayush Chugh's Portfolio",
 		description:
-			"Team Lead at Avenue Ticketing. Full Stack Developer experienced in React, Next.js, TypeScript & Node.js.",
+			"Team Lead at Avenue Ticketing. Software Engineer experienced in React, Next.js, TypeScript & Node.js.",
 		images: [
 			{
 				url: "https://cdn.ayushchugh.com/open-graph/business-card.png",
 				width: 1200,
 				height: 630,
-				alt: "Ayush Chugh's Full Stack Developer Resume",
+				alt: "Ayush Chugh's Software Engineer Resume",
 			},
 		],
 	},
 	twitter: {
 		card: "summary_large_image",
-		title: "Resume - Full Stack Developer Experience | Ayush Chugh",
+		title: "Resume - Software Engineer Experience | Ayush Chugh",
 		description:
-			"Team Lead at Avenue Ticketing. Full Stack Developer experienced in React, Next.js, TypeScript & Node.js.",
+			"Team Lead at Avenue Ticketing. Software Engineer experienced in React, Next.js, TypeScript & Node.js.",
 		images: ["https://cdn.ayushchugh.com/open-graph/business-card.png"],
 		creator: "@aayushchugh",
 		site: "@aayushchugh",
@@ -64,17 +63,12 @@ export default function WorkPage() {
 			"@type": "Person",
 			name: "Ayush Chugh",
 			url: "https://ayushchugh.com",
-			jobTitle: "Full Stack Web Developer",
+			jobTitle: "Software Engineer",
 			worksFor: [
 				{
 					"@type": "Organization",
 					name: "Avenue Ticketing",
 					url: config.companies.avenueTicketing,
-				},
-				{
-					"@type": "Organization",
-					name: "Ravix Studio",
-					url: config.companies.ravixStudio,
 				},
 			],
 			alumniOf: [
@@ -118,9 +112,6 @@ export default function WorkPage() {
 					My Resume 📝
 				</h1>
 			</div>
-			<p className="sr-only">
-				Professional resume of Ayush Chugh, a Full Stack Web Developer from Chandigarh, India. Currently Team Lead at Avenue Ticketing. Previously Co-founder and CTO at Ravix Studio. Experienced in React, Next.js, TypeScript, Node.js, PostgreSQL, AWS, and Docker. Work history spans from 2021 to present, including roles at Vibranium Soft, Keizer Works, Tap Invest, Shri Property, and A2INFINITE. Education includes a B.Tech in Computer Science from Chandigarh Group of Colleges and a Diploma from CCET.
-			</p>
 
 			{/* Work Section */}
 			<div className="prose prose-neutral dark:prose-invert">
