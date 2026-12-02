@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CustomMDX } from "app/components/mdx";
@@ -6,6 +7,7 @@ import { getBlogPosts } from "app/db/blog";
 import { generateBreadcrumbJsonLd } from "app/utils/jsonLd";
 import { format } from "date-fns";
 import Image from "next/image";
+import calculateEstimateReadingTime from "app/utils/calculateEstimateReadingTime";
 
 export function generateStaticParams() {
 	return getBlogPosts().map(post => ({
@@ -123,29 +125,37 @@ export default function Blog({ params }) {
 					__html: JSON.stringify(breadcrumbJsonLd),
 				}}
 			/>
-			<h1 className="title font-medium text-2xl tracking-tighter max-w-[650px]">
-				{post.metadata.title}
-			</h1>
-			<div className="flex justify-between items-center mt-2 mb-8 text-sm max-w-[650px]">
-				<p className="text-sm text-neutral-600 dark:text-neutral-400">
+			<header className="relative isolate mb-8 pt-10">
+				<div
+					aria-hidden="true"
+					className="title-dots pointer-events-none absolute -top-6 -right-4 -z-10 h-44 w-3/4"
+				/>
+				<Link
+					href="/blog"
+					className="font-mono text-xs uppercase tracking-[0.08em] text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
+				>
+					← Writing
+				</Link>
+				<h1 className="title mt-4 max-w-2xl text-3xl font-semibold tracking-tight text-neutral-900 sm:text-4xl dark:text-white">
+					{post.metadata.title}
+				</h1>
+				<p className="mt-4 font-mono text-xs uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
 					<span className="sr-only">Published on </span>
-					{format(new Date(post.metadata.publishedAt), "MMMM d, yyyy")} (
-					<RelativeTime dateString={post.metadata.publishedAt} />
-					)
+					{format(new Date(post.metadata.publishedAt), "MMM d, yyyy")} · <RelativeTime dateString={post.metadata.publishedAt} /> · {calculateEstimateReadingTime(post.content)} read
 				</p>
-			</div>
+			</header>
 			{post.metadata.coverImage && (
-				<div className="my-4 rounded-lg">
+				<div className="mb-10 overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800">
 					<Image
 						src={post.metadata.coverImage}
 						alt={post.metadata.title}
 						width={1200}
 						height={630}
-						className="rounded-lg"
+						className="w-full"
 					/>
 				</div>
 			)}
-			<article className="prose prose-quoteless prose-neutral dark:prose-invert">
+			<article className="prose prose-quoteless prose-neutral dark:prose-invert max-w-2xl prose-p:leading-relaxed prose-headings:tracking-tight prose-h2:mt-12">
 				<CustomMDX source={post.content} />
 			</article>
 		</section>

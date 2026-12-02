@@ -14,8 +14,8 @@ interface VolunteeringItemProps {
 
 const VolunteeringItem: FC<VolunteeringItemProps> = ({ volunteer }) => {
   return (
-    <div>
-      <h3 className="font-medium text-xl mb-1 tracking-tighter flex items-center">
+    <div className="not-prose border-b border-neutral-200 py-6 first-of-type:pt-0 last-of-type:border-b-0 dark:border-neutral-800">
+      <h3 className="mb-2 flex items-center text-lg font-medium tracking-[-0.01em] text-neutral-900 dark:text-neutral-100">
         {volunteer.logo && (
           <Image
             src={volunteer.logo}
@@ -29,12 +29,17 @@ const VolunteeringItem: FC<VolunteeringItemProps> = ({ volunteer }) => {
           {volunteer.organization}
         </span>
       </h3>
-      <p className="text-neutral-600 dark:text-neutral-400 text-sm">
-        {volunteer.role} | {volunteer.period} | {volunteer.location}
+      <p className="font-mono text-xs uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+        {volunteer.role} · {volunteer.period} · {volunteer.location}
       </p>
-      <ul>
+      <ul className="mt-3 list-disc space-y-1 pl-5 marker:text-neutral-400">
         {volunteer.responsibilities.map((responsibility, rIndex) => (
-          <li key={rIndex}>{responsibility}</li>
+          <li
+            key={rIndex}
+            className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300"
+          >
+            {responsibility}
+          </li>
         ))}
       </ul>
     </div>

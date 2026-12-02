@@ -13,8 +13,8 @@ interface EducationItemProps {
 
 const EducationItem: FC<EducationItemProps> = ({ edu }) => {
   return (
-    <div>
-      <h3 className="font-medium text-xl mb-1 tracking-tighter flex items-center">
+    <div className="not-prose border-b border-neutral-200 py-6 first-of-type:pt-0 last-of-type:border-b-0 dark:border-neutral-800">
+      <h3 className="mb-2 flex items-center text-lg font-medium tracking-[-0.01em] text-neutral-900 dark:text-neutral-100">
         {edu.logo && (
           <Image
             src={edu.logo}
@@ -26,8 +26,11 @@ const EducationItem: FC<EducationItemProps> = ({ edu }) => {
         )}
         <span className={edu.logo ? "ml-2" : ""}>{edu.institution}</span>
       </h3>
-      <p className="text-neutral-600 dark:text-neutral-400 text-sm">
-        {edu.degree} | {edu.period} | {edu.location}
+      <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+        {edu.degree}
+      </p>
+      <p className="mt-1 font-mono text-xs uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+        {edu.period} · {edu.location}
       </p>
     </div>
   );

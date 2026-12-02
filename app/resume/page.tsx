@@ -6,6 +6,7 @@ import VolunteeringItem from "../components/volunteer-item";
 import { config } from "../config/config";
 import { resumeData } from "../data/resume";
 import PageHeader from "app/components/page-header";
+import Section from "app/components/section";
 
 export const metadata: Metadata = {
 	metadataBase: new URL("https://ayushchugh.com"),
@@ -111,32 +112,31 @@ export default function WorkPage() {
 			<PageHeader title="My Resume" />
 
 			{/* Work Section */}
-			<div className="prose prose-neutral dark:prose-invert">
-				<h2 className="not-prose mb-4 mt-8 font-mono text-sm font-normal uppercase tracking-[0.08em] text-neutral-600 dark:text-neutral-400">Work Experience</h2>
+			<Section label="Work Experience" className="mt-10">
+				<div className="prose prose-neutral dark:prose-invert max-w-none">
 				{resumeData.workExperience.map((job, index) => (
 					<WorkExperienceItem key={index} job={job} />
 				))}
-			</div>
-
-			<hr className="my-6 border-neutral-100 dark:border-neutral-800" />
+				</div>
+			</Section>
 
 			{/* Education Section */}
-			<div className="prose prose-neutral dark:prose-invert">
-				<h2 className="not-prose mb-4 mt-8 font-mono text-sm font-normal uppercase tracking-[0.08em] text-neutral-600 dark:text-neutral-400">Education</h2>
+			<Section label="Education" className="mt-10">
+				<div className="prose prose-neutral dark:prose-invert max-w-none">
 				{resumeData.education.map((edu, index) => (
 					<EducationItem key={index} edu={edu} />
 				))}
-			</div>
-
-			<hr className="my-6 border-neutral-100 dark:border-neutral-800" />
+				</div>
+			</Section>
 
 			{/* Volunteering Section */}
-			<div className="prose prose-neutral dark:prose-invert">
-				<h2 className="not-prose mb-4 mt-8 font-mono text-sm font-normal uppercase tracking-[0.08em] text-neutral-600 dark:text-neutral-400">Volunteering</h2>
+			<Section label="Volunteering" className="mt-10">
+				<div className="prose prose-neutral dark:prose-invert max-w-none">
 				{resumeData.volunteering.map((volunteer, index) => (
 					<VolunteeringItem key={index} volunteer={volunteer} />
 				))}
-			</div>
+				</div>
+			</Section>
 		</section>
 	);
 }
