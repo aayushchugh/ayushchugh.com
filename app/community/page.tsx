@@ -61,7 +61,7 @@ export default function CommunityPage() {
 					__html: JSON.stringify(breadcrumbJsonLd),
 				}}
 			/>
-			<h1 className='font-medium text-2xl mb-6 tracking-tight font-["monospace"]'>
+			<h1 className='text-3xl font-semibold mb-6 tracking-tight text-neutral-900 dark:text-neutral-100'>
 				Join Our Community 🚀
 			</h1>
 

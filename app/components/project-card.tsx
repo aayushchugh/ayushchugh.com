@@ -1,7 +1,6 @@
 import type { FC } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import Separator from "./separator";
 import Chip from "./chip";
 
 interface ProjectCardProps {
@@ -24,7 +23,7 @@ const ProjectCard: FC<ProjectCardProps> = ({
 	workType,
 }) => {
 	return (
-		<div className="mb-6">
+		<article className="py-6">
 			<div className="flex items-center mb-2">
 				{logo ? (
 					<Image
@@ -37,29 +36,28 @@ const ProjectCard: FC<ProjectCardProps> = ({
 				) : (
 					<p className="mt-0 mb-0">{"->"}</p>
 				)}
-				<h3 className="font-medium text-xl tracking-tight mt-0 mb-0 ml-1">
-					<Link href={website} target="_blank" rel="noopener noreferrer">
+				<h3 className="ml-1 text-lg font-medium tracking-[-0.01em] text-neutral-900 dark:text-neutral-100">
+					<Link href={website} target="_blank" rel="noopener noreferrer" className="underline-offset-4 decoration-accent hover:underline">
 						{title}
 					</Link>
 				</h3>
 			</div>
 			{(category || workType) && (
-				<p className="text-neutral-600 dark:text-neutral-400 text-sm font-medium mb-2">
+				<p className="mb-2 font-mono text-xs uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
 					{category && workType
-						? `${category} | ${workType}`
+						? `${category} · ${workType}`
 						: category || workType}
 				</p>
 			)}
-			<p className="text-neutral-600 dark:text-neutral-400 text-sm">
+			<p className="max-w-2xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
 				{description}
 			</p>
-			<div className="flex flex-wrap gap-2 mt-2">
+			<div className="mt-4 flex flex-wrap gap-2">
 				{technologies.map((tech, idx) => (
 					<Chip key={idx} tech={tech} />
 				))}
 			</div>
-			<Separator />
-		</div>
+		</article>
 	);
 };
 

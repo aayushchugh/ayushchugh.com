@@ -9,10 +9,11 @@ export const config = {
 		{ path: "/story", name: "Story" },
 		{ path: "/projects", name: "Projects" },
 		{ path: "/resume", name: "Resume" },
-		{ path: "/community", name: "Community" },
 		{ path: "/contact", name: "Contact" },
 		{ path: "/blog", name: "Blog" },
 	],
+	tagline: "Building. Shipping. Learning.",
+	headline: "Software engineer. Team lead at Avenue Ticketing.",
 	companies: {
 		// ravixStudio: "https://x.com/ravixstudio/",
 		ravixStudio: "https://ravixstudio.com/",

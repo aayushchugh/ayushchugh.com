@@ -16,7 +16,7 @@ export const projectsData = [
 		technologies: ["React", "Redux", "TypeScript", "NextJS"],
 		website: "https://www.worldtravelsonline.in/en",
 		category: "Frontend",
-		workType: "Freelance",
+		workType: "Client project",
 	},
 	{
 		project: "Repo Command",
@@ -56,7 +56,7 @@ export const projectsData = [
 		technologies: ["React", "Node.js", "MongoDB", "Express.js"],
 		website: "https://www.shriproperty.com",
 		category: "Full Stack",
-		workType: "Freelance",
+		workType: "Client project",
 	},
 	{
 		project: "A2INFINITE",
@@ -66,7 +66,7 @@ export const projectsData = [
 		technologies: ["HTML", "CSS", "JavaScript"],
 		website: "https://a2infinite.com",
 		category: "Frontend",
-		workType: "Freelance",
+		workType: "Client project",
 	},
 
 	// {

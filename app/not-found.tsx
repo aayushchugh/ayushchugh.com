@@ -15,8 +15,8 @@ export default function NotFound() {
 	return (
 		<section>
 			<div className="mb-8">
-				<h1 className='font-medium text-2xl mb-4 tracking-tight font-["monospace"]'>
-					Oops! Page Not Found 🤷‍♂️
+				<h1 className='text-3xl font-semibold mb-4 tracking-tight text-neutral-900 dark:text-neutral-100'>
+					Page not found
 				</h1>
 				<div className="prose prose-neutral dark:prose-invert">
 					<p>

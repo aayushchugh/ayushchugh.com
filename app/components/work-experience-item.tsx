@@ -22,8 +22,8 @@ interface WorkExperienceItemProps {
 
 const WorkExperienceItem: FC<WorkExperienceItemProps> = ({ job }) => {
 	return (
-		<div className="mb-8">
-			<h3 className="font-medium text-xl mb-1 tracking-tighter flex items-center">
+		<div className="not-prose border-b border-neutral-200 py-6 first-of-type:pt-0 last-of-type:border-b-0 dark:border-neutral-800">
+			<h3 className="mb-2 flex items-center text-lg font-medium tracking-[-0.01em] text-neutral-900 dark:text-neutral-100">
 				<Image
 					src={job.logo}
 					alt={job.company}
@@ -34,7 +34,7 @@ const WorkExperienceItem: FC<WorkExperienceItemProps> = ({ job }) => {
 				<a
 					target="_blank"
 					rel="noopener noreferrer"
-					className="ml-2"
+					className="ml-2 underline-offset-4 decoration-accent hover:underline"
 					href={job.website}
 				>
 					{job.company}
@@ -46,10 +46,10 @@ const WorkExperienceItem: FC<WorkExperienceItemProps> = ({ job }) => {
 				// Single position - no timeline
 				job.positions.map((position, posIndex) => (
 					<div key={posIndex} className="mb-4">
-						<p className="text-neutral-600 dark:text-neutral-400 text-sm font-medium">
-							{position.role} | {position.period}
-							{position.workType && ` | ${position.workType}`}
-							{` | ${job.location}`}
+						<p className="font-mono text-xs uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+							{position.role} · {position.period}
+							{position.workType && ` · ${position.workType}`}
+							{` · ${job.location}`}
 						</p>
 
 						{/* Technologies with Chip components */}
@@ -61,9 +61,9 @@ const WorkExperienceItem: FC<WorkExperienceItemProps> = ({ job }) => {
 							</div>
 						)}
 
-						<ul className="mt-2">
+						<ul className="mt-3 list-disc space-y-1 pl-5 marker:text-neutral-400">
 							{position.responsibilities.map((responsibility, rIndex) => (
-								<li key={rIndex} className="text-sm">
+								<li key={rIndex} className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
 									{responsibility}
 								</li>
 							))}
@@ -77,18 +77,18 @@ const WorkExperienceItem: FC<WorkExperienceItemProps> = ({ job }) => {
 						<div key={posIndex} className="relative">
 							{/* Timeline line */}
 							{posIndex < job.positions.length - 1 && (
-								<div className="absolute left-3 top-8 w-0.5 h-full bg-neutral-300 dark:bg-neutral-600"></div>
+								<div className="absolute left-3 top-8 w-0.5 h-full bg-neutral-200 dark:bg-neutral-800"></div>
 							)}
 
 							{/* Timeline dot */}
-							<div className="absolute left-2.5 top-2 w-2 h-2 bg-neutral-400 dark:bg-neutral-500 rounded-full"></div>
+							<div className="absolute left-2.5 top-2 w-2 h-2 bg-accent rounded-full"></div>
 
 							{/* Position content */}
 							<div className="ml-8 mb-4">
-								<p className="text-neutral-600 dark:text-neutral-400 text-sm font-medium">
-									{position.role} | {position.period}
-									{position.workType && ` | ${position.workType}`}
-									{` | ${job.location}`}
+								<p className="font-mono text-xs uppercase tracking-[0.08em] text-neutral-500 dark:text-neutral-400">
+									{position.role} · {position.period}
+									{position.workType && ` · ${position.workType}`}
+									{` · ${job.location}`}
 								</p>
 
 								{/* Technologies with Chip components */}
@@ -100,9 +100,9 @@ const WorkExperienceItem: FC<WorkExperienceItemProps> = ({ job }) => {
 									</div>
 								)}
 
-								<ul className="mt-2">
+								<ul className="mt-3 list-disc space-y-1 pl-5 marker:text-neutral-400">
 									{position.responsibilities.map((responsibility, rIndex) => (
-										<li key={rIndex} className="text-sm">
+										<li key={rIndex} className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
 											{responsibility}
 										</li>
 									))}

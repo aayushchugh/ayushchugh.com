@@ -85,7 +85,7 @@ export const resumeData = {
 				{
 					role: "Frontend Developer",
 					period: "December 2023 - July 2025",
-					workType: "Freelance",
+					workType: "Contract",
 					technologies: [
 						"NextJS",
 						"Redux",
@@ -114,7 +114,7 @@ export const resumeData = {
 				{
 					role: "SDE",
 					period: "November 2024 - April 2025",
-					workType: "Freelance",
+					workType: "Contract",
 					technologies: [
 						"NextJS",
 						"TypeScript",
@@ -168,7 +168,7 @@ export const resumeData = {
 				{
 					role: "Full-Stack Developer",
 					period: "Dec 2021 - May 2023",
-					workType: "Freelance",
+					workType: "Contract",
 					technologies: [
 						"React",
 						"Node.js",
@@ -194,7 +194,7 @@ export const resumeData = {
 				{
 					role: "Frontend Developer",
 					period: "Feb 2021 - May 2021",
-					workType: "Freelance",
+					workType: "Contract",
 					technologies: ["HTML", "CSS", "JavaScript", "SCSS"],
 					responsibilities: [
 						"Developed and maintained a platform that offers downloadable and printable practice worksheets for students.",

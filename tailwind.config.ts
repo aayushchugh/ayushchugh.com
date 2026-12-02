@@ -5,6 +5,11 @@ export default {
   content: ['./app/**/*.{ts,tsx}', './content/**/*.mdx', './public/**/*.svg'],
   theme: {
     extend: {
+      colors: {
+        // Brand kit (Dec 2026): neutral greys plus one blue accent.
+        accent: '#47A3F3',
+        ink: '#111010',
+      },
       fontFamily: {
         sans: ['var(--font-geist-sans)'],
         mono: ['var(--font-geist-mono)'],

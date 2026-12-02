@@ -30,6 +30,42 @@ html {
 	min-width: 360px;
 }
 
+/*
+ * Brand kit "card with grid" (Figma: Brand kit, share images and banners).
+ * Dots: 2.6px round, 24px grid, #111010 at 26% (light) / #fff at 32% (dark).
+ * Fade: radial mask clear at 50% and full at 95%, centred behind the text.
+ * Ring: accent #47A3F3 at 45%, 1.5px. Dot: 8px accent.
+ */
+.grid-card-dots {
+	background-image: radial-gradient(circle, rgb(17 16 16 / 0.26) 1.3px, transparent 1.6px);
+	background-size: 24px 24px;
+	-webkit-mask-image: radial-gradient(ellipse 66.6% 84% at 36.5% 67%, transparent 50%, #000 95%);
+	mask-image: radial-gradient(ellipse 66.6% 84% at 36.5% 67%, transparent 50%, #000 95%);
+}
+
+/* Same dots for page titles, fading out towards the text on the left. */
+.title-dots {
+	background-image: radial-gradient(circle, rgb(17 16 16 / 0.26) 1.3px, transparent 1.6px);
+	background-size: 24px 24px;
+	-webkit-mask-image: radial-gradient(ellipse 100% 100% at 100% 0%, #000 0%, transparent 70%);
+	mask-image: radial-gradient(ellipse 100% 100% at 100% 0%, #000 0%, transparent 70%);
+}
+
+.grid-card-ring {
+	border: 1.5px solid rgb(71 163 243 / 0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+	.grid-card-dots,
+	.title-dots {
+		background-image: radial-gradient(circle, rgb(255 255 255 / 0.32) 1.3px, transparent 1.6px);
+	}
+}
+
+.prose a:hover {
+	@apply decoration-accent;
+}
+
 .prose .anchor {
 	@apply absolute invisible no-underline;
 
@@ -40,7 +76,8 @@ html {
 	cursor: pointer;
 }
 
-j .prose a {
+/* Links: quiet underline, accent on hover (brand kit). */
+.prose a {
 	@apply transition-all decoration-neutral-400 dark:decoration-neutral-600 underline-offset-2 decoration-[0.1em];
 }
 

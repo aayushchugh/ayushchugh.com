@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { generateBreadcrumbJsonLd } from "app/utils/jsonLd";
-import Separator from "../components/separator";
+import Section from "../components/section";
 import Badge from "../components/Badge";
 import { config } from "../config/config";
+import PageHeader from "app/components/page-header";
 
 const storyDescription =
 	"From Jalalabad, Punjab to Team Lead at Avenue Ticketing — Ayush Chugh on learning to code at 13 during COVID, building side projects, and supporting his family.";
@@ -118,11 +119,9 @@ export default function StoryPage() {
 					__html: JSON.stringify(articleJsonLd),
 				}}
 			/>
-			<h1 className='font-medium text-2xl mb-6 tracking-tight font-["monospace"]'>
-				My Story 📖
-			</h1>
+			<PageHeader title="My Story" />
 
-			<div className="prose prose-neutral dark:prose-invert">
+			<div className="prose prose-neutral dark:prose-invert mb-10 max-w-2xl prose-p:text-lg prose-p:leading-relaxed">
 				<p>
 					I'm Ayush Chugh, a full stack developer based in Chandigarh, India. I
 					write code for a living and lead a team at{" "}
@@ -142,10 +141,8 @@ export default function StoryPage() {
 				</p>
 			</div>
 
-			<Separator />
-
-			<div className="prose prose-neutral dark:prose-invert">
-				<h2>Origin</h2>
+			<Section label="Origin" className="mt-10">
+			<div className="prose prose-neutral dark:prose-invert max-w-2xl prose-p:leading-relaxed">
 				<p>
 					I grew up in Jalalabad, a small town in Punjab's Fazilka district. Middle
 					class family, ordinary street, the kind of place where everyone knows
@@ -165,11 +162,10 @@ export default function StoryPage() {
 					me that life could be anything else.
 				</p>
 			</div>
+			</Section>
 
-			<Separator />
-
-			<div className="prose prose-neutral dark:prose-invert">
-				<h2>Where it started</h2>
+			<Section label="Where it started" className="mt-10">
+			<div className="prose prose-neutral dark:prose-invert max-w-2xl prose-p:leading-relaxed">
 				<p>
 					Then the world stopped. COVID arrived, the lockdown began, and suddenly
 					all that structure disappeared. No school to go to, no tuition to rush
@@ -220,11 +216,10 @@ export default function StoryPage() {
 					going.
 				</p>
 			</div>
+			</Section>
 
-			<Separator />
-
-			<div className="prose prose-neutral dark:prose-invert">
-				<h2>Learning by building</h2>
+			<Section label="Learning by building" className="mt-10">
+			<div className="prose prose-neutral dark:prose-invert max-w-2xl prose-p:leading-relaxed">
 				<p>
 					This was before AI. There was no ChatGPT to quietly rescue you when
 					something broke at midnight. When I got stuck, and I got stuck constantly,
@@ -264,11 +259,10 @@ export default function StoryPage() {
 					own. It is that my family does not have to carry me anymore.
 				</p>
 			</div>
+			</Section>
 
-			<Separator />
-
-			<div className="prose prose-neutral dark:prose-invert">
-				<h2>From writing code to owning outcomes</h2>
+			<Section label="From writing code to owning outcomes" className="mt-10">
+			<div className="prose prose-neutral dark:prose-invert max-w-2xl prose-p:leading-relaxed">
 				<p>
 					Somewhere in there, coding stopped being a hobby. By 2022 I was building
 					things real people used. The first time I owned a whole product end to end
@@ -355,11 +349,10 @@ export default function StoryPage() {
 					keep showing up the next morning anyway.
 				</p>
 			</div>
+			</Section>
 
-			<Separator />
-
-			<div className="prose prose-neutral dark:prose-invert">
-				<h2>Sharing what I learn</h2>
+			<Section label="Sharing what I learn" className="mt-10">
+			<div className="prose prose-neutral dark:prose-invert max-w-2xl prose-p:leading-relaxed">
 				<p>
 					I started <Link href="/blog">writing</Link> because explaining something
 					is the only way I know if I actually understand it. Lately I share more
@@ -368,11 +361,10 @@ export default function StoryPage() {
 					already made, that is enough.
 				</p>
 			</div>
+			</Section>
 
-			<Separator />
-
-			<div className="prose prose-neutral dark:prose-invert">
-				<h2>What's next</h2>
+			<Section label="What's next" className="mt-10">
+			<div className="prose prose-neutral dark:prose-invert max-w-2xl prose-p:leading-relaxed">
 				<p>
 					I do not know where life goes from here. I know what I want, though. My
 					girl, my family, building things that take care of them. Small side
@@ -387,6 +379,7 @@ export default function StoryPage() {
 					<Link href="/contact">get in touch</Link>.
 				</p>
 			</div>
+			</Section>
 		</section>
 	);
 }

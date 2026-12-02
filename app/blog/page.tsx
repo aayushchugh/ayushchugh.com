@@ -4,8 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { format } from "date-fns";
 import calculateEstimateReadingTime from "../utils/calculateEstimateReadingTime";
-import RelativeTime from "../components/relative-time";
-import Separator from "../components/separator";
+import PageHeader from "../components/page-header";
 
 export const metadata: Metadata = {
 	metadataBase: new URL("https://ayushchugh.com"),
@@ -71,9 +70,11 @@ export default function BlogPage() {
 					__html: JSON.stringify(breadcrumbJsonLd),
 				}}
 			/>
-			<h1 className="font-medium text-2xl mb-8 tracking-tight font-['monospace']">
-				Writings 🧑🏻‍💻
-			</h1>
+			<PageHeader title="Writing">
+				What I build, what breaks and what I learn. I try to write from time
+				to time about topics that have helped me grow.
+			</PageHeader>
+			<div className="divide-y divide-neutral-200 border-t border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
 			{blogs
 				.sort((a, b) => {
 					if (
@@ -84,31 +85,27 @@ export default function BlogPage() {
 					return 1;
 				})
 				.map(post => (
-					<div key={post.slug} className="mb-8">
-						<Link href={`/blog/${post.slug}`} className="block hover:underline">
-							<h3 className="text-xl font-semibold text-neutral-900 dark:text-neutral-100 transition-all duration-300 ease-in-out">
-								&rarr; {post.metadata.title}
-							</h3>
-						</Link>
-						<p className="text-neutral-700 dark:text-neutral-300 text-base mt-1 mb-2">
-							{post.metadata.summary}
-						</p>
-						<div className="flex items-center text-neutral-500 dark:text-neutral-400 text-sm">
-							<span>
-								{format(new Date(post.metadata.publishedAt), "MMMM d, yyyy")} (
-								<RelativeTime dateString={post.metadata.publishedAt} />
-								)
-							</span>
-							<span className="mx-2">•</span>
+					<Link
+						key={post.slug}
+						href={`/blog/${post.slug}`}
+						className="group block py-6"
+					>
+						<div className="flex items-center font-mono text-xs text-neutral-500 dark:text-neutral-400">
+							<time dateTime={post.metadata.publishedAt}>
+								{format(new Date(post.metadata.publishedAt), "MMM d, yyyy")}
+							</time>
+							<span className="mx-2" aria-hidden="true">·</span>
 							<span>{calculateEstimateReadingTime(post.content)} read</span>
 						</div>
-						<Separator />
-					</div>
+						<h2 className="mt-2 text-lg font-medium tracking-[-0.01em] text-neutral-900 underline-offset-4 decoration-accent group-hover:underline dark:text-neutral-100">
+							{post.metadata.title}
+						</h2>
+						<p className="mt-1 max-w-2xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
+							{post.metadata.summary}
+						</p>
+					</Link>
 				))}
-
-			<p className="mt-6 text-neutral-600 dark:text-neutral-400">
-				I try to write from time to time about topics that have helped me grow.
-			</p>
+			</div>
 		</section>
 	);
 }
