@@ -31,7 +31,7 @@ function pages() {
 		link(
 			"Home",
 			`${SITE}/`,
-			"Full stack web developer in Chandigarh, India. Team Lead at Avenue Ticketing (team of 7) building a ticketing platform. Co-founder and CTO at Ravix Studio from Nov 2025 to March 2026; that startup is paused. Previously built a B2B flight booking platform at Vibranium Soft and internal tools at Tap Invest. Available for freelance. Stack: React, Next.js, TypeScript, Node.js, PostgreSQL, AWS. Email hey@ayushchugh.com. GitHub aayushchugh."
+			"Software engineer in Chandigarh, India. Team Lead at Avenue Ticketing, building a ticketing platform. Co-founder and CTO at Ravix Studio from Nov 2025 to March 2026; that startup is paused. Previously built a B2B flight booking platform at Vibranium Soft and internal tools at Tap Invest. Stack: React, Next.js, TypeScript, Node.js, PostgreSQL, AWS. Email hey@ayushchugh.com. GitHub aayushchugh."
 		),
 		link(
 			"Story",
@@ -61,7 +61,7 @@ function pages() {
 		link(
 			"Contact",
 			`${SITE}/contact`,
-			`Freelance, collaboration, or jobs. Email ${config.socials.email}. Book a 1:1: ${config.socials.booking}.`
+			`Collaboration, questions, or jobs. Email ${config.socials.email}. Book a 1:1: ${config.socials.booking}.`
 		),
 	].join("\n");
 }
@@ -161,7 +161,7 @@ ${body}`;
 function llmsTxt() {
 	return `# Ayush Chugh
 
-> Full stack web developer from Chandigarh, India. Team Lead at Avenue Ticketing. This site is his portfolio, story, resume, projects, and blog on web engineering and systems.
+> Software engineer from Chandigarh, India. Team Lead at Avenue Ticketing. This site is his portfolio, story, resume, projects, and blog on web engineering and systems.
 
 Ayush Chugh writes production web software with React, Next.js, TypeScript, and Node.js, and has shipped on PostgreSQL, MongoDB, AWS, Docker, Railway, and Stripe. He started coding in 2020, started professional work in 2021, and is available for freelance. He takes ownership of the product, not only the code, and uses AI with review and architectural oversight.
 

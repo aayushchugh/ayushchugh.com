@@ -11,11 +11,9 @@ export const metadata: Metadata = {
 	metadataBase: new URL("https://ayushchugh.com"),
 	title: "Contact",
 	description:
-		"Get in touch with Ayush Chugh for freelance projects, collaborations, or job opportunities. Reach out via email or schedule a 1:1 meeting.",
+		"Get in touch with Ayush Chugh about collaborations, questions, or job opportunities. Reach out via email or schedule a 1:1 meeting.",
 	keywords: [
 		"Contact Ayush Chugh",
-		"Hire Full Stack Developer",
-		"Freelance Developer India",
 		"Schedule Meeting Developer",
 		"Web Developer for Hire",
 	],
@@ -23,9 +21,9 @@ export const metadata: Metadata = {
 		canonical: "/contact",
 	},
 	openGraph: {
-		title: "Contact Ayush Chugh - Hire a Full Stack Developer",
+		title: "Contact Ayush Chugh",
 		description:
-			"Get in touch with Ayush Chugh for freelance projects, collaborations, or job opportunities. Reach out via email or schedule a 1:1 meeting.",
+			"Get in touch with Ayush Chugh about collaborations, questions, or job opportunities. Reach out via email or schedule a 1:1 meeting.",
 		url: "https://ayushchugh.com/contact",
 		siteName: "Ayush Chugh's Portfolio",
 		images: [
@@ -33,16 +31,16 @@ export const metadata: Metadata = {
 				url: "https://cdn.ayushchugh.com/open-graph/business-card.png",
 				width: 1200,
 				height: 630,
-				alt: "Contact Ayush Chugh - Full Stack Developer",
+				alt: "Contact Ayush Chugh - Software Engineer",
 			},
 		],
 		type: "website",
 	},
 	twitter: {
 		card: "summary_large_image",
-		title: "Contact Ayush Chugh - Hire a Full Stack Developer",
+		title: "Contact Ayush Chugh",
 		description:
-			"Get in touch with Ayush Chugh for freelance projects, collaborations, or job opportunities. Reach out via email or schedule a 1:1 meeting.",
+			"Get in touch with Ayush Chugh about collaborations, questions, or job opportunities. Reach out via email or schedule a 1:1 meeting.",
 		images: ["https://cdn.ayushchugh.com/open-graph/business-card.png"],
 		creator: "@aayushchugh",
 		site: "@aayushchugh",
@@ -66,9 +64,6 @@ export default function ContactPage() {
 			<h1 className='font-medium text-2xl mb-6 tracking-tight font-["monospace"]'>
 				Contact 📧
 			</h1>
-			<p className="sr-only">
-				Contact Ayush Chugh, Full Stack Developer available for freelance web development projects, consulting, and collaboration. Based in Chandigarh, India. Specializing in React, Next.js, TypeScript, and Node.js development. Reach out via email or book a one-on-one meeting through Topmate.
-			</p>
 
 			{/* Email Contact */}
 			<div className="prose prose-neutral dark:prose-invert">

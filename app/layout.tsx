@@ -12,20 +12,20 @@ import Footer from "./components/footer";
 export const metadata: Metadata = {
 	metadataBase: new URL("https://ayushchugh.com"),
 	title: {
-		default: "Ayush Chugh - Full Stack Developer from India",
+		default: "Ayush Chugh - Software Engineer from India",
 		template: "%s | Ayush Chugh",
 	},
 	description:
-		"Ayush Chugh is a Full Stack Developer from India specializing in React, Next.js, TypeScript & Node.js. Explore projects, blog posts, and professional experience.",
+		"Ayush Chugh is a Software Engineer from India specializing in React, Next.js, TypeScript & Node.js. Explore projects, blog posts, and professional experience.",
 	alternates: {
 		types: {
 			"application/rss+xml": "https://ayushchugh.com/rss",
 		},
 	},
 	openGraph: {
-		title: "Ayush Chugh - Full Stack Developer from India",
+		title: "Ayush Chugh - Software Engineer from India",
 		description:
-			"Full Stack Developer from India specializing in React, Next.js, TypeScript & Node.js. Explore projects, blog posts, and professional experience.",
+			"Software Engineer from India specializing in React, Next.js, TypeScript & Node.js. Explore projects, blog posts, and professional experience.",
 		url: "https://ayushchugh.com",
 		siteName: "Ayush Chugh's Portfolio",
 		locale: "en_US",
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 				url: "/ogs/ogs-bg.png",
 				width: 1200,
 				height: 630,
-				alt: "Ayush Chugh - Full Stack Developer Portfolio",
+				alt: "Ayush Chugh - Software Engineer Portfolio",
 			},
 		],
 	},
@@ -51,12 +51,12 @@ export const metadata: Metadata = {
 		},
 	},
 	twitter: {
-		title: "Ayush Chugh - Full Stack Developer from India",
+		title: "Ayush Chugh - Software Engineer from India",
 		card: "summary_large_image",
 		creator: "@aayushchugh",
 		site: "@aayushchugh",
 		description:
-			"Full Stack Developer from India specializing in React, Next.js, TypeScript & Node.js. Explore projects, blog posts, and professional experience.",
+			"Software Engineer from India specializing in React, Next.js, TypeScript & Node.js. Explore projects, blog posts, and professional experience.",
 		images: ["/ogs/ogs-bg.png"],
 	},
 	icons: {
@@ -116,7 +116,7 @@ export default function RootLayout({
 							name: "Ayush Chugh",
 							url: "https://ayushchugh.com",
 							description:
-								"Full Stack Developer from India specializing in React, Next.js, TypeScript & Node.js.",
+								"Software Engineer from India specializing in React, Next.js, TypeScript & Node.js.",
 							author: {
 								"@type": "Person",
 								name: "Ayush Chugh",
