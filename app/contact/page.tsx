@@ -85,11 +85,11 @@ export default function ContactPage() {
 					Want to chat? Schedule a 1:1 with me!
 				</h2>
 				<p className="mb-6">
-					Book a time that works for you directly through Topmate:
+					Book a time that works for you on my calendar:
 				</p>
 				<div className="not-prose mb-8">
 					<a
-						href={config.socials.topmate}
+						href={config.socials.booking}
 						target="_blank"
 						rel="noopener noreferrer"
 						className="inline-flex items-center gap-2 px-6 py-3 bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 rounded-lg font-medium hover:bg-neutral-700 dark:hover:bg-neutral-300 transition-colors"
