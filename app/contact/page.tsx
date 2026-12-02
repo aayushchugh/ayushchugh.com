@@ -61,8 +61,8 @@ export default function ContactPage() {
 					__html: JSON.stringify(breadcrumbJsonLd),
 				}}
 			/>
-			<h1 className='font-medium text-2xl mb-6 tracking-tight font-["monospace"]'>
-				Contact 📧
+			<h1 className='text-3xl font-semibold mb-6 tracking-tight text-neutral-900 dark:text-neutral-100'>
+				Contact
 			</h1>
 
 			{/* Email Contact */}
@@ -81,8 +81,8 @@ export default function ContactPage() {
 				<Separator />
 
 				{/* Meeting Schedule Option */}
-				<h2 className="font-medium text-2xl mb-6 tracking-tight font-['monospace']">
-					Want to chat? Schedule a 1:1 with me!
+				<h2 className="text-xl font-semibold mb-4 tracking-tight text-neutral-900 dark:text-neutral-100">
+					Want to chat? Book a 1:1
 				</h2>
 				<p className="mb-6">
 					Book a time that works for you on my calendar:
@@ -92,7 +92,7 @@ export default function ContactPage() {
 						href={config.socials.booking}
 						target="_blank"
 						rel="noopener noreferrer"
-						className="inline-flex items-center gap-2 px-6 py-3 bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 rounded-lg font-medium hover:bg-neutral-700 dark:hover:bg-neutral-300 transition-colors"
+						className="inline-flex items-center gap-2 px-6 py-3 bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 rounded-full font-medium hover:bg-neutral-700 dark:hover:bg-neutral-300 transition-colors"
 					>
 						Schedule a meeting →
 					</a>

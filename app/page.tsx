@@ -6,6 +6,8 @@ import type { Metadata } from "next";
 import Separator from "./components/separator";
 import GitHubCalendar from "react-github-calendar";
 import { config } from "./config/config";
+import { getBlogPosts } from "./db/blog";
+import { format } from "date-fns";
 import ExperienceCounter from "./components/experience-counter";
 
 export const metadata: Metadata = {
@@ -90,41 +92,65 @@ export default function Page() {
 		},
 	};
 
+	const latestPosts = getBlogPosts()
+		.sort(
+			(a, b) =>
+				new Date(b.metadata.publishedAt).getTime() -
+				new Date(a.metadata.publishedAt).getTime()
+		)
+		.slice(0, 3);
+
 	return (
 		<section>
 			<script
 				type="application/ld+json"
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
 			/>
-			<header className="mb-6">
-				<div className="flex items-center gap-3 mb-2 flex-wrap">
-					<h1 className='font-medium text-2xl tracking-tight font-["monospace"]'>
-						Sup, I'm Ayush Chugh 👋
-					</h1>
-					{config.profile.availableForFreelance && (
-						<span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-300 border border-green-200 dark:border-green-800 rounded-full">
-							<span className="relative flex h-2 w-2">
-								<span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-								<span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-							</span>
-							Available for freelance
-						</span>
-					)}
-				</div>
-				<p className="text-lg prose prose-neutral dark:prose-invert">
+			<header className="relative mb-8 pt-2">
+				<div
+					aria-hidden="true"
+					className="dot-grid pointer-events-none absolute -inset-x-10 -top-28 -bottom-6 -z-10"
+				/>
+				<p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+					<span
+						className="h-1.5 w-1.5 rounded-full bg-accent"
+						aria-hidden="true"
+					/>
+					{config.tagline}
+				</p>
+				<h1 className="mt-4 text-4xl font-semibold tracking-tight text-neutral-900 sm:text-5xl dark:text-neutral-100">
+					Ayush Chugh
+				</h1>
+				<p className="mt-3 text-xl font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
+					{config.headline}
+				</p>
+				<p className="mt-3 text-lg leading-relaxed text-neutral-600 dark:text-neutral-400">
 					I'm a software engineer from Chandigarh, India, with{" "}
 					<ExperienceCounter />, trying to make the internet a bit cooler one
 					website at a time.
 				</p>
-				<p className="mt-2 prose prose-neutral dark:prose-invert">
-					Want the longer version? <Link href="/story">Read my story →</Link>
-				</p>
+				<div className="mt-6 flex flex-wrap items-center gap-3 text-sm">
+					<Link
+						href="/story"
+						className="rounded-full bg-neutral-900 px-4 py-2 font-medium text-white transition-colors hover:bg-neutral-700 dark:bg-white dark:text-ink dark:hover:bg-neutral-200"
+					>
+						Read my story
+					</Link>
+					<a
+						href={config.socials.booking}
+						target="_blank"
+						rel="noopener noreferrer"
+						className="rounded-full border border-neutral-200 px-4 py-2 font-medium text-neutral-900 transition-colors hover:border-neutral-400 dark:border-neutral-800 dark:text-neutral-100 dark:hover:border-neutral-600"
+					>
+						Book a 1:1
+					</a>
+				</div>
 			</header>
 
 			<Separator />
 
-			<div className="mb-8 prose prose-neutral dark:prose-invert">
-				<h2>Professional Work</h2>
+			<div className="mb-8 prose prose-neutral dark:prose-invert prose-h2:mb-4 prose-h2:mt-0 prose-h2:font-mono prose-h2:text-xs prose-h2:font-normal prose-h2:uppercase prose-h2:tracking-[0.14em] prose-h2:text-neutral-500 dark:prose-h2:text-neutral-400">
+				<h2>Professional work</h2>
 				<p>
 					I specialize in creating user-friendly digital experiences. Currently,
 					I'm a <strong>Team Lead</strong> at{" "}
@@ -193,8 +219,8 @@ export default function Page() {
 
 			<Separator />
 
-			<div className="mb-8 prose prose-neutral dark:prose-invert">
-				<h2>What Makes Me Different</h2>
+			<div className="mb-8 prose prose-neutral dark:prose-invert prose-h2:mb-4 prose-h2:mt-0 prose-h2:font-mono prose-h2:text-xs prose-h2:font-normal prose-h2:uppercase prose-h2:tracking-[0.14em] prose-h2:text-neutral-500 dark:prose-h2:text-neutral-400">
+				<h2>What makes me different</h2>
 				<p>
 					I'm not just another developer. I take full ownership of every project
 					I work on, which is how I became team leader at Avenue
@@ -213,7 +239,7 @@ export default function Page() {
 
 			<Separator />
 
-			{/* <div className="mb-8 prose prose-neutral dark:prose-invert">
+			{/* <div className="mb-8 prose prose-neutral dark:prose-invert prose-h2:mb-4 prose-h2:mt-0 prose-h2:font-mono prose-h2:text-xs prose-h2:font-normal prose-h2:uppercase prose-h2:tracking-[0.14em] prose-h2:text-neutral-500 dark:prose-h2:text-neutral-400">
 				<h2>Leadership & Community</h2>
 				<p>
 					As the Team Lead at the Innovation Club of{" "}
@@ -233,7 +259,7 @@ export default function Page() {
 
 			<Separator /> */}
 
-			{/* <div className="mb-8 prose prose-neutral dark:prose-invert">
+			{/* <div className="mb-8 prose prose-neutral dark:prose-invert prose-h2:mb-4 prose-h2:mt-0 prose-h2:font-mono prose-h2:text-xs prose-h2:font-normal prose-h2:uppercase prose-h2:tracking-[0.14em] prose-h2:text-neutral-500 dark:prose-h2:text-neutral-400">
 				<h2>Personal Interests</h2>
 				<p>
 					Outside of work, I enjoy exploring Vedic astrology, playing the
@@ -244,20 +270,50 @@ export default function Page() {
 
 			<Separator /> */}
 
-			<div className="mb-8 prose prose-neutral dark:prose-invert">
-				<h2>GitHub Contributions</h2>
-				<GitHubCalendar username="aayushchugh" />
+			<div className="mb-8 prose prose-neutral dark:prose-invert prose-h2:mb-4 prose-h2:mt-0 prose-h2:font-mono prose-h2:text-xs prose-h2:font-normal prose-h2:uppercase prose-h2:tracking-[0.14em] prose-h2:text-neutral-500 dark:prose-h2:text-neutral-400">
+				<h2>GitHub contributions</h2>
+				<div className="not-prose text-neutral-600 dark:text-neutral-400">
+					<GitHubCalendar
+						username="aayushchugh"
+						fontSize={12}
+						blockSize={10}
+						theme={{
+							light: ["#f5f5f5", "#d4d4d4", "#a3a3a3", "#525252", "#111010"],
+							dark: ["#1c1b1b", "#333232", "#525252", "#a3a3a3", "#ffffff"],
+						}}
+					/>
+				</div>
 			</div>
 
 			<Separator />
 
-			<div className="mb-8 prose prose-neutral dark:prose-invert">
+			<div className="mb-8 prose prose-neutral dark:prose-invert prose-h2:mb-4 prose-h2:mt-0 prose-h2:font-mono prose-h2:text-xs prose-h2:font-normal prose-h2:uppercase prose-h2:tracking-[0.14em] prose-h2:text-neutral-500 dark:prose-h2:text-neutral-400">
 				<h2>Writing</h2>
 				<p>
 					I write about engineering, systems, and lessons from building real
 					products. Explore my <Link href="/blog">blog</Link>.
 				</p>
 			</div>
+			<ul className="mb-8 -mt-4 space-y-1">
+				{latestPosts.map(post => (
+					<li key={post.slug}>
+						<Link
+							href={`/blog/${post.slug}`}
+							className="group flex flex-col gap-0.5 py-1.5 sm:flex-row sm:items-baseline sm:gap-6"
+						>
+							<time
+								dateTime={post.metadata.publishedAt}
+								className="w-24 shrink-0 font-mono text-xs tabular-nums text-neutral-500 dark:text-neutral-400"
+							>
+								{format(new Date(post.metadata.publishedAt), "MMM d, yyyy")}
+							</time>
+							<span className="text-neutral-900 underline-offset-4 group-hover:underline group-hover:decoration-accent dark:text-neutral-100">
+								{post.metadata.title}
+							</span>
+						</Link>
+					</li>
+				))}
+			</ul>
 
 			<div className="prose prose-neutral dark:prose-invert">
 				<article className="text-xs sm:hidden lg:block">
@@ -269,13 +325,15 @@ export default function Page() {
 				<h2 className="sr-only">Get in Touch</h2>
 				<ul className="flex flex-col md:flex-row mt-8 space-x-0 md:space-x-4 space-y-2 md:space-y-0 font-sm text-neutral-600 dark:text-neutral-300">
 					<li>
-						<Link
+						<a
 							className="flex items-center hover:text-neutral-800 dark:hover:text-neutral-100 transition-all"
-							href={config.socials.community}
+							rel="noopener noreferrer"
+							target="_blank"
+							href={config.socials.booking}
 						>
 							<ArrowIcon />
-							<p className="h-7 ml-2">Join my community</p>
-						</Link>
+							<p className="h-7 ml-2">Book a 1:1</p>
+						</a>
 					</li>
 					<li>
 						<a

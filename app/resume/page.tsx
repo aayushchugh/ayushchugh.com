@@ -108,8 +108,8 @@ export default function WorkPage() {
 				}}
 			/>
 			<div className="flex">
-				<h1 className='font-medium text-2xl mb-2 tracking-tight font-["monospace"]'>
-					My Resume 📝
+				<h1 className='text-3xl font-semibold mb-2 tracking-tight text-neutral-900 dark:text-neutral-100'>
+					My Resume
 				</h1>
 			</div>
 

@@ -71,8 +71,8 @@ export default function BlogPage() {
 					__html: JSON.stringify(breadcrumbJsonLd),
 				}}
 			/>
-			<h1 className="font-medium text-2xl mb-8 tracking-tight font-['monospace']">
-				Writings 🧑🏻‍💻
+			<h1 className="text-3xl font-semibold mb-8 tracking-tight text-neutral-900 dark:text-neutral-100">
+				Writing
 			</h1>
 			{blogs
 				.sort((a, b) => {
@@ -85,15 +85,18 @@ export default function BlogPage() {
 				})
 				.map(post => (
 					<div key={post.slug} className="mb-8">
-						<Link href={`/blog/${post.slug}`} className="block hover:underline">
-							<h3 className="text-xl font-semibold text-neutral-900 dark:text-neutral-100 transition-all duration-300 ease-in-out">
-								&rarr; {post.metadata.title}
+						<Link
+							href={`/blog/${post.slug}`}
+							className="block underline-offset-4 decoration-accent hover:underline"
+						>
+							<h3 className="text-lg font-medium text-neutral-900 dark:text-neutral-100">
+								{post.metadata.title}
 							</h3>
 						</Link>
-						<p className="text-neutral-700 dark:text-neutral-300 text-base mt-1 mb-2">
+						<p className="text-neutral-600 dark:text-neutral-400 text-base leading-relaxed mt-1 mb-2">
 							{post.metadata.summary}
 						</p>
-						<div className="flex items-center text-neutral-500 dark:text-neutral-400 text-sm">
+						<div className="flex items-center font-mono text-xs text-neutral-500 dark:text-neutral-400">
 							<span>
 								{format(new Date(post.metadata.publishedAt), "MMMM d, yyyy")} (
 								<RelativeTime dateString={post.metadata.publishedAt} />

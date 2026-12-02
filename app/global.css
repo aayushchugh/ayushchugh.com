@@ -30,6 +30,25 @@ html {
 	min-width: 360px;
 }
 
+/* Brand kit dot-grid texture: 24px grid that fades out from the top-left. */
+.dot-grid {
+	background-image: radial-gradient(circle, #d4d4d4 1px, transparent 1.2px);
+	background-size: 24px 24px;
+	background-position: 0 0;
+	-webkit-mask-image: radial-gradient(ellipse 85% 90% at 15% 0%, #000 30%, transparent 75%);
+	mask-image: radial-gradient(ellipse 85% 90% at 15% 0%, #000 30%, transparent 75%);
+}
+
+@media (prefers-color-scheme: dark) {
+	.dot-grid {
+		background-image: radial-gradient(circle, #333232 1px, transparent 1.2px);
+	}
+}
+
+.prose a:hover {
+	@apply decoration-accent;
+}
+
 .prose .anchor {
 	@apply absolute invisible no-underline;
 
@@ -40,7 +59,8 @@ html {
 	cursor: pointer;
 }
 
-j .prose a {
+/* Links: quiet underline, accent on hover (brand kit). */
+.prose a {
 	@apply transition-all decoration-neutral-400 dark:decoration-neutral-600 underline-offset-2 decoration-[0.1em];
 }
 

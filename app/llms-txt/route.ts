@@ -163,7 +163,7 @@ function llmsTxt() {
 
 > Software engineer from Chandigarh, India. Team Lead at Avenue Ticketing. This site is his portfolio, story, resume, projects, and blog on web engineering and systems.
 
-Ayush Chugh writes production web software with React, Next.js, TypeScript, and Node.js, and has shipped on PostgreSQL, MongoDB, AWS, Docker, Railway, and Stripe. He started coding in 2020, started professional work in 2021, and is available for freelance. He takes ownership of the product, not only the code, and uses AI with review and architectural oversight.
+Ayush Chugh writes production web software with React, Next.js, TypeScript, and Node.js, and has shipped on PostgreSQL, MongoDB, AWS, Docker, Railway, and Stripe. He started coding in 2020, started professional work in 2021. He takes ownership of the product, not only the code, and uses AI with review and architectural oversight.
 
 This file is the map. Work, projects, education, and volunteering repeat the facts on the site. The blog section lists every post, then includes the full article text so you can quote it without rendering the HTML pages.
 

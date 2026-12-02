@@ -118,8 +118,8 @@ export default function StoryPage() {
 					__html: JSON.stringify(articleJsonLd),
 				}}
 			/>
-			<h1 className='font-medium text-2xl mb-6 tracking-tight font-["monospace"]'>
-				My Story 📖
+			<h1 className='text-3xl font-semibold mb-6 tracking-tight text-neutral-900 dark:text-neutral-100'>
+				My Story
 			</h1>
 
 			<div className="prose prose-neutral dark:prose-invert">
