@@ -31,12 +31,12 @@ const ProjectCard: FC<ProjectCardProps> = ({
 						alt={title}
 						width={24}
 						height={24}
-						className="mr-3 rounded-md"
+						className="mr-4"
 					/>
 				) : (
-					<span className="mr-3 h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+					<p className="mt-0 mb-0">{"->"}</p>
 				)}
-				<h3 className="text-lg font-medium tracking-[-0.01em] text-neutral-900 dark:text-neutral-100">
+				<h3 className="ml-1 text-lg font-medium tracking-[-0.01em] text-neutral-900 dark:text-neutral-100">
 					<Link href={website} target="_blank" rel="noopener noreferrer" className="underline-offset-4 decoration-accent hover:underline">
 						{title}
 					</Link>

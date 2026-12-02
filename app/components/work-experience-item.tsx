@@ -29,7 +29,7 @@ const WorkExperienceItem: FC<WorkExperienceItemProps> = ({ job }) => {
 					alt={job.company}
 					width={20}
 					height={20}
-					className="mr-1 rounded-md"
+					className="mr-4"
 				/>
 				<a
 					target="_blank"

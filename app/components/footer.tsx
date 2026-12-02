@@ -8,7 +8,6 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import type { FC } from "react";
 import { config } from "../config/config";
-import Mark from "./mark";
 
 const socialLinks = [
 	{
@@ -68,8 +67,7 @@ const Footer: FC = () => {
 					))}
 				</ul>
 			</nav>
-			<p className="mt-4 flex items-center justify-center gap-2 text-neutral-500 dark:text-neutral-400">
-				<Mark size={18} />
+			<p className="mt-4 text-center text-neutral-500 dark:text-neutral-400">
 				<span className="font-mono text-xs tracking-wide">
 					{config.tagline}
 				</span>
