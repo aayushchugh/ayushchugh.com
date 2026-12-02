@@ -37,6 +37,6 @@ export const config = {
 		linkedin: "https://www.linkedin.com/in/aayushchugh/",
 		discord: "https://discord.gg/wydHwZNu8W",
 		community: "/community",
-		topmate: "https://topmate.io/aayushchugh",
+		booking: "https://calendar.app.google/K55EsPyATUMtqyeq6",
 	},
 };
