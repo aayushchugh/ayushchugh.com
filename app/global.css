@@ -30,18 +30,26 @@ html {
 	min-width: 360px;
 }
 
-/* Brand kit dot-grid texture: 24px grid that fades out from the top-left. */
-.dot-grid {
-	background-image: radial-gradient(circle, #d4d4d4 1px, transparent 1.2px);
+/*
+ * Brand kit "card with grid" (Figma: Brand kit, share images and banners).
+ * Dots: 2.6px round, 24px grid, #111010 at 26% (light) / #fff at 32% (dark).
+ * Fade: radial mask clear at 50% and full at 95%, centred behind the text.
+ * Ring: accent #47A3F3 at 45%, 1.5px. Dot: 8px accent.
+ */
+.grid-card-dots {
+	background-image: radial-gradient(circle, rgb(17 16 16 / 0.26) 1.3px, transparent 1.6px);
 	background-size: 24px 24px;
-	background-position: 0 0;
-	-webkit-mask-image: radial-gradient(ellipse 85% 90% at 15% 0%, #000 30%, transparent 75%);
-	mask-image: radial-gradient(ellipse 85% 90% at 15% 0%, #000 30%, transparent 75%);
+	-webkit-mask-image: radial-gradient(ellipse 66.6% 84% at 36.5% 67%, transparent 50%, #000 95%);
+	mask-image: radial-gradient(ellipse 66.6% 84% at 36.5% 67%, transparent 50%, #000 95%);
+}
+
+.grid-card-ring {
+	border: 1.5px solid rgb(71 163 243 / 0.45);
 }
 
 @media (prefers-color-scheme: dark) {
-	.dot-grid {
-		background-image: radial-gradient(circle, #333232 1px, transparent 1.2px);
+	.grid-card-dots {
+		background-image: radial-gradient(circle, rgb(255 255 255 / 0.32) 1.3px, transparent 1.6px);
 	}
 }
 

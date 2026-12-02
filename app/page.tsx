@@ -1,9 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import Badge from "./components/Badge";
-import ArrowIcon from "./components/ArrowIcon";
 import type { Metadata } from "next";
-import Separator from "./components/separator";
+import GridCard from "./components/grid-card";
+import Card, { SectionLabel } from "./components/card";
+import Mark from "./components/mark";
 import GitHubCalendar from "react-github-calendar";
 import { config } from "./config/config";
 import { getBlogPosts } from "./db/blog";
@@ -106,28 +107,16 @@ export default function Page() {
 				type="application/ld+json"
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
 			/>
-			<header className="relative mb-8 pt-2">
-				<div
-					aria-hidden="true"
-					className="dot-grid pointer-events-none absolute -inset-x-10 -top-28 -bottom-6 -z-10"
-				/>
-				<p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
-					<span
-						className="h-1.5 w-1.5 rounded-full bg-accent"
-						aria-hidden="true"
-					/>
-					{config.tagline}
-				</p>
-				<h1 className="mt-4 text-4xl font-semibold tracking-tight text-neutral-900 sm:text-5xl dark:text-neutral-100">
+			<GridCard as="header" ring dot className="mb-4 px-6 pb-8 pt-6 sm:px-10 sm:pb-10 sm:pt-8">
+				<Mark size={48} />
+				<h1 className="mt-16 text-4xl font-semibold tracking-[-0.025em] text-neutral-900 sm:mt-20 sm:text-5xl dark:text-white">
 					Ayush Chugh
 				</h1>
-				<p className="mt-3 text-xl font-medium tracking-tight text-neutral-900 dark:text-neutral-100">
+				<p className="mt-3 text-lg tracking-[-0.01em] text-neutral-900 sm:text-xl dark:text-white">
 					{config.headline}
 				</p>
-				<p className="mt-3 text-lg leading-relaxed text-neutral-600 dark:text-neutral-400">
-					I'm a software engineer from Chandigarh, India, with{" "}
-					<ExperienceCounter />, trying to make the internet a bit cooler one
-					website at a time.
+				<p className="mt-2 text-base text-neutral-600 dark:text-neutral-400">
+					{config.tagline}
 				</p>
 				<div className="mt-6 flex flex-wrap items-center gap-3 text-sm">
 					<Link
@@ -140,17 +129,22 @@ export default function Page() {
 						href={config.socials.booking}
 						target="_blank"
 						rel="noopener noreferrer"
-						className="rounded-full border border-neutral-200 px-4 py-2 font-medium text-neutral-900 transition-colors hover:border-neutral-400 dark:border-neutral-800 dark:text-neutral-100 dark:hover:border-neutral-600"
+						className="rounded-full border border-neutral-200 bg-white px-4 py-2 font-medium text-neutral-900 transition-colors hover:border-neutral-400 dark:border-neutral-800 dark:bg-ink dark:text-neutral-100 dark:hover:border-neutral-600"
 					>
 						Book a 1:1
 					</a>
 				</div>
-			</header>
+			</GridCard>
 
-			<Separator />
+			<p className="mb-4 px-1 text-lg leading-relaxed text-neutral-600 dark:text-neutral-400">
+				I'm a software engineer from Chandigarh, India, with{" "}
+				<ExperienceCounter />, trying to make the internet a bit cooler one
+				website at a time.
+			</p>
 
-			<div className="mb-8 prose prose-neutral dark:prose-invert prose-h2:mb-4 prose-h2:mt-0 prose-h2:font-mono prose-h2:text-xs prose-h2:font-normal prose-h2:uppercase prose-h2:tracking-[0.14em] prose-h2:text-neutral-500 dark:prose-h2:text-neutral-400">
-				<h2>Professional work</h2>
+			<div className="space-y-4">
+				<Card label="Professional work">
+					<div className="prose prose-neutral dark:prose-invert prose-p:my-0 prose-p:leading-relaxed space-y-4">
 				<p>
 					I specialize in creating user-friendly digital experiences. Currently,
 					I'm a <strong>Team Lead</strong> at{" "}
@@ -215,12 +209,11 @@ export default function Page() {
 					for their investment platform. For more details about my experience,
 					check out my <Link href="/resume">resume</Link>.
 				</p>
-			</div>
+					</div>
+				</Card>
 
-			<Separator />
-
-			<div className="mb-8 prose prose-neutral dark:prose-invert prose-h2:mb-4 prose-h2:mt-0 prose-h2:font-mono prose-h2:text-xs prose-h2:font-normal prose-h2:uppercase prose-h2:tracking-[0.14em] prose-h2:text-neutral-500 dark:prose-h2:text-neutral-400">
-				<h2>What makes me different</h2>
+				<Card label="What makes me different">
+					<div className="prose prose-neutral dark:prose-invert prose-p:my-0 prose-p:leading-relaxed space-y-4">
 				<p>
 					I'm not just another developer. I take full ownership of every project
 					I work on, which is how I became team leader at Avenue
@@ -235,9 +228,8 @@ export default function Page() {
 					to maintain quality while maximizing productivity—the best of both
 					worlds.
 				</p>
-			</div>
-
-			<Separator />
+					</div>
+				</Card>
 
 			{/* <div className="mb-8 prose prose-neutral dark:prose-invert prose-h2:mb-4 prose-h2:mt-0 prose-h2:font-mono prose-h2:text-xs prose-h2:font-normal prose-h2:uppercase prose-h2:tracking-[0.14em] prose-h2:text-neutral-500 dark:prose-h2:text-neutral-400">
 				<h2>Leadership & Community</h2>
@@ -270,99 +262,96 @@ export default function Page() {
 
 			<Separator /> */}
 
-			<div className="mb-8 prose prose-neutral dark:prose-invert prose-h2:mb-4 prose-h2:mt-0 prose-h2:font-mono prose-h2:text-xs prose-h2:font-normal prose-h2:uppercase prose-h2:tracking-[0.14em] prose-h2:text-neutral-500 dark:prose-h2:text-neutral-400">
-				<h2>GitHub contributions</h2>
-				<div className="not-prose text-neutral-600 dark:text-neutral-400">
-					<GitHubCalendar
-						username="aayushchugh"
-						fontSize={12}
-						blockSize={10}
-						theme={{
-							light: ["#f5f5f5", "#d4d4d4", "#a3a3a3", "#525252", "#111010"],
-							dark: ["#1c1b1b", "#333232", "#525252", "#a3a3a3", "#ffffff"],
-						}}
-					/>
-				</div>
-			</div>
+				<Card label="GitHub contributions">
+					<div className="text-neutral-600 dark:text-neutral-400">
+						<GitHubCalendar
+							username="aayushchugh"
+							fontSize={12}
+							blockSize={10}
+							theme={{
+								light: ["#f5f5f5", "#e5e5e5", "#a3a3a3", "#525252", "#111010"],
+								dark: ["#262626", "#404040", "#737373", "#a3a3a3", "#ffffff"],
+							}}
+						/>
+					</div>
+				</Card>
 
-			<Separator />
-
-			<div className="mb-8 prose prose-neutral dark:prose-invert prose-h2:mb-4 prose-h2:mt-0 prose-h2:font-mono prose-h2:text-xs prose-h2:font-normal prose-h2:uppercase prose-h2:tracking-[0.14em] prose-h2:text-neutral-500 dark:prose-h2:text-neutral-400">
-				<h2>Writing</h2>
-				<p>
-					I write about engineering, systems, and lessons from building real
-					products. Explore my <Link href="/blog">blog</Link>.
-				</p>
-			</div>
-			<ul className="mb-8 -mt-4 space-y-1">
-				{latestPosts.map(post => (
-					<li key={post.slug}>
-						<Link
-							href={`/blog/${post.slug}`}
-							className="group flex flex-col gap-0.5 py-1.5 sm:flex-row sm:items-baseline sm:gap-6"
-						>
-							<time
-								dateTime={post.metadata.publishedAt}
-								className="w-24 shrink-0 font-mono text-xs tabular-nums text-neutral-500 dark:text-neutral-400"
-							>
-								{format(new Date(post.metadata.publishedAt), "MMM d, yyyy")}
-							</time>
-							<span className="text-neutral-900 underline-offset-4 group-hover:underline group-hover:decoration-accent dark:text-neutral-100">
-								{post.metadata.title}
-							</span>
-						</Link>
-					</li>
-				))}
-			</ul>
-
-			<div className="prose prose-neutral dark:prose-invert">
-				<article className="text-xs sm:hidden lg:block">
-					Press ⌘+K to navigate with your keyboard.
-				</article>
-			</div>
-
-			<nav aria-label="Quick links to connect with Ayush Chugh">
-				<h2 className="sr-only">Get in Touch</h2>
-				<ul className="flex flex-col md:flex-row mt-8 space-x-0 md:space-x-4 space-y-2 md:space-y-0 font-sm text-neutral-600 dark:text-neutral-300">
-					<li>
-						<a
-							className="flex items-center hover:text-neutral-800 dark:hover:text-neutral-100 transition-all"
-							rel="noopener noreferrer"
-							target="_blank"
-							href={config.socials.booking}
-						>
-							<ArrowIcon />
-							<p className="h-7 ml-2">Book a 1:1</p>
-						</a>
-					</li>
-					<li>
-						<a
-							className="flex items-center hover:text-neutral-800 dark:hover:text-neutral-100 transition-all"
-							rel="noopener noreferrer"
-							target="_blank"
-							href={config.socials.twitter}
-						>
-							<ArrowIcon />
-							<p className="h-7 ml-2">Follow me</p>
-						</a>
-					</li>
-				</ul>
-
-				<div>
-					<a
-						className="flex items-center hover:text-neutral-800 dark:hover:text-neutral-100 transition-all text-neutral-600 dark:text-neutral-300 mt-3"
-						rel="noopener noreferrer"
-						target="_blank"
-						href={`mailto:${config.socials.email}?subject=Hello Ayush!`}
+				<Card label="Writing">
+					<p className="leading-relaxed text-neutral-600 dark:text-neutral-400">
+						I write about engineering, systems, and lessons from building real
+						products.
+					</p>
+					<ul className="mt-4 divide-y divide-neutral-200 border-y border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
+						{latestPosts.map(post => (
+							<li key={post.slug}>
+								<Link
+									href={`/blog/${post.slug}`}
+									className="group flex flex-col gap-1 py-3 sm:flex-row sm:items-baseline sm:gap-6"
+								>
+									<time
+										dateTime={post.metadata.publishedAt}
+										className="w-24 shrink-0 font-mono text-xs tabular-nums text-neutral-500 dark:text-neutral-400"
+									>
+										{format(new Date(post.metadata.publishedAt), "MMM d, yyyy")}
+									</time>
+									<span className="font-medium text-neutral-900 underline-offset-4 group-hover:underline group-hover:decoration-accent dark:text-neutral-100">
+										{post.metadata.title}
+									</span>
+								</Link>
+							</li>
+						))}
+					</ul>
+					<Link
+						href="/blog"
+						className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-neutral-900 underline-offset-4 hover:underline hover:decoration-accent dark:text-neutral-100"
 					>
-						<p className="h-7">
-							<span className="mr-2 text-neutral-600">📧</span>
-							{config.socials.email}
-						</p>
-						<span className="sr-only">Send an email to Ayush Chugh</span>
-					</a>
-				</div>
-			</nav>
+						All posts <span aria-hidden="true">→</span>
+					</Link>
+				</Card>
+
+				<GridCard as="section" ring className="px-6 py-8 sm:px-10">
+					<SectionLabel>Get in touch</SectionLabel>
+					<p className="max-w-sm text-xl font-medium tracking-[-0.01em] text-neutral-900 dark:text-white">
+						Working on something interesting? I'd like to hear about it.
+					</p>
+					<ul className="mt-6 flex flex-wrap items-center gap-3 text-sm">
+						<li>
+							<a
+								href={config.socials.booking}
+								target="_blank"
+								rel="noopener noreferrer"
+								className="inline-flex rounded-full bg-neutral-900 px-4 py-2 font-medium text-white transition-colors hover:bg-neutral-700 dark:bg-white dark:text-ink dark:hover:bg-neutral-200"
+							>
+								Book a 1:1
+							</a>
+						</li>
+						<li>
+							<a
+								href={config.socials.twitter}
+								target="_blank"
+								rel="noopener noreferrer"
+								className="inline-flex rounded-full border border-neutral-200 bg-white px-4 py-2 font-medium text-neutral-900 transition-colors hover:border-neutral-400 dark:border-neutral-800 dark:bg-ink dark:text-neutral-100 dark:hover:border-neutral-600"
+							>
+								Follow me on X
+							</a>
+						</li>
+						<li>
+							<a
+								href={`mailto:${config.socials.email}?subject=Hello Ayush!`}
+								className="inline-flex items-center gap-2 px-1 py-2 font-mono text-neutral-600 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+							>
+								<span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+								{config.socials.email}
+								<span className="sr-only">Send an email to Ayush Chugh</span>
+							</a>
+						</li>
+					</ul>
+				</GridCard>
+			</div>
+
+			<p className="mt-6 px-1 font-mono text-xs text-neutral-500 sm:hidden lg:block dark:text-neutral-400">
+				Press ⌘+K to navigate with your keyboard.
+			</p>
 		</section>
 	);
 }

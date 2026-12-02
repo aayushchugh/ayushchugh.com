@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { generateBreadcrumbJsonLd } from "app/utils/jsonLd";
 import ProjectCard from "../components/project-card";
+import PageHeader from "../components/page-header";
 import { projectsData } from "../data/projects";
 
 export const metadata: Metadata = {
@@ -115,10 +116,12 @@ export default function ProjectsPage() {
 					__html: JSON.stringify(breadcrumbJsonLd),
 				}}
 			/>
-			<h1 className="font-medium text-2xl mb-4 tracking-tight">Projects 🚀</h1>
+			<PageHeader title="Projects">
+				Things I have built and shipped, at work and on my own.
+			</PageHeader>
 
 			{/* Projects Section */}
-			<div className="prose prose-neutral dark:prose-invert">
+			<div className="space-y-3">
 				{projectsData.map((project, index) => (
 					<ProjectCard
 						key={index}

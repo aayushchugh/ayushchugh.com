@@ -5,6 +5,7 @@ import { generateBreadcrumbJsonLd } from "app/utils/jsonLd";
 import Separator from "../components/separator";
 import Badge from "../components/Badge";
 import { config } from "../config/config";
+import PageHeader from "app/components/page-header";
 
 const storyDescription =
 	"From Jalalabad, Punjab to Team Lead at Avenue Ticketing — Ayush Chugh on learning to code at 13 during COVID, building side projects, and supporting his family.";
@@ -118,9 +119,7 @@ export default function StoryPage() {
 					__html: JSON.stringify(articleJsonLd),
 				}}
 			/>
-			<h1 className='text-3xl font-semibold mb-6 tracking-tight text-neutral-900 dark:text-neutral-100'>
-				My Story
-			</h1>
+			<PageHeader title="My Story" />
 
 			<div className="prose prose-neutral dark:prose-invert">
 				<p>

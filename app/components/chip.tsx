@@ -12,7 +12,7 @@ const Chip: FC<ChipProps> = ({ tech, children, onClick, className = "" }) => {
   
   return (
     <Component
-      className={`bg-neutral-100 border-neutral-200 dark:bg-neutral-900 dark:border-neutral-800 border text-sm text-gray-700 dark:text-gray-200 px-2 py-1 rounded-xl ${onClick ? 'hover:bg-neutral-200 dark:hover:bg-neutral-800 transition-colors cursor-pointer' : ''} ${className}`}
+      className={`bg-white border-neutral-200 dark:bg-ink dark:border-neutral-800 border font-mono text-xs text-neutral-600 dark:text-neutral-300 px-2 py-1 rounded-md ${onClick ? 'hover:border-neutral-400 dark:hover:border-neutral-600 transition-colors cursor-pointer' : ''} ${className}`}
       onClick={onClick}
       type={onClick ? "button" : undefined}
     >

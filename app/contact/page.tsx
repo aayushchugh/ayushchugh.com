@@ -6,6 +6,7 @@ import Image from "next/image";
 import Separator from "../components/separator";
 import { EnvelopeSimple } from "@phosphor-icons/react/dist/ssr";
 import { config } from "../config/config";
+import PageHeader from "app/components/page-header";
 
 export const metadata: Metadata = {
 	metadataBase: new URL("https://ayushchugh.com"),
@@ -61,9 +62,7 @@ export default function ContactPage() {
 					__html: JSON.stringify(breadcrumbJsonLd),
 				}}
 			/>
-			<h1 className='text-3xl font-semibold mb-6 tracking-tight text-neutral-900 dark:text-neutral-100'>
-				Contact
-			</h1>
+			<PageHeader title="Contact" />
 
 			{/* Email Contact */}
 			<div className="prose prose-neutral dark:prose-invert">

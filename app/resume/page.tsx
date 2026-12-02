@@ -5,6 +5,7 @@ import EducationItem from "../components/education-item";
 import VolunteeringItem from "../components/volunteer-item";
 import { config } from "../config/config";
 import { resumeData } from "../data/resume";
+import PageHeader from "app/components/page-header";
 
 export const metadata: Metadata = {
 	metadataBase: new URL("https://ayushchugh.com"),
@@ -107,15 +108,11 @@ export default function WorkPage() {
 					__html: JSON.stringify(profileJsonLd),
 				}}
 			/>
-			<div className="flex">
-				<h1 className='text-3xl font-semibold mb-2 tracking-tight text-neutral-900 dark:text-neutral-100'>
-					My Resume
-				</h1>
-			</div>
+			<PageHeader title="My Resume" />
 
 			{/* Work Section */}
 			<div className="prose prose-neutral dark:prose-invert">
-				<h2 className="font-medium text-2xl mb-4">Work Experience</h2>
+				<h2 className="not-prose mb-4 mt-8 font-mono text-sm font-normal uppercase tracking-[0.08em] text-neutral-600 dark:text-neutral-400">Work Experience</h2>
 				{resumeData.workExperience.map((job, index) => (
 					<WorkExperienceItem key={index} job={job} />
 				))}
@@ -125,7 +122,7 @@ export default function WorkPage() {
 
 			{/* Education Section */}
 			<div className="prose prose-neutral dark:prose-invert">
-				<h2 className="font-medium text-2xl mb-4">Education</h2>
+				<h2 className="not-prose mb-4 mt-8 font-mono text-sm font-normal uppercase tracking-[0.08em] text-neutral-600 dark:text-neutral-400">Education</h2>
 				{resumeData.education.map((edu, index) => (
 					<EducationItem key={index} edu={edu} />
 				))}
@@ -135,7 +132,7 @@ export default function WorkPage() {
 
 			{/* Volunteering Section */}
 			<div className="prose prose-neutral dark:prose-invert">
-				<h2 className="font-medium text-2xl mb-4">Volunteering</h2>
+				<h2 className="not-prose mb-4 mt-8 font-mono text-sm font-normal uppercase tracking-[0.08em] text-neutral-600 dark:text-neutral-400">Volunteering</h2>
 				{resumeData.volunteering.map((volunteer, index) => (
 					<VolunteeringItem key={index} volunteer={volunteer} />
 				))}
