@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 		canonical: "/community",
 	},
 	openGraph: {
-		title: "Join the Ravix Studio Developer Community",
+		title: "Community · Ayush Chugh",
 		description:
 			"Collaborate on open-source projects, share ideas, and connect with developers led by Ayush Chugh on Discord.",
 		url: "https://ayushchugh.com/community",
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 	},
 	twitter: {
 		card: "summary_large_image",
-		title: "Join the Ravix Studio Developer Community",
+		title: "Community · Ayush Chugh",
 		description:
 			"Collaborate on open-source projects, share ideas, and connect with developers led by Ayush Chugh on Discord.",
 		images: ["https://cdn.ayushchugh.com/open-graph/v2/default.png"],

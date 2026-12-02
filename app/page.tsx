@@ -10,7 +10,7 @@ import ExperienceCounter from "./components/experience-counter";
 
 export const metadata: Metadata = {
 	metadataBase: new URL("https://ayushchugh.com"),
-	title: "Ayush Chugh - Software Engineer from India",
+	title: "Ayush Chugh · Building. Shipping. Learning.",
 	description:
 		"Ayush Chugh is a Software Engineer from Chandigarh, India specializing in React, Next.js, TypeScript & Node.js. Team Lead at Avenue Ticketing.",
 	keywords: [
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 		canonical: "/",
 	},
 	openGraph: {
-		title: "Ayush Chugh - Software Engineer from India",
+		title: "Ayush Chugh · Building. Shipping. Learning.",
 		description:
 			"Software Engineer from Chandigarh, India specializing in React, Next.js, TypeScript & Node.js. Team Lead at Avenue Ticketing.",
 		url: "https://ayushchugh.com",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
 	},
 	twitter: {
 		card: "summary_large_image",
-		title: "Ayush Chugh - Software Engineer from India",
+		title: "Ayush Chugh · Building. Shipping. Learning.",
 		description:
 			"Software Engineer from Chandigarh, India specializing in React, Next.js, TypeScript & Node.js. Team Lead at Avenue Ticketing.",
 		images: ["https://cdn.ayushchugh.com/open-graph/v2/home.png"],

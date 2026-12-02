@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 		canonical: "/contact",
 	},
 	openGraph: {
-		title: "Contact Ayush Chugh",
+		title: "Contact · Ayush Chugh",
 		description:
 			"Get in touch with Ayush Chugh about collaborations, questions, or job opportunities. Reach out via email or schedule a 1:1 meeting.",
 		url: "https://ayushchugh.com/contact",
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
 	},
 	twitter: {
 		card: "summary_large_image",
-		title: "Contact Ayush Chugh",
+		title: "Contact · Ayush Chugh",
 		description:
 			"Get in touch with Ayush Chugh about collaborations, questions, or job opportunities. Reach out via email or schedule a 1:1 meeting.",
 		images: ["https://cdn.ayushchugh.com/open-graph/v2/contact.png"],
