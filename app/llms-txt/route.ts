@@ -61,7 +61,7 @@ function pages() {
 		link(
 			"Contact",
 			`${SITE}/contact`,
-			`Freelance, collaboration, or jobs. Email ${config.socials.email}. Book a 1:1 on Topmate: ${config.socials.topmate}.`
+			`Freelance, collaboration, or jobs. Email ${config.socials.email}. Book a 1:1: ${config.socials.booking}.`
 		),
 	].join("\n");
 }
@@ -199,7 +199,7 @@ ${link("GitHub", config.socials.github, "Code and open source. Username aayushch
 ${link("X", config.socials.twitter, "Short updates. @aayushchugh.")}
 ${link("LinkedIn", config.socials.linkedin, "Work history and contact.")}
 ${link("Discord", config.socials.discord, "Ravix Studio community.")}
-${link("Topmate", config.socials.topmate, "Book a 1:1.")}
+${link("Book a 1:1", config.socials.booking, "Google Calendar booking page.")}
 ${link("Email", `mailto:${config.socials.email}`, config.socials.email)}
 `;
 }
