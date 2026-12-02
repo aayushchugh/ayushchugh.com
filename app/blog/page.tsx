@@ -74,7 +74,7 @@ export default function BlogPage() {
 				What I build, what breaks and what I learn. I try to write from time
 				to time about topics that have helped me grow.
 			</PageHeader>
-			<div className="space-y-3">
+			<div className="divide-y divide-neutral-200 border-t border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
 			{blogs
 				.sort((a, b) => {
 					if (
@@ -88,7 +88,7 @@ export default function BlogPage() {
 					<Link
 						key={post.slug}
 						href={`/blog/${post.slug}`}
-						className="group block rounded-2xl border border-neutral-200 bg-neutral-50 p-6 transition-colors hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-700"
+						className="group block py-6"
 					>
 						<div className="flex items-center font-mono text-xs text-neutral-500 dark:text-neutral-400">
 							<time dateTime={post.metadata.publishedAt}>
@@ -100,7 +100,7 @@ export default function BlogPage() {
 						<h2 className="mt-2 text-lg font-medium tracking-[-0.01em] text-neutral-900 underline-offset-4 decoration-accent group-hover:underline dark:text-neutral-100">
 							{post.metadata.title}
 						</h2>
-						<p className="mt-1 text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
+						<p className="mt-1 max-w-2xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
 							{post.metadata.summary}
 						</p>
 					</Link>

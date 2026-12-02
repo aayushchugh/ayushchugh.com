@@ -121,7 +121,7 @@ export default function ProjectsPage() {
 			</PageHeader>
 
 			{/* Projects Section */}
-			<div className="space-y-3">
+			<div className="divide-y divide-neutral-200 border-t border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
 				{projectsData.map((project, index) => (
 					<ProjectCard
 						key={index}

@@ -1,15 +1,18 @@
 import type { FC, ReactNode } from "react";
-import GridCard from "./grid-card";
 
 interface PageHeaderProps {
 	title: string;
 	children?: ReactNode;
 }
 
-/** Page title on a small grid card, in the brand kit's share-image style. */
+/** Page title in plain type, with the brand kit dot grid fading in behind it from the top right. */
 const PageHeader: FC<PageHeaderProps> = ({ title, children }) => {
 	return (
-		<GridCard as="header" ring className="mb-6 px-6 pb-8 pt-16 sm:px-8">
+		<header className="relative isolate mb-10 pt-10">
+			<div
+				aria-hidden="true"
+				className="title-dots pointer-events-none absolute -top-6 -right-4 -z-10 h-44 w-3/4"
+			/>
 			<h1 className="text-3xl font-semibold tracking-tight text-neutral-900 sm:text-4xl dark:text-white">
 				{title}
 			</h1>
@@ -18,7 +21,7 @@ const PageHeader: FC<PageHeaderProps> = ({ title, children }) => {
 					{children}
 				</p>
 			)}
-		</GridCard>
+		</header>
 	);
 };
 

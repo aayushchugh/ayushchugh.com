@@ -3,7 +3,7 @@ import Image from "next/image";
 import Badge from "./components/Badge";
 import type { Metadata } from "next";
 import GridCard from "./components/grid-card";
-import Card, { SectionLabel } from "./components/card";
+import Section, { SectionLabel } from "./components/section";
 import Mark from "./components/mark";
 import GitHubCalendar from "react-github-calendar";
 import { config } from "./config/config";
@@ -136,14 +136,14 @@ export default function Page() {
 				</div>
 			</GridCard>
 
-			<p className="mb-4 px-1 text-lg leading-relaxed text-neutral-600 dark:text-neutral-400">
+			<p className="mb-10 mt-8 max-w-2xl text-lg leading-relaxed text-neutral-600 dark:text-neutral-400">
 				I'm a software engineer from Chandigarh, India, with{" "}
 				<ExperienceCounter />, trying to make the internet a bit cooler one
 				website at a time.
 			</p>
 
-			<div className="space-y-4">
-				<Card label="Professional work">
+			<div className="space-y-10">
+				<Section label="Professional work">
 					<div className="prose prose-neutral dark:prose-invert prose-p:my-0 prose-p:leading-relaxed space-y-4">
 				<p>
 					I specialize in creating user-friendly digital experiences. Currently,
@@ -210,9 +210,9 @@ export default function Page() {
 					check out my <Link href="/resume">resume</Link>.
 				</p>
 					</div>
-				</Card>
+				</Section>
 
-				<Card label="What makes me different">
+				<Section label="What makes me different">
 					<div className="prose prose-neutral dark:prose-invert prose-p:my-0 prose-p:leading-relaxed space-y-4">
 				<p>
 					I'm not just another developer. I take full ownership of every project
@@ -229,7 +229,7 @@ export default function Page() {
 					worlds.
 				</p>
 					</div>
-				</Card>
+				</Section>
 
 			{/* <div className="mb-8 prose prose-neutral dark:prose-invert prose-h2:mb-4 prose-h2:mt-0 prose-h2:font-mono prose-h2:text-xs prose-h2:font-normal prose-h2:uppercase prose-h2:tracking-[0.14em] prose-h2:text-neutral-500 dark:prose-h2:text-neutral-400">
 				<h2>Leadership & Community</h2>
@@ -262,7 +262,7 @@ export default function Page() {
 
 			<Separator /> */}
 
-				<Card label="GitHub contributions">
+				<Section label="GitHub contributions">
 					<div className="text-neutral-600 dark:text-neutral-400">
 						<GitHubCalendar
 							username="aayushchugh"
@@ -274,14 +274,14 @@ export default function Page() {
 							}}
 						/>
 					</div>
-				</Card>
+				</Section>
 
-				<Card label="Writing">
+				<Section label="Writing">
 					<p className="leading-relaxed text-neutral-600 dark:text-neutral-400">
 						I write about engineering, systems, and lessons from building real
 						products.
 					</p>
-					<ul className="mt-4 divide-y divide-neutral-200 border-y border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
+					<ul className="mt-2 divide-y divide-neutral-200 dark:divide-neutral-800">
 						{latestPosts.map(post => (
 							<li key={post.slug}>
 								<Link
@@ -303,13 +303,13 @@ export default function Page() {
 					</ul>
 					<Link
 						href="/blog"
-						className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-neutral-900 underline-offset-4 hover:underline hover:decoration-accent dark:text-neutral-100"
+						className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-neutral-900 underline-offset-4 hover:underline hover:decoration-accent dark:text-neutral-100"
 					>
 						All posts <span aria-hidden="true">→</span>
 					</Link>
-				</Card>
+				</Section>
 
-				<GridCard as="section" ring className="px-6 py-8 sm:px-10">
+				<GridCard as="section" ring className="!mt-14 px-6 py-8 sm:px-10">
 					<SectionLabel>Get in touch</SectionLabel>
 					<p className="max-w-sm text-xl font-medium tracking-[-0.01em] text-neutral-900 dark:text-white">
 						Working on something interesting? I'd like to hear about it.
@@ -349,7 +349,7 @@ export default function Page() {
 				</GridCard>
 			</div>
 
-			<p className="mt-6 px-1 font-mono text-xs text-neutral-500 sm:hidden lg:block dark:text-neutral-400">
+			<p className="mt-6 font-mono text-xs text-neutral-500 sm:hidden lg:block dark:text-neutral-400">
 				Press ⌘+K to navigate with your keyboard.
 			</p>
 		</section>

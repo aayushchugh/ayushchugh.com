@@ -22,7 +22,7 @@ interface WorkExperienceItemProps {
 
 const WorkExperienceItem: FC<WorkExperienceItemProps> = ({ job }) => {
 	return (
-		<div className="not-prose mb-3 rounded-2xl border border-neutral-200 bg-neutral-50 p-6 dark:border-neutral-800 dark:bg-neutral-900">
+		<div className="not-prose border-b border-neutral-200 py-6 first-of-type:border-t dark:border-neutral-800">
 			<h3 className="mb-2 flex items-center text-lg font-medium tracking-[-0.01em] text-neutral-900 dark:text-neutral-100">
 				<Image
 					src={job.logo}

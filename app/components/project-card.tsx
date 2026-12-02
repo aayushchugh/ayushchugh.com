@@ -23,7 +23,7 @@ const ProjectCard: FC<ProjectCardProps> = ({
 	workType,
 }) => {
 	return (
-		<article className="rounded-2xl border border-neutral-200 bg-neutral-50 p-6 dark:border-neutral-800 dark:bg-neutral-900">
+		<article className="py-6">
 			<div className="flex items-center mb-2">
 				{logo ? (
 					<Image
@@ -49,7 +49,7 @@ const ProjectCard: FC<ProjectCardProps> = ({
 						: category || workType}
 				</p>
 			)}
-			<p className="text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
+			<p className="max-w-2xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
 				{description}
 			</p>
 			<div className="mt-4 flex flex-wrap gap-2">

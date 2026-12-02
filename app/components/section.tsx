@@ -1,22 +1,21 @@
 import type { FC, ReactNode } from "react";
 
-interface CardProps {
+interface SectionProps {
 	children: ReactNode;
 	className?: string;
 	/** Mono label shown at the top, like the brand kit's section labels. */
 	label?: string;
-	as?: "div" | "section" | "article";
 }
 
-/** Brand kit surface card: #FAFAFA / #171717, #E5E5E5 / #262626 border, 16px radius, 24px padding. */
-const Card: FC<CardProps> = ({ children, className = "", label, as: Tag = "section" }) => {
+/** An open page section: a hairline on top, a mono label, then the content on the page background. */
+const Section: FC<SectionProps> = ({ children, className = "", label }) => {
 	return (
-		<Tag
-			className={`rounded-2xl border border-neutral-200 bg-neutral-50 p-6 dark:border-neutral-800 dark:bg-neutral-900 ${className}`}
+		<section
+			className={`border-t border-neutral-200 pt-8 dark:border-neutral-800 ${className}`}
 		>
 			{label && <SectionLabel>{label}</SectionLabel>}
 			{children}
-		</Tag>
+		</section>
 	);
 };
 
@@ -29,4 +28,4 @@ export const SectionLabel: FC<{ children: ReactNode; as?: "h1" | "h2" | "p" }> =
 	</Tag>
 );
 
-export default Card;
+export default Section;
