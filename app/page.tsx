@@ -4,7 +4,6 @@ import Badge from "./components/Badge";
 import type { Metadata } from "next";
 import GridCard from "./components/grid-card";
 import Section, { SectionLabel } from "./components/section";
-import Mark from "./components/mark";
 import GitHubCalendar from "react-github-calendar";
 import { config } from "./config/config";
 import { getBlogPosts } from "./db/blog";
@@ -107,9 +106,8 @@ export default function Page() {
 				type="application/ld+json"
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
 			/>
-			<GridCard as="header" ring dot className="mb-4 px-6 pb-8 pt-6 sm:px-10 sm:pb-10 sm:pt-8">
-				<Mark size={48} />
-				<h1 className="mt-16 text-4xl font-semibold tracking-[-0.025em] text-neutral-900 sm:mt-20 sm:text-5xl dark:text-white">
+			<GridCard as="header" ring dot className="mb-4 px-6 py-10 sm:px-10 sm:py-14">
+				<h1 className="text-4xl font-semibold tracking-[-0.025em] text-neutral-900 sm:text-5xl dark:text-white">
 					Ayush Chugh
 				</h1>
 				<p className="mt-3 text-lg tracking-[-0.01em] text-neutral-900 sm:text-xl dark:text-white">
