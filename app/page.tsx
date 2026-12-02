@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 		siteName: "Ayush Chugh's Portfolio",
 		images: [
 			{
-				url: "https://cdn.ayushchugh.com/open-graph/business-card.png",
+				url: "https://cdn.ayushchugh.com/open-graph/v2/home.png",
 				width: 1200,
 				height: 630,
 				alt: "Ayush Chugh - Software Engineer Portfolio",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
 		title: "Ayush Chugh - Software Engineer from India",
 		description:
 			"Software Engineer from Chandigarh, India specializing in React, Next.js, TypeScript & Node.js. Team Lead at Avenue Ticketing.",
-		images: ["https://cdn.ayushchugh.com/open-graph/business-card.png"],
+		images: ["https://cdn.ayushchugh.com/open-graph/v2/home.png"],
 		creator: "@aayushchugh",
 		site: "@aayushchugh",
 	},
@@ -61,7 +61,7 @@ export default function Page() {
 		"@type": "Person",
 		name: "Ayush Chugh",
 		url: "https://ayushchugh.com",
-		image: "https://cdn.ayushchugh.com/open-graph/business-card.png",
+		image: "https://cdn.ayushchugh.com/open-graph/v2/home.png",
 		jobTitle: "Software Engineer",
 		worksFor: [
 			{

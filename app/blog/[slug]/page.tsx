@@ -28,7 +28,7 @@ export async function generateMetadata({
 	} = post.metadata;
 	let ogImage = post.metadata.ogImage
 		? post.metadata.ogImage
-		: "https://cdn.ayushchugh.com/open-graph/business-card.png";
+		: "https://cdn.ayushchugh.com/open-graph/v2/blogs.png";
 
 	return {
 		metadataBase: new URL("https://ayushchugh.com"),

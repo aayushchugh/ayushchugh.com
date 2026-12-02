@@ -15,7 +15,7 @@ export function generateSEOMetadata({
 	description,
 	canonical,
 	keywords = [],
-	ogImage = "https://cdn.ayushchugh.com/open-graph/business-card.png",
+	ogImage = "https://cdn.ayushchugh.com/open-graph/v2/default.png",
 	type = "website",
 	publishedTime,
 }: SEOMetadataProps): Metadata {

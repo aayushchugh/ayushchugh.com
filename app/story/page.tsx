@@ -10,7 +10,7 @@ const storyDescription =
 	"From Jalalabad, Punjab to Team Lead at Avenue Ticketing — Ayush Chugh on learning to code at 13 during COVID, building side projects, and supporting his family.";
 
 const ogImage = {
-	url: "https://cdn.ayushchugh.com/open-graph/business-card.png",
+	url: "https://cdn.ayushchugh.com/open-graph/v2/default.png",
 	width: 1200,
 	height: 630,
 	alt: "Ayush Chugh — Software Engineer and Team Lead",

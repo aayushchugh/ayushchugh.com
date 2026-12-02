@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 		siteName: "Ayush Chugh's Portfolio",
 		images: [
 			{
-				url: "https://cdn.ayushchugh.com/open-graph/business-card.png",
+				url: "https://cdn.ayushchugh.com/open-graph/v2/projects.png",
 				width: 1200,
 				height: 630,
 				alt: "Ayush Chugh's Full Stack Projects Portfolio",
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
 		title: "Projects - Full Stack Web Applications | Ayush Chugh",
 		description:
 			"Explore projects by Ayush Chugh: Skills, Worldtravels (2k+ daily users), Invoicen, and more. Full stack web apps built with React, Next.js & Node.js.",
-		images: ["https://cdn.ayushchugh.com/open-graph/business-card.png"],
+		images: ["https://cdn.ayushchugh.com/open-graph/v2/projects.png"],
 		creator: "@aayushchugh",
 		site: "@aayushchugh",
 	},

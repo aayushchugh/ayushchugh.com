@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 		siteName: "Ayush Chugh's Portfolio",
 		images: [
 			{
-				url: "https://cdn.ayushchugh.com/open-graph/business-card.png",
+				url: "https://cdn.ayushchugh.com/open-graph/v2/default.png",
 				width: 1200,
 				height: 630,
 				alt: "Ravix Studio Developer Community",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 		title: "Join the Ravix Studio Developer Community",
 		description:
 			"Collaborate on open-source projects, share ideas, and connect with developers led by Ayush Chugh on Discord.",
-		images: ["https://cdn.ayushchugh.com/open-graph/business-card.png"],
+		images: ["https://cdn.ayushchugh.com/open-graph/v2/default.png"],
 		creator: "@aayushchugh",
 		site: "@aayushchugh",
 	},
