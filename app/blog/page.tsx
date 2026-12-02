@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 		canonical: "/blog",
 	},
 	openGraph: {
-		title: "Blog - Web Development & Software Engineering | Ayush Chugh",
+		title: "Blog · Ayush Chugh",
 		description:
 			"Read articles on web development, React, Next.js, TypeScript, Node.js, and software engineering best practices by Ayush Chugh.",
 		url: "https://ayushchugh.com/blog",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
 	},
 	twitter: {
 		card: "summary_large_image",
-		title: "Blog - Web Development & Software Engineering | Ayush Chugh",
+		title: "Blog · Ayush Chugh",
 		description:
 			"Read articles on web development, React, Next.js, TypeScript, Node.js, and software engineering best practices by Ayush Chugh.",
 		images: ["https://cdn.ayushchugh.com/open-graph/v2/blogs.png"],

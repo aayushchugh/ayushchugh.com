@@ -12,8 +12,8 @@ import Footer from "./components/footer";
 export const metadata: Metadata = {
 	metadataBase: new URL("https://ayushchugh.com"),
 	title: {
-		default: "Ayush Chugh - Software Engineer from India",
-		template: "%s | Ayush Chugh",
+		default: "Ayush Chugh · Building. Shipping. Learning.",
+		template: "%s · Ayush Chugh",
 	},
 	description:
 		"Ayush Chugh is a Software Engineer from India specializing in React, Next.js, TypeScript & Node.js. Explore projects, blog posts, and professional experience.",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 		},
 	},
 	openGraph: {
-		title: "Ayush Chugh - Software Engineer from India",
+		title: "Ayush Chugh · Building. Shipping. Learning.",
 		description:
 			"Software Engineer from India specializing in React, Next.js, TypeScript & Node.js. Explore projects, blog posts, and professional experience.",
 		url: "https://ayushchugh.com",
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
 		},
 	},
 	twitter: {
-		title: "Ayush Chugh - Software Engineer from India",
+		title: "Ayush Chugh · Building. Shipping. Learning.",
 		card: "summary_large_image",
 		creator: "@aayushchugh",
 		site: "@aayushchugh",

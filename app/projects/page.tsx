@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 		canonical: "/projects",
 	},
 	openGraph: {
-		title: "Projects - Full Stack Web Applications | Ayush Chugh",
+		title: "Projects · Ayush Chugh",
 		description:
 			"Explore projects by Ayush Chugh: Skills, Worldtravels (2k+ daily users), Invoicen, and more. Full stack web apps built with React, Next.js & Node.js.",
 		url: "https://ayushchugh.com/projects",
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 	},
 	twitter: {
 		card: "summary_large_image",
-		title: "Projects - Full Stack Web Applications | Ayush Chugh",
+		title: "Projects · Ayush Chugh",
 		description:
 			"Explore projects by Ayush Chugh: Skills, Worldtravels (2k+ daily users), Invoicen, and more. Full stack web apps built with React, Next.js & Node.js.",
 		images: ["https://cdn.ayushchugh.com/open-graph/v2/projects.png"],

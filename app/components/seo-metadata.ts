@@ -21,7 +21,7 @@ export function generateSEOMetadata({
 }: SEOMetadataProps): Metadata {
 	const baseUrl = "https://ayushchugh.com";
 	const fullUrl = `${baseUrl}${canonical}`;
-	const fullTitle = title === "Ayush Chugh" ? title : `${title} | Ayush Chugh`;
+	const fullTitle = title === "Ayush Chugh" ? title : `${title} · Ayush Chugh`;
 
 	const metadata: Metadata = {
 		metadataBase: new URL(baseUrl),
