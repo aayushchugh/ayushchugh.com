@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 		siteName: "Ayush Chugh's Portfolio",
 		images: [
 			{
-				url: "https://cdn.ayushchugh.com/open-graph/business-card.png",
+				url: "https://cdn.ayushchugh.com/open-graph/v2/blogs.png",
 				width: 1200,
 				height: 630,
 				alt: "Ayush Chugh's Web Development Blog",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
 		title: "Blog - Web Development & Software Engineering | Ayush Chugh",
 		description:
 			"Read articles on web development, React, Next.js, TypeScript, Node.js, and software engineering best practices by Ayush Chugh.",
-		images: ["https://cdn.ayushchugh.com/open-graph/business-card.png"],
+		images: ["https://cdn.ayushchugh.com/open-graph/v2/blogs.png"],
 		creator: "@aayushchugh",
 		site: "@aayushchugh",
 	},

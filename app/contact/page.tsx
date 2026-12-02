@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 		siteName: "Ayush Chugh's Portfolio",
 		images: [
 			{
-				url: "https://cdn.ayushchugh.com/open-graph/business-card.png",
+				url: "https://cdn.ayushchugh.com/open-graph/v2/contact.png",
 				width: 1200,
 				height: 630,
 				alt: "Contact Ayush Chugh - Software Engineer",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 		title: "Contact Ayush Chugh",
 		description:
 			"Get in touch with Ayush Chugh about collaborations, questions, or job opportunities. Reach out via email or schedule a 1:1 meeting.",
-		images: ["https://cdn.ayushchugh.com/open-graph/business-card.png"],
+		images: ["https://cdn.ayushchugh.com/open-graph/v2/contact.png"],
 		creator: "@aayushchugh",
 		site: "@aayushchugh",
 	},
