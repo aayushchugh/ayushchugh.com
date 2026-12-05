@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { format } from "date-fns";
 import BlogList from "../components/blog-list";
-import ContactBand from "../components/contact-band";
 import CopyButton from "../components/copy-button";
 import DotField from "../components/dot-field";
 import { Container, Mono, PageIntro, SectionLabel } from "../components/ui";
@@ -81,8 +80,8 @@ export default function BlogPage() {
 				type="application/ld+json"
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
 			/>
-			<PageIntro label="Writing" title="Writing" className="pb-0 md:pb-0">
-				<p className="text-[20px] leading-[1.5] text-muted md:text-[22px]">
+			<PageIntro label="Writing" title="Writing" bottom="pb-0">
+				<p className="text-body text-muted md:text-title">
 					What I build, what breaks and what I learn. I try to write from time
 					to time.
 				</p>
@@ -90,34 +89,34 @@ export default function BlogPage() {
 
 			<BlogList posts={items} latestSlug={latest?.slug}>
 				{latest && (
-					<section className="border-t border-line py-14 md:py-16">
+					<section className="border-t border-line py-12 md:py-16 xl:py-20">
 						<Container>
 							<SectionLabel track={false}>Latest</SectionLabel>
 							<Link
 								href={`/blog/${latest.slug}`}
-								className="group relative isolate mt-6 grid overflow-hidden rounded-2xl border border-line bg-surface transition-colors duration-150 hover:border-muted md:grid-cols-2"
+								className="group relative isolate mt-6 grid gap-6 overflow-hidden rounded-lg border border-line bg-surface p-5 transition-colors duration-150 hover:border-muted md:p-8 xl:mt-8 xl:grid-cols-[520px_1fr] xl:items-center xl:gap-12"
 							>
 								<div
 									aria-hidden="true"
-									className="relative min-h-[180px] md:min-h-[232px]"
+									className="relative h-[180px] overflow-hidden md:h-[280px] xl:h-[300px]"
 								>
-									<DotField className="m-6 [mask-image:linear-gradient(to_right,#000,transparent)]" />
+									<DotField className="[mask-image:linear-gradient(to_right,#000,transparent)]" />
 								</div>
-								<div className="p-7 md:py-14 md:pl-0 md:pr-8">
-									<Mono as="p" className="text-caption">
+								<div className="flex flex-col items-start gap-3.5">
+									<Mono as="p" className="text-label">
 										{format(
 											new Date(latest.metadata.publishedAt),
 											"MMM d, yyyy",
 										)}{" "}
 										· {readingMinutes(latest.content)} min read
 									</Mono>
-									<h2 className="mt-4 text-[28px] font-semibold leading-tight tracking-[-0.03em] text-fg md:text-[32px]">
+									<h2 className="text-headline text-fg">
 										{latest.metadata.title}
 									</h2>
-									<p className="mt-3 text-body-sm text-muted">
+									<p className="text-body-sm text-muted md:text-body">
 										{latest.metadata.excerpt ?? latest.metadata.summary}
 									</p>
-									<span className="mt-5 inline-flex rounded-full border border-line bg-bg px-4 py-2.5 text-[14px] font-medium leading-none text-fg transition-colors group-hover:border-muted/60">
+									<span className="mt-3 inline-flex rounded-full border border-line bg-bg px-5 py-3 text-[15px] font-medium leading-5 text-fg transition-colors group-hover:border-muted/60">
 										Read post
 									</span>
 								</div>
@@ -127,18 +126,19 @@ export default function BlogPage() {
 				)}
 			</BlogList>
 
-			<ContactBand
-				label="Follow"
-				title="Follow new posts with RSS."
-				actions={
-					<CopyButton
-						text="https://ayushchugh.com/rss"
-						message="RSS link copied"
-					>
-						Copy RSS link
-					</CopyButton>
-				}
-			/>
+			<section className="no-print border-t border-line bg-surface">
+				<Container className="py-12 md:py-16 xl:py-20">
+					<SectionLabel track={false}>Follow</SectionLabel>
+					<h2 className="mt-4 text-headline text-fg">
+						Follow new posts with RSS.
+					</h2>
+					<div className="mt-4">
+						<CopyButton text="https://ayushchugh.com/rss" message="RSS link copied">
+							Copy RSS link
+						</CopyButton>
+					</div>
+				</Container>
+			</section>
 		</>
 	);
 }

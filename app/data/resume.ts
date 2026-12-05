@@ -12,6 +12,9 @@ export type Experience = {
 	short: string;
 	/** Home page row. */
 	homeLine?: string;
+	/** Shorter home-page line for tablet ([md]) and phone ([sm]) layouts, as in Figma. */
+	homeLineMd?: string;
+	homeLineSm?: string;
 	homeTag?: "Now" | "Client";
 	/** Resume row. */
 	roleLine: string;
@@ -39,6 +42,8 @@ export const experience: Experience[] = [
 		short: "Team lead, ticketing platform",
 		homeLine:
 			"Team lead. Leading developers on a ticketing platform for organisers and attendees.",
+		homeLineMd: "Team lead on a ticketing platform for organisers and attendees.",
+		homeLineSm: "Team lead on a ticketing platform for organisers and attendees.",
 		homeTag: "Now",
 		roleLine: "Team lead since Aug 2025 · Full-time · Remote",
 		resumeSummary:
@@ -91,6 +96,8 @@ export const experience: Experience[] = [
 		period: "Dec 2023 – Jul 2025",
 		short: "Frontend developer, B2B flight booking",
 		homeLine: "Built a B2B flight booking platform for the travel industry.",
+		homeLineMd: "Built a B2B flight booking platform.",
+		homeLineSm: "B2B flight booking platform.",
 		homeTag: "Client",
 		roleLine: "Frontend developer · Freelance · Remote",
 		resumeSummary:
@@ -106,7 +113,7 @@ export const experience: Experience[] = [
 		],
 		links: [
 			{
-				label: "See the Worldtravels project",
+				label: "See the Worldtravels project →",
 				href: "/projects/worldtravels",
 				internal: true,
 			},
@@ -172,6 +179,8 @@ export const experience: Experience[] = [
 		short: "Frontend developer, internal dashboards",
 		homeLine:
 			"Internal dashboard tools and landing pages for an investment platform.",
+		homeLineMd: "Internal dashboards and landing pages.",
+		homeLineSm: "Internal dashboards and landing pages.",
 		homeTag: "Client",
 		roleLine: "Frontend developer · Part-time · Remote",
 		resumeSummary:
@@ -219,7 +228,7 @@ export const experience: Experience[] = [
 		links: [
 			{ label: "Visit shriproperty.com", href: config.companies.shriProperty },
 			{
-				label: "See the project",
+				label: "See the project →",
 				href: "/projects/shriproperty",
 				internal: true,
 			},
@@ -257,7 +266,7 @@ export const experience: Experience[] = [
 		links: [
 			{ label: "Visit a2infinite.com", href: config.companies.a2infinite },
 			{
-				label: "See the project",
+				label: "See the project →",
 				href: "/projects/a2infinite",
 				internal: true,
 			},

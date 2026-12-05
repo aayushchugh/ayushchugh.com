@@ -139,7 +139,7 @@ export default function Blog({ params }) {
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
 			/>
 
-			<Container as="header" className="pb-12 pt-16 md:pb-14 md:pt-24">
+			<Container as="header" className="pb-12 pt-[43px] md:pb-14 md:pt-[67px] xl:pt-[93px]">
 				<Link
 					href="/blog"
 					className="font-mono text-label uppercase text-muted transition-colors hover:text-fg"
@@ -147,16 +147,16 @@ export default function Blog({ params }) {
 					← All writing
 				</Link>
 				{(post.metadata.topic || post.metadata.category) && (
-					<Mono as="p" className="mt-6 block">
+					<Mono as="p" className="mt-[18px] block md:mt-6">
 						{post.metadata.topic ?? post.metadata.category}
 					</Mono>
 				)}
-				<h1 className="title mt-5 max-w-[1000px] text-[clamp(2.5rem,1.4rem+4.4vw,5rem)] font-semibold leading-[1.05] tracking-[-0.035em] text-fg">
+				<h1 className="title mt-[18px] max-w-[1000px] text-display text-fg md:mt-6">
 					{post.metadata.title}
 				</h1>
 				<Mono
 					as="p"
-					className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-caption"
+					className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-label"
 				>
 					<time dateTime={post.metadata.publishedAt}>
 						<span className="sr-only">Published on </span>
@@ -167,7 +167,7 @@ export default function Blog({ params }) {
 				</Mono>
 			</Container>
 
-			<section className="border-t border-line py-14 md:py-16">
+			<section className="border-t border-line pb-[78px] pt-14 md:pb-[86px] md:pt-16">
 				<Container className="grid gap-10 lg:grid-cols-[200px_1fr] xl:grid-cols-[296px_1fr] xl:gap-8">
 					{headings.length > 1 ? (
 						<ChapterNav
@@ -190,7 +190,7 @@ export default function Blog({ params }) {
 								/>
 							</div>
 						)}
-						<article className="prose prose-quoteless prose-neutral max-w-none dark:prose-invert prose-headings:text-fg prose-h2:mt-12 prose-h2:text-[28px] prose-p:leading-relaxed prose-p:text-fg/90">
+						<article className="prose prose-quoteless prose-neutral max-w-none dark:prose-invert prose-headings:text-fg post-body">
 							<CustomMDX source={post.content} />
 						</article>
 					</div>
@@ -200,14 +200,14 @@ export default function Blog({ params }) {
 			<section className="no-print border-t border-line py-12 md:py-14">
 				<Container>
 					<div className="flex flex-wrap items-center gap-3">
-						<Mono className="mr-3 text-caption">Share</Mono>
+						<Mono className="mr-3 text-label">Share</Mono>
 						{share.map((s) => (
 							<a
 								key={s.label}
 								href={s.href}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="rounded-full border border-line px-3 py-1.5 font-mono text-caption uppercase text-fg transition-colors hover:border-muted/60"
+								className="rounded-full border border-line px-3 py-1.5 font-mono text-label uppercase text-fg transition-colors hover:border-muted/60"
 							>
 								{s.label}
 							</a>
@@ -216,7 +216,7 @@ export default function Blog({ params }) {
 							plain
 							currentUrl
 							message="Link copied"
-							className="rounded-full border border-line px-3 py-1.5 font-mono text-caption uppercase text-fg transition-colors hover:border-muted/60"
+							className="rounded-full border border-line px-3 py-1.5 font-mono text-label uppercase text-fg transition-colors hover:border-muted/60"
 						>
 							Copy link
 						</CopyButton>
@@ -226,26 +226,26 @@ export default function Blog({ params }) {
 						<Image
 							src="https://cdn.ayushchugh.com/portfolio/profile/profile-photo-400.webp"
 							alt=""
-							width={44}
-							height={44}
-							className="size-11 rounded-full object-cover"
+							width={48}
+							height={48}
+							className="size-12 rounded-full object-cover"
 						/>
 						<div>
 							<p className="text-[15px] font-medium text-fg">Ayush Chugh</p>
-							<p className="text-[14px] text-muted">{config.headline}</p>
+							<p className="text-[15px] text-muted">{config.headline}</p>
 						</div>
 					</div>
 
 					<nav
 						aria-label="More posts"
-						className="mt-8 grid gap-4 md:grid-cols-2"
+						className="mt-5 grid gap-4 md:grid-cols-2"
 					>
 						{previous ? (
 							<Link
 								href={`/blog/${previous.slug}`}
 								className="group rounded-xl border border-line p-5 transition-colors hover:border-muted"
 							>
-								<Mono className="text-caption">← Previous</Mono>
+								<Mono className="text-label">← Previous</Mono>
 								<p className="mt-2 text-[15px] font-medium text-fg">
 									{previous.metadata.title}
 								</p>
@@ -258,7 +258,7 @@ export default function Blog({ params }) {
 								href={`/blog/${next.slug}`}
 								className="group rounded-xl border border-line p-5 text-right transition-colors hover:border-muted"
 							>
-								<Mono className="text-caption">Next →</Mono>
+								<Mono className="text-label">Next →</Mono>
 								<p className="mt-2 text-[15px] font-medium text-fg">
 									{next.metadata.title}
 								</p>

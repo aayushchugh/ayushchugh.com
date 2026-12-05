@@ -2,6 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
+/* brand/display + brand/headline, stepped like the Figma mobile/tablet/desktop styles. */
+@layer utilities {
+	.text-display {
+		font-size: 52px;
+		line-height: 1;
+		letter-spacing: -0.03em;
+		font-weight: 600;
+	}
+	.text-headline {
+		font-size: 28px;
+		line-height: 1.2;
+		letter-spacing: -0.015em;
+		font-weight: 600;
+	}
+	@media (min-width: 768px) {
+		.text-display {
+			font-size: 72px;
+		}
+		.text-headline {
+			font-size: 32px;
+		}
+	}
+	@media (min-width: 1280px) {
+		.text-display {
+			font-size: 96px;
+			letter-spacing: -0.035em;
+		}
+		.text-headline {
+			font-size: 40px;
+			letter-spacing: -0.02em;
+		}
+	}
+}
+
+
 /* Figma Design System › Color (semantic). RGB triplets so Tailwind can add alpha. */
 :root {
 	--color-background: 255 255 255;
@@ -113,6 +148,13 @@ html {
 	opacity: 1;
 	transform: none;
 }
+/* The active label makes room for its dot, as in the Figma frames (text sits 16 px in). */
+[data-section-label] {
+	transition: padding-left 350ms var(--ease-out);
+}
+[data-section-label][data-section-active="true"] {
+	padding-left: 16px;
+}
 
 /* M6 writing rows: underline draws left to right in 200 ms. */
 .draw-underline {
@@ -202,10 +244,9 @@ html {
 	@apply m-0;
 }
 
-.prose h2,
 .prose h3,
 .prose h4 {
-	@apply font-medium !important;
+	@apply font-medium;
 	letter-spacing: -0.02em;
 }
 
@@ -278,4 +319,45 @@ table {
 
 .prose :is(p, li, td, blockquote) {
 	overflow-wrap: anywhere;
+}
+
+/* Blog post body, sized like the Figma post frames (15/18 body, 18/24 lead, 28/40 h2). */
+.prose.post-body :where(p, li) {
+	font-size: 15px;
+	line-height: 1.5;
+	color: rgb(var(--fg));
+}
+.prose.post-body > p:first-of-type {
+	font-size: 18px;
+}
+.prose.post-body h2 {
+	margin-top: 3rem;
+	font-size: 28px;
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -0.015em;
+}
+.prose.post-body h3 {
+	font-size: 20px;
+	font-weight: 500;
+	line-height: 1.3;
+	letter-spacing: -0.01em;
+}
+@media (min-width: 768px) {
+	.prose.post-body :where(p, li) {
+		font-size: 18px;
+	}
+	.prose.post-body > p:first-of-type {
+		font-size: 24px;
+		font-weight: 500;
+		line-height: 1.3;
+		letter-spacing: -0.01em;
+	}
+	.prose.post-body h2 {
+		font-size: 40px;
+		letter-spacing: -0.02em;
+	}
+	.prose.post-body h3 {
+		font-size: 24px;
+	}
 }

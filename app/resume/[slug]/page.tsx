@@ -82,7 +82,7 @@ export default function ExperiencePage({
 				type="application/ld+json"
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
 			/>
-			<Container className="pt-16 md:pt-24">
+			<Container className="pt-[41px] md:pt-[65px] xl:pt-[91px]">
 				<Link
 					href="/resume"
 					className="font-mono text-label uppercase text-muted transition-colors hover:text-fg"
@@ -93,16 +93,16 @@ export default function ExperiencePage({
 			<PageIntro
 				label={`Experience · ${job.current ? "Now" : "Past"}`}
 				title={job.company}
-				className="pt-6 md:pt-6"
+				top="pt-[18px] md:pt-6"
 			>
-				<p className="text-[20px] leading-[1.5] text-muted md:text-[22px]">
+				<p className="text-body text-muted md:text-title">
 					{job.intro}
 				</p>
 			</PageIntro>
 
-			<Container className="-mt-4 pb-14 md:pb-20">
+			<Container className="-mt-8 pb-[38px] md:pb-[40px] xl:pb-[37px]">
 				<Facts facts={job.facts} />
-				<div className="mt-8 flex flex-wrap gap-3">
+				<div className="mt-[42px] flex flex-wrap gap-3 md:mt-[37px]">
 					{job.links.map((l, i) => (
 						<ButtonLink
 							key={l.href}
@@ -110,7 +110,7 @@ export default function ExperiencePage({
 							variant={i === 0 ? "primary" : "secondary"}
 						>
 							{l.label}{" "}
-							{l.internal ? <span aria-hidden="true">→</span> : <External />}
+							{!l.internal && <External />}
 						</ButtonLink>
 					))}
 				</div>
@@ -137,15 +137,15 @@ export default function ExperiencePage({
 							<li key={p.slug} className="border-b border-line">
 								<Link
 									href={`/blog/${p.slug}`}
-									className="group grid gap-2 py-6 md:grid-cols-[240px_1fr_auto] md:items-center md:gap-8"
+									className="group grid gap-1 py-6 md:grid-cols-[212px_1fr_auto] md:items-center md:gap-8 xl:grid-cols-[312px_1fr_auto] xl:py-[27px]"
 								>
-									<span className="text-[18px] font-medium leading-snug text-fg">
+									<span className="text-[15px] font-medium leading-snug text-fg md:text-title">
 										<span className="draw-underline">{p.metadata.title}</span>
 									</span>
-									<span className="text-body-sm text-muted">
+									<span className="text-body-sm text-muted md:text-body">
 										{p.metadata.excerpt ?? p.metadata.summary}
 									</span>
-									<span className="font-mono text-caption uppercase text-muted">
+									<span className="font-mono text-label uppercase text-muted">
 										{readingMinutes(p.content)} min
 									</span>
 								</Link>
@@ -161,13 +161,13 @@ export default function ExperiencePage({
 						<li key={o.slug} className="border-b border-line">
 							<Link
 								href={`/resume/${o.slug}`}
-								className="group grid gap-1 py-5 md:grid-cols-[240px_1fr_auto] md:items-center md:gap-8"
+								className="group grid gap-1 py-[31px] md:grid-cols-[212px_1fr_auto] md:items-center md:gap-8 md:py-[30px] xl:grid-cols-[312px_1fr_auto] xl:py-7"
 							>
-								<span className="text-[18px] font-medium text-fg">
+								<span className="text-[15px] font-medium text-fg md:text-title">
 									<span className="draw-underline">{o.company}</span>
 								</span>
-								<span className="text-body-sm text-muted">{o.short}</span>
-								<span className="font-mono text-caption uppercase text-muted">
+								<span className="text-body-sm text-muted md:text-body">{o.short}</span>
+								<span className="font-mono text-label uppercase text-muted">
 									{o.current ? o.period.replace("Present", "Now") : o.period}
 								</span>
 							</Link>

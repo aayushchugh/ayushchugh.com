@@ -350,7 +350,7 @@ export default function CommandMenu({
 											aria-selected={active}
 											onMouseMove={() => setSelected(i)}
 											onClick={item.run}
-											className="relative flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] text-fg"
+											className="relative flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-medium text-fg"
 										>
 											<span
 												className={cx(
@@ -360,7 +360,7 @@ export default function CommandMenu({
 											/>
 											<span className="flex-1 truncate">{item.label}</span>
 											{item.hint && (
-												<span className="font-mono text-caption text-muted">
+												<span className="font-mono text-caption font-normal text-muted">
 													{item.hint}
 												</span>
 											)}

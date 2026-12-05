@@ -23,10 +23,10 @@ export default function PostRow({
 			<Link
 				href={`/blog/${slug}`}
 				className={cx(
-					"group grid gap-2 py-5 focus-visible:outline-none md:items-baseline md:gap-6",
+					"group grid focus-visible:outline-none",
 					meta
-						? "md:grid-cols-[200px_1fr_auto]"
-						: "md:grid-cols-[160px_1fr_auto]",
+						? "gap-2 py-6 xl:grid-cols-[220px_1fr_auto] xl:items-start xl:gap-8"
+						: "gap-1.5 py-4 md:grid-cols-[160px_1fr_auto] md:items-center md:gap-6 md:py-5",
 				)}
 			>
 				<time
@@ -37,18 +37,28 @@ export default function PostRow({
 					{meta ? ` · ${meta}` : ""}
 				</time>
 				<span className="min-w-0">
-					<span className="draw-underline text-body text-fg group-focus-visible:text-accent">
+					<span
+						className={cx(
+							"draw-underline text-fg group-focus-visible:text-accent",
+							excerpt
+								? "text-[15px] font-medium leading-[1.3] md:text-title"
+								: "text-[17px] font-medium leading-[1.4] md:text-body md:font-normal",
+						)}
+					>
 						{title}
 					</span>
 					{excerpt && (
-						<span className="mt-1 block text-body-sm text-muted">
+						<span className="mt-1.5 block text-body-sm text-muted md:text-body">
 							{excerpt}
 						</span>
 					)}
 				</span>
 				<span
 					aria-hidden="true"
-					className="hidden text-body font-medium text-fg transition-[transform,color] duration-200 ease-out group-hover:translate-x-1 group-hover:text-accent md:block"
+					className={cx(
+						"hidden font-medium text-muted transition-[transform,color] duration-200 ease-out group-hover:translate-x-1 group-hover:text-accent md:block",
+						excerpt ? "text-title md:hidden xl:block" : "text-body",
+					)}
 				>
 					→
 				</span>

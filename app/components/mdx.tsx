@@ -76,7 +76,7 @@ function Video({ src, caption, className, poster, ...rest }) {
 				/>
 			</div>
 			{caption ? (
-				<figcaption className="mt-2 text-center text-sm text-neutral-500 dark:text-neutral-400">
+				<figcaption className="mt-2 font-mono text-caption text-muted">
 					{caption}
 				</figcaption>
 			) : null}

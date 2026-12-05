@@ -51,7 +51,7 @@ export default function YouTubeEmbed({
 							className="object-cover"
 							priority
 						/>
-						<span className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+						<span className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
 						<span className="absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-black shadow-lg transition-transform duration-300 group-hover:scale-105 md:size-20">
 							<svg
 								width="22"
@@ -64,23 +64,28 @@ export default function YouTubeEmbed({
 						</span>
 					</button>
 				)}
+				{!playing && (
+					<div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-end justify-between gap-3 md:inset-x-7 md:bottom-7">
+						<span>
+							<span className="hidden font-mono text-label uppercase text-[#a3a3a3] md:block">
+								Video demo · YouTube
+							</span>
+							<span className="block text-[15px] text-white md:mt-2 md:text-title">
+								{title}
+							</span>
+						</span>
+						<a
+							href={`https://youtu.be/${id}`}
+							target="_blank"
+							rel="noopener noreferrer"
+							className="pointer-events-auto hidden font-mono text-label uppercase text-white transition-opacity hover:opacity-80 lg:inline"
+						>
+							Watch on YouTube ↗
+						</a>
+					</div>
+				)}
 			</div>
-			<figcaption className="flex flex-wrap items-end justify-between gap-3 px-5 py-4">
-				<span>
-					<span className="block font-mono text-caption uppercase text-muted">
-						Video demo · YouTube
-					</span>
-					<span className="mt-2 block text-body text-fg">{title}</span>
-				</span>
-				<a
-					href={`https://youtu.be/${id}`}
-					target="_blank"
-					rel="noopener noreferrer"
-					className="font-mono text-caption uppercase text-muted transition-colors hover:text-fg"
-				>
-					Watch on YouTube ↗
-				</a>
-			</figcaption>
+
 		</figure>
 	);
 }

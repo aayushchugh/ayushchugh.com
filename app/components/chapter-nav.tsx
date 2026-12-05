@@ -12,7 +12,7 @@ export default function ChapterNav({
 	label = "Chapters",
 	numbered = true,
 }: {
-	chapters: { id: string; title: string }[];
+	chapters: { id: string; title: string; short?: string }[];
 	label?: string;
 	numbered?: boolean;
 }) {
@@ -48,9 +48,9 @@ export default function ChapterNav({
 					<li key={c.id}>
 						<a
 							href={`#${c.id}`}
-							className="inline-flex rounded-full border border-line px-3 py-2 font-mono text-caption uppercase text-fg transition-colors duration-150 hover:border-muted"
+							className="inline-flex rounded-full border border-line px-3 py-1.5 font-mono text-label uppercase text-fg transition-colors duration-150 hover:border-muted"
 						>
-							{String(i + 1).padStart(2, "0")} {c.title}
+							{String(i + 1).padStart(2, "0")} {c.short ?? c.title}
 						</a>
 					</li>
 				))}
@@ -58,7 +58,7 @@ export default function ChapterNav({
 		</nav>
 	) : (
 		<details className="group rounded-xl border border-line lg:hidden">
-			<summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-mono text-caption uppercase text-fg [&::-webkit-details-marker]:hidden">
+			<summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-mono text-label uppercase text-fg [&::-webkit-details-marker]:hidden">
 				{label}
 				<span
 					aria-hidden="true"
@@ -72,7 +72,7 @@ export default function ChapterNav({
 					<li key={c.id}>
 						<a
 							href={`#${c.id}`}
-							className="text-[14px] text-muted transition-colors hover:text-fg"
+							className="text-[15px] text-muted transition-colors hover:text-fg"
 						>
 							{c.title}
 						</a>
@@ -87,8 +87,8 @@ export default function ChapterNav({
 			{compact}
 			<nav aria-label={label} className="hidden lg:block">
 				<div className="sticky top-28">
-					<p className="font-mono text-caption uppercase text-muted">{label}</p>
-					<ol className="mt-5 space-y-3">
+					<p className="font-mono text-label uppercase text-muted">{label}</p>
+					<ol className="mt-3 space-y-[15px]">
 						{chapters.map((c, i) => {
 							const on = c.id === active;
 							return (
@@ -97,7 +97,7 @@ export default function ChapterNav({
 										href={`#${c.id}`}
 										aria-current={on ? "location" : undefined}
 										className={cx(
-											"relative flex items-baseline gap-2 text-[13px] transition-colors duration-150",
+											"relative flex items-baseline gap-2 text-[15px] transition-colors duration-150",
 											on ? "text-fg" : "text-muted hover:text-fg",
 										)}
 									>
@@ -109,11 +109,11 @@ export default function ChapterNav({
 											)}
 										/>
 										{numbered && (
-											<span className="font-mono text-caption">
+											<span className="font-mono text-label">
 												{String(i + 1).padStart(2, "0")}
 											</span>
 										)}
-										<span>{c.title}</span>
+										<span className="xl:whitespace-nowrap">{c.title}</span>
 									</a>
 								</li>
 							);

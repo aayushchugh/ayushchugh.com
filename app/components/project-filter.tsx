@@ -39,7 +39,7 @@ export default function ProjectFilter({ projects }: { projects: Project[] }) {
 							aria-pressed={on}
 							onClick={() => setFilter(f.id)}
 							className={cx(
-								"rounded-full border px-3 py-1.5 font-mono text-caption uppercase transition-colors duration-150",
+								"rounded-full border px-3 py-1.5 font-mono text-label uppercase transition-colors duration-150",
 								on
 									? "border-fg bg-fg text-bg"
 									: "border-line text-fg hover:border-muted/60",
@@ -50,14 +50,14 @@ export default function ProjectFilter({ projects }: { projects: Project[] }) {
 					);
 				})}
 			</div>
-			<div className="mt-10 grid gap-8 md:grid-cols-2">
+			<div className="mt-10 grid gap-6 md:grid-cols-2 xl:gap-8">
 				{shown.map((p, i) => (
 					<div
 						key={p.slug}
 						className="page-in"
 						style={{ animationDelay: `${i * 40}ms` }}
 					>
-						<ProjectCard project={p} showVideoTag compact priority={i < 2} />
+						<ProjectCard project={p} showVideoTag priority={i < 2} />
 					</div>
 				))}
 			</div>

@@ -59,8 +59,8 @@ function Row({
 	children: ReactNode;
 }) {
 	return (
-		<li className="grid gap-3 border-b border-line py-7 lg:grid-cols-[200px_1fr] lg:gap-8 xl:grid-cols-[248px_1fr]">
-			<p className="font-mono text-caption uppercase leading-[1.6] text-muted">
+		<li className="grid gap-2.5 border-b border-line py-7 lg:grid-cols-[200px_1fr] lg:gap-8 xl:grid-cols-[220px_1fr]">
+			<p className="font-mono text-label uppercase text-muted">
 				{period}
 			</p>
 			<div className="min-w-0">{children}</div>
@@ -71,12 +71,16 @@ function Row({
 export default function ResumePage() {
 	return (
 		<>
-			<PageIntro label="Resume" title="Resume">
-				<p className="text-[20px] leading-[1.5] text-muted md:text-[22px]">
+			<PageIntro
+				label="Resume"
+				title="Resume"
+				bottom="pb-[38px] md:pb-[39px] xl:pb-[37px]"
+			>
+				<p className="text-body text-muted md:text-title">
 					Full-stack engineer. Team lead at Avenue Ticketing. Open to contract
 					and freelance work, remote.
 				</p>
-				<div className="no-print mt-7 flex flex-wrap gap-3">
+				<div className="no-print mt-9 flex flex-wrap gap-3">
 					{config.resumePdf ? (
 						<ButtonLink href={config.resumePdf}>Download PDF</ButtonLink>
 					) : (
@@ -87,11 +91,11 @@ export default function ResumePage() {
 			</PageIntro>
 
 			<SplitSection label="01 / Experience" title="Work experience">
-				<ul className="border-t border-line">
+				<ul className="mt-2.5 border-t border-line">
 					{experience.map((job) => (
 						<Row key={job.slug} period={job.period}>
 							<div className="flex items-start justify-between gap-4">
-								<h3 className="text-[20px] font-medium tracking-[-0.01em] text-fg">
+								<h3 className="text-[15px] font-medium text-fg md:text-title">
 									<Link
 										href={`/resume/${job.slug}`}
 										className="hover:underline hover:decoration-accent hover:underline-offset-4"
@@ -101,14 +105,14 @@ export default function ResumePage() {
 								</h3>
 								<Link
 									href={`/resume/${job.slug}`}
-									className="no-print shrink-0 pt-1.5 font-mono text-caption uppercase text-muted transition-colors hover:text-fg"
+									className="no-print shrink-0 pt-1.5 font-mono text-label uppercase text-muted transition-colors hover:text-fg"
 									aria-label={`Details about ${job.company}`}
 								>
 									Details →
 								</Link>
 							</div>
-							<p className="mt-2 text-body-sm text-fg">{job.roleLine}</p>
-							<p className="mt-3 text-body-sm text-muted">
+							<p className="mt-2 text-body-sm text-fg md:text-body">{job.roleLine}</p>
+							<p className="mt-2 text-body-sm text-muted md:text-body">
 								{job.resumeSummary}
 							</p>
 							<p className="mt-2 font-mono text-caption uppercase text-muted">
@@ -120,26 +124,26 @@ export default function ResumePage() {
 			</SplitSection>
 
 			<SplitSection label="02 / Education" title="Education">
-				<ul className="border-t border-line">
+				<ul className="mt-2.5 border-t border-line">
 					{education.map((e) => (
 						<Row key={e.institution} period={e.period}>
-							<h3 className="text-[20px] font-medium tracking-[-0.01em] text-fg">
+							<h3 className="text-[15px] font-medium text-fg md:text-title">
 								{e.institution}
 							</h3>
-							<p className="mt-2 text-body-sm text-fg">{e.degree}</p>
+							<p className="mt-2 text-body-sm text-fg md:text-body">{e.degree}</p>
 						</Row>
 					))}
 				</ul>
 			</SplitSection>
 
 			<SplitSection label="03 / Volunteering" title="Volunteering">
-				<ul className="border-t border-line">
+				<ul className="mt-2.5 border-t border-line">
 					{volunteering.map((v) => (
 						<Row key={v.organization} period={v.period}>
-							<h3 className="text-[20px] font-medium tracking-[-0.01em] text-fg">
+							<h3 className="text-[15px] font-medium text-fg md:text-title">
 								{v.organization}
 							</h3>
-							<p className="mt-2 text-body-sm text-fg">
+							<p className="mt-2 text-body-sm text-fg md:text-body">
 								{v.role} · {v.location}
 							</p>
 						</Row>

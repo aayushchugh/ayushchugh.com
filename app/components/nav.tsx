@@ -47,7 +47,7 @@ export function Navbar() {
 				>
 					<Link
 						href="/"
-						className="flex items-center gap-3 text-base font-medium text-fg"
+						className="flex items-center gap-3 text-[15px] font-medium lg:text-base text-fg"
 						aria-label="Ayush Chugh, home"
 					>
 						<Mark size={32} />

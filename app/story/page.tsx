@@ -83,6 +83,7 @@ const chapters = [
 	{
 		id: "owning-outcomes",
 		title: "From writing code to owning outcomes",
+		short: "Writing code to owning outcomes",
 		body: "By 2022 I was building things people used. First Shri Property for my family, then Worldtravels for Vibranium Soft. I joined Avenue Ticketing part-time in April 2025 and became team lead that August. I’m still in college through all of it.",
 	},
 	{
@@ -110,27 +111,31 @@ export default function StoryPage() {
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
 			/>
 			<PageIntro label="Story" title="My story">
-				<p className="text-[20px] leading-[1.5] text-muted md:text-[22px]">
+				<p className="text-body text-muted md:text-title">
 					From a lockdown and a secondhand laptop to leading a team. Six short
 					chapters.
 				</p>
 			</PageIntro>
 
-			<section className="border-t border-line py-16 md:py-20">
+			<section className="border-t border-line pb-14 pt-10 md:pb-20 md:pt-12 xl:pb-24 xl:pt-16">
 				<Container className="grid gap-10 lg:grid-cols-[220px_1fr] xl:grid-cols-[296px_1fr] xl:gap-8">
 					<ChapterNav
-						chapters={chapters.map((c) => ({ id: c.id, title: c.title }))}
+						chapters={chapters.map((c) => ({
+							id: c.id,
+							title: c.title,
+							short: "short" in c ? c.short : undefined,
+						}))}
 					/>
-					<div className="max-w-[760px] space-y-16">
+					<div className="space-y-12 xl:space-y-16">
 						{chapters.map((c, i) => (
 							<article key={c.id} id={c.id} className="scroll-mt-28">
-								<p className="font-mono text-caption uppercase text-muted">
+								<p className="font-mono text-label uppercase text-muted">
 									Chapter {String(i + 1).padStart(2, "0")}
 								</p>
-								<h2 className="mt-4 text-[28px] font-medium leading-[1.25] tracking-[-0.02em] text-fg md:text-[32px]">
+								<h2 className="mt-4 text-headline text-fg">
 									{c.title}
 								</h2>
-								<p className="mt-4 text-[18px] leading-[1.6] text-fg md:text-[20px]">
+								<p className="mt-4 text-body text-fg md:text-title">
 									{c.body}
 								</p>
 							</article>
@@ -139,10 +144,10 @@ export default function StoryPage() {
 				</Container>
 			</section>
 
-			<section className="border-t border-line py-16 md:py-20">
+			<section className="border-t border-line pb-10 pt-10 md:pb-[55px] md:pt-12 xl:pb-[71px] xl:pt-16">
 				<Container>
 					<SectionLabel>Next</SectionLabel>
-					<ul className="mt-6 border-t border-line">
+					<ul className="mt-2.5 border-t border-line">
 						{[
 							{ href: "/projects", title: "Projects I’ve built" },
 							{ href: "/resume", title: "Resume" },
@@ -150,17 +155,17 @@ export default function StoryPage() {
 							<li key={l.href} className="border-b border-line">
 								<Link
 									href={l.href}
-									className="group grid grid-cols-[80px_1fr_auto] items-center gap-6 py-6 md:grid-cols-[176px_1fr_auto]"
+									className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 py-7 md:grid-cols-[176px_1fr_auto] md:gap-6"
 								>
-									<span className="font-mono text-caption uppercase text-muted">
+									<span className="font-mono text-label uppercase text-muted">
 										Read
 									</span>
-									<span className="text-[20px] text-fg">
+									<span className="text-[15px] font-medium text-fg md:text-title">
 										<span className="draw-underline">{l.title}</span>
 									</span>
 									<span
 										aria-hidden="true"
-										className="text-[20px] text-fg transition-[transform,color] duration-200 group-hover:translate-x-1 group-hover:text-accent"
+										className="text-title text-muted transition-[transform,color] duration-200 group-hover:translate-x-1 group-hover:text-accent"
 									>
 										→
 									</span>

@@ -76,7 +76,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
 				type="application/ld+json"
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
 			/>
-			<Container className="pt-16 md:pt-24">
+			<Container className="pt-[41px] md:pt-[65px] xl:pt-[91px]">
 				<Link
 					href="/projects"
 					className="font-mono text-label uppercase text-muted transition-colors hover:text-fg"
@@ -87,16 +87,16 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
 			<PageIntro
 				label={`Project · ${kind}`}
 				title={project.name}
-				className="pt-6 md:pt-6"
+				top="pt-[18px] md:pt-6"
 			>
-				<p className="text-[20px] leading-[1.5] text-muted md:text-[22px]">
+				<p className="text-body text-muted md:text-title">
 					{project.intro}
 				</p>
 			</PageIntro>
 
-			<Container className="-mt-4 pb-14 md:pb-20">
+			<Container className="-mt-8 pb-[28px] md:pb-[52px] xl:pb-[50px]">
 				<Facts facts={project.facts} />
-				<div className="mt-8 flex flex-wrap gap-3">
+				<div className="mt-6 flex flex-wrap gap-3">
 					{project.video ? (
 						<ButtonLink href="#demo">
 							<span aria-hidden="true">▶</span>&nbsp;Watch the demo
@@ -114,13 +114,13 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
 				</div>
 
 				{project.video && (
-					<div id="demo" className="scroll-mt-24">
-						<p className="mt-8 text-body-sm text-muted">{project.video.note}</p>
+					<div id="demo" className="mb-6 scroll-mt-24 xl:mb-7">
+						<p className="mt-6 text-body-sm text-muted">{project.video.note}</p>
 						<YouTubeEmbed
 							id={project.video.youtubeId}
 							title={project.video.title}
 							poster={`https://cdn.ayushchugh.com/portfolio/projects/${project.slug}/video-poster.webp`}
-							className="mt-8"
+							className="mt-4"
 						/>
 					</div>
 				)}
@@ -153,7 +153,7 @@ export default function ProjectPage({ params }: { params: { slug: string } }) {
 				</div>
 			</SplitSection>
 
-			<section className="border-t border-line py-16 md:py-20">
+			<section className="border-t border-line pb-[45px] pt-[47px] md:pb-[58px] md:pt-[74px] xl:py-20">
 				<Container>
 					<SectionLabel track={false}>Next project</SectionLabel>
 					<Link

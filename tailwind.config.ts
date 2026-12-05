@@ -26,9 +26,7 @@ export default {
 				mono: ["var(--font-geist-mono)"],
 			},
 			fontSize: {
-				// brand/* text styles. Display and headline step down at tablet and mobile.
-				display: ["clamp(3.25rem, 1.6rem + 6.4vw, 6rem)", { lineHeight: "1", letterSpacing: "-0.035em", fontWeight: "600" }],
-				headline: ["clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem)", { lineHeight: "1.2", letterSpacing: "-0.03em", fontWeight: "600" }],
+				// brand/* text styles. display/headline live in global.css (they step per breakpoint).
 				title: ["1.5rem", { lineHeight: "1.3", letterSpacing: "-0.01em", fontWeight: "500" }],
 				body: ["1.125rem", { lineHeight: "1.5" }],
 				"body-sm": ["0.9375rem", { lineHeight: "1.5" }],

@@ -57,9 +57,10 @@ export default function ProjectsPage() {
 			<PageIntro
 				label="Projects"
 				title="Things I’ve built and shipped."
-				className="pb-8 md:pb-10"
+				titleClassName="xl:whitespace-nowrap"
+				bottom="pb-[26px] md:pb-8"
 			>
-				<p className="text-body text-muted">
+				<p className="text-body text-muted md:text-title">
 					Client work, personal products and small tools. Private client
 					projects have a video walkthrough instead of a live link.
 				</p>
@@ -70,7 +71,7 @@ export default function ProjectsPage() {
 			<SplitSection
 				label="Stack"
 				title="What I build with"
-				className="mt-20 md:mt-28"
+				className="mt-[50px] md:mt-[67px] xl:mt-[81px]"
 			>
 				<ul className="flex flex-wrap gap-2">
 					{skills.map((s) => (

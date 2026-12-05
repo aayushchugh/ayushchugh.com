@@ -75,25 +75,25 @@ export default function CommunityPage() {
 	return (
 		<>
 			<PageIntro label="Community" title="Build with others.">
-				<p className="text-[20px] leading-[1.5] text-muted md:text-[22px]">
+				<p className="text-body text-muted md:text-title">
 					The Ravix Studio Discord: open-source web development with React,
 					Next.js, TypeScript and Node.js, and the people building with them.
 				</p>
 			</PageIntro>
 
-			<section className="border-t border-line py-16 md:py-20">
+			<section className="border-t border-line py-10 md:py-12 xl:py-16">
 				<Container>
 					<SectionLabel>Inside</SectionLabel>
-					<ul className="mt-6 grid gap-5 md:grid-cols-2 md:gap-8">
+					<ul className="mt-8 grid gap-5 md:grid-cols-2 md:gap-8">
 						{inside.map((item, i) => (
 							<li
 								key={item.title}
 								className="rounded-xl border border-line bg-surface p-6"
 							>
-								<p className="font-mono text-caption text-muted">
+								<p className="font-mono text-label text-muted">
 									{String(i + 1).padStart(2, "0")}
 								</p>
-								<h2 className="mt-4 text-[22px] font-medium tracking-[-0.01em] text-fg">
+								<h2 className="mt-3 text-title text-fg">
 									{item.title}
 								</h2>
 								<p className="mt-2 text-body-sm text-muted">{item.body}</p>
@@ -104,6 +104,7 @@ export default function CommunityPage() {
 			</section>
 
 			<ContactBand
+				bottom="pb-10 md:pb-14 xl:pb-16"
 				label="Join"
 				title="Ready to join?"
 				actions={

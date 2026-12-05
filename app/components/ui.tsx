@@ -17,7 +17,7 @@ export function Container({
 	return (
 		<Tag
 			className={cx(
-				"mx-auto w-full max-w-site px-6 md:px-10 xl:px-[104px]",
+				"mx-auto w-full max-w-site px-6 md:px-12 xl:px-[104px]",
 				className,
 			)}
 		>
@@ -53,7 +53,7 @@ export function SectionLabel({
 			{track && (
 				<span
 					aria-hidden="true"
-					className="section-dot absolute -left-4 size-1.5 rounded-full bg-accent"
+					className="section-dot absolute left-0 size-1.5 rounded-full bg-accent"
 				/>
 			)}
 			<span>{children}</span>
@@ -82,7 +82,7 @@ type ButtonVariant = "primary" | "secondary";
 
 const buttonClass = (variant: ButtonVariant, className?: string) =>
 	cx(
-		"inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-5 py-3 text-[15px] font-medium leading-none transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+		"inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-5 py-3 text-[15px] font-medium leading-5 transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
 		variant === "primary"
 			? "bg-fg text-bg hover:bg-fg/85"
 			: "border border-line bg-bg text-fg hover:border-muted/60",
@@ -177,7 +177,7 @@ export function Chip({
 	return (
 		<span
 			className={cx(
-				"inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-caption uppercase transition-colors duration-150",
+				"inline-flex items-center gap-1.5 rounded-full border px-3.5 py-[7px] font-mono text-label uppercase transition-colors duration-150",
 				active ? "border-fg bg-fg text-bg" : "border-line text-fg",
 				className,
 			)}
@@ -194,7 +194,11 @@ export function PageIntro({
 	children,
 	className,
 	titleClassName,
+	top = "pt-[44px] md:pt-[68px] xl:pt-24",
+	bottom = "pb-12 md:pb-14",
 }: {
+	top?: string;
+	bottom?: string;
 	label: ReactNode;
 	title: ReactNode;
 	children?: ReactNode;
@@ -204,13 +208,13 @@ export function PageIntro({
 	return (
 		<Container
 			as="header"
-			className={cx("pb-12 pt-16 md:pb-14 md:pt-24", className)}
+			className={cx(bottom, top, className)}
 		>
 			<SectionLabel className="rise-in">{label}</SectionLabel>
 			<h1
 				style={{ ["--i" as string]: 1 }}
 				className={cx(
-					"rise-in title mt-5 text-display text-fg",
+					"rise-in title mt-[18px] text-display text-fg md:mt-6",
 					titleClassName,
 				)}
 			>
@@ -219,7 +223,7 @@ export function PageIntro({
 			{children && (
 				<div
 					style={{ ["--i" as string]: 2 }}
-					className="rise-in mt-6 max-w-[760px]"
+					className="rise-in mt-[18px] max-w-[820px] md:mt-6"
 				>
 					{children}
 				</div>
@@ -245,14 +249,14 @@ export function SplitSection({
 	return (
 		<section
 			id={id}
-			className={cx("border-t border-line py-16 md:py-20", className)}
+			className={cx("border-t border-line py-[42px] md:py-[57px] xl:py-[75px]", className)}
 		>
 			<Container className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.5fr)] lg:gap-10 xl:grid-cols-[296px_1fr] xl:gap-8">
-				<div className="md:pt-3">
+				<div>
 					<SectionLabel>{label}</SectionLabel>
 				</div>
 				<div className="min-w-0">
-					{title && <h2 className="mb-6 text-headline text-fg">{title}</h2>}
+					{title && <h2 className="mb-3 text-headline text-fg xl:mb-2.5">{title}</h2>}
 					{children}
 				</div>
 			</Container>
@@ -267,12 +271,12 @@ export function NumberedList({ items }: { items: string[] }) {
 			{items.map((item, i) => (
 				<li
 					key={item}
-					className="flex gap-6 border-b border-line py-5 md:gap-8"
+					className="flex gap-6 border-b border-line py-8 xl:py-[30px]"
 				>
-					<span className="w-6 shrink-0 pt-0.5 font-mono text-caption text-muted">
+					<span className="w-10 shrink-0 pt-0.5 font-mono text-label text-muted">
 						{String(i + 1).padStart(2, "0")}
 					</span>
-					<span className="text-body-sm text-fg md:text-base">{item}</span>
+					<span className="text-body-sm text-fg md:text-body">{item}</span>
 				</li>
 			))}
 		</ol>
@@ -284,13 +288,13 @@ export function Facts({
 	facts,
 }: { facts: { label: string; value: string }[] }) {
 	return (
-		<dl className="grid grid-cols-2 gap-x-6 gap-y-6 border-t border-line pt-6 md:grid-cols-4">
+		<dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6 lg:grid-cols-4">
 			{facts.map((f) => (
 				<div key={f.label}>
-					<dt className="font-mono text-caption uppercase text-muted">
+					<dt className="font-mono text-label uppercase text-muted">
 						{f.label}
 					</dt>
-					<dd className="mt-3 text-body-sm text-fg">{f.value}</dd>
+					<dd className="mt-1.5 text-body-sm text-fg md:text-body">{f.value}</dd>
 				</div>
 			))}
 		</dl>
@@ -310,3 +314,20 @@ export const External = () => (
 		↗
 	</span>
 );
+
+/** Copy that changes per breakpoint, as the Figma frames do: sm < 768 <= md < 1024 <= lg. */
+export function Responsive({
+	lg,
+	md,
+	sm,
+}: { lg: ReactNode; md?: ReactNode; sm?: ReactNode }) {
+	const m = md ?? lg;
+	const s = sm ?? lg;
+	return (
+		<>
+			<span className="md:hidden">{s}</span>
+			<span className="hidden md:inline lg:hidden">{m}</span>
+			<span className="hidden lg:inline">{lg}</span>
+		</>
+	);
+}

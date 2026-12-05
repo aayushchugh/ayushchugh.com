@@ -37,7 +37,7 @@ export function Toaster() {
 			className="no-print pointer-events-none fixed inset-x-0 bottom-6 z-[60] flex justify-center"
 		>
 			{msg && (
-				<p className="page-in flex items-center gap-2 rounded-full border border-line bg-bg px-4 py-2 font-mono text-caption uppercase text-fg shadow-[0_8px_24px_rgb(0_0_0/0.08)]">
+				<p className="page-in flex items-center gap-2 rounded-full border border-line bg-bg px-4 py-2 font-mono text-label uppercase text-fg shadow-[0_8px_24px_rgb(0_0_0/0.08)]">
 					<span
 						className="size-1.5 rounded-full bg-accent"
 						aria-hidden="true"

@@ -14,7 +14,9 @@ export default function ContactBand({
 	children,
 	large = false,
 	actions,
+	bottom = "pb-14 xl:pb-[88px]",
 }: {
+	bottom?: string;
 	label?: string;
 	title?: string;
 	children?: ReactNode;
@@ -34,24 +36,39 @@ export default function ContactBand({
 			/>
 			<Container
 				className={cx(
-					large ? "pb-20 pt-24 md:pb-24 md:pt-40" : "py-16 md:py-20",
+					large
+						? "pb-14 pt-24 md:pb-20 md:pt-[120px] xl:pb-28 xl:pt-40"
+						: cx("pt-16 md:pt-[66px] xl:pt-24", bottom),
 				)}
 			>
 				<SectionLabel>{label}</SectionLabel>
 				<h2
 					className={cx(
-						"mt-6 text-fg",
+						large ? "mt-5 text-fg md:mt-6 xl:mt-7" : "mt-5 text-fg",
 						large ? "text-display" : "text-headline",
 					)}
 				>
 					{title}
 				</h2>
 				{children && (
-					<div className="mt-6 max-w-[625px] text-body text-muted">
+					<div
+						className={cx(
+							"max-w-[640px] text-muted",
+							large ? "mt-5 md:mt-6 xl:mt-7" : "mt-6",
+							large ? "text-base leading-[1.5] md:text-body" : "text-body",
+						)}
+					>
 						{children}
 					</div>
 				)}
-				<div className="mt-7 flex flex-wrap gap-3">
+				<div
+					className={cx(
+						"flex flex-wrap gap-3",
+						large
+							? "mt-5 w-[200px] flex-col gap-2.5 md:mt-6 md:w-auto md:flex-row md:gap-3 xl:mt-7"
+							: "mt-8",
+					)}
+				>
 					{actions ?? (
 						<>
 							<ButtonLink href={config.socials.booking}>Book a 1:1</ButtonLink>

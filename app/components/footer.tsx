@@ -12,9 +12,9 @@ const links = [
 export default function Footer() {
 	return (
 		<footer className="no-print bg-surface" aria-label="Footer">
-			<Container className="flex flex-col gap-5 border-t border-line py-6 font-mono text-label uppercase text-muted md:flex-row md:items-center md:justify-between">
-				<p className="order-2 lg:order-1">{config.tagline}</p>
-				<ul className="order-1 flex gap-6 text-fg lg:order-2">
+			<Container className="flex flex-col gap-3 border-t border-line pb-8 pt-6 font-mono text-label uppercase text-muted md:flex-row md:items-center md:justify-between">
+				<p>{config.tagline}</p>
+				<ul className="flex gap-5 text-fg">
 					{links.map((l) => (
 						<li key={l.name}>
 							<a
@@ -29,7 +29,7 @@ export default function Footer() {
 						</li>
 					))}
 				</ul>
-				<p className="order-3 max-lg:hidden">
+				<p className="max-lg:hidden">
 					© {new Date().getFullYear()} Ayush Chugh
 				</p>
 			</Container>

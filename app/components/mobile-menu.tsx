@@ -45,7 +45,7 @@ export default function MobileMenu({
 					<Link
 						href="/"
 						onClick={onClose}
-						className="flex items-center gap-3 text-base font-medium text-fg"
+						className="flex items-center gap-3 text-[15px] font-medium text-fg"
 					>
 						<Mark size={32} />
 						<span>Ayush Chugh</span>
@@ -79,13 +79,13 @@ export default function MobileMenu({
 										<span className="w-6 font-mono text-label text-muted">
 											{String(i + 1).padStart(2, "0")}
 										</span>
-										<span className="text-[28px] font-semibold tracking-[-0.03em] text-fg">
+										<span className="text-headline text-fg">
 											{name}
 										</span>
 										{active && <Dot className="ml-1" />}
 										<span
 											aria-hidden="true"
-											className="ml-auto text-2xl text-muted transition-transform duration-150 group-hover:translate-x-1"
+											className="ml-auto text-title text-muted transition-transform duration-150 group-hover:translate-x-1"
 										>
 											→
 										</span>

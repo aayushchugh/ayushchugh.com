@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import PostRow from "./post-row";
 import { Container, SectionLabel, cx } from "./ui";
 
@@ -15,7 +15,7 @@ type Item = {
 };
 
 const FILTERS = ["All", "Engineering", "Leadership", "Tools"];
-const PAGE = 8;
+const PAGE = 4;
 
 /** Filter chips, the featured slot (children) and the year-grouped list with "Show older posts". */
 export default function BlogList({
@@ -29,15 +29,6 @@ export default function BlogList({
 }) {
 	const [filter, setFilter] = useState("All");
 	const [limit, setLimit] = useState(PAGE);
-	const [page, setPage] = useState(PAGE);
-
-	// Phones get a shorter first page, as in the mobile design.
-	useEffect(() => {
-		if (window.matchMedia("(max-width: 767px)").matches) {
-			setPage(4);
-			setLimit(4);
-		}
-	}, []);
 
 	const filtered =
 		filter === "All"
@@ -50,7 +41,7 @@ export default function BlogList({
 
 	return (
 		<>
-			<Container className="pb-12 pt-6 md:pb-14">
+			<Container className="pb-8 pt-[26px] md:pt-8">
 				<div
 					role="group"
 					aria-label="Filter posts"
@@ -63,10 +54,10 @@ export default function BlogList({
 							aria-pressed={filter === f}
 							onClick={() => {
 								setFilter(f);
-								setLimit(page);
+								setLimit(PAGE);
 							}}
 							className={cx(
-								"rounded-full border px-3 py-1.5 font-mono text-caption uppercase transition-colors duration-150",
+								"rounded-full border px-3.5 py-[7px] font-mono text-label uppercase transition-colors duration-150",
 								filter === f
 									? "border-fg bg-fg text-bg"
 									: "border-line text-fg hover:border-muted/60",
@@ -77,7 +68,7 @@ export default function BlogList({
 					))}
 					<a
 						href="/rss"
-						className="rounded-full border border-line px-3 py-1.5 font-mono text-caption uppercase text-muted transition-colors hover:text-fg"
+						className="rounded-full border border-line px-3.5 py-[7px] font-mono text-label uppercase text-muted transition-colors hover:text-fg"
 					>
 						RSS ↗
 					</a>
@@ -86,7 +77,7 @@ export default function BlogList({
 
 			{filter === "All" && children}
 
-			<section className="border-t border-line py-14 md:py-16">
+			<section className="border-t border-line py-12 md:py-16 xl:py-20">
 				<Container>
 					<SectionLabel track={false}>
 						{filter === "All" ? "All posts" : filter} ·{" "}
@@ -94,7 +85,7 @@ export default function BlogList({
 					</SectionLabel>
 					{years.map((year) => (
 						<div key={year} className="mt-6">
-							<p className="pb-3 font-mono text-caption text-fg">{year}</p>
+							<p className="pb-3 font-mono text-label text-fg">{year}</p>
 							<ul className="border-t border-line">
 								{shown
 									.filter((p) => new Date(p.date).getFullYear() === year)
@@ -112,11 +103,11 @@ export default function BlogList({
 						</div>
 					))}
 					{filtered.length > limit && (
-						<div className="mt-6 flex justify-center">
+						<div className="mt-8 flex justify-center">
 							<button
 								type="button"
-								onClick={() => setLimit((l) => l + page)}
-								className="rounded-full border border-line px-4 py-2.5 text-[14px] font-medium leading-none text-fg transition-colors hover:border-muted/60"
+								onClick={() => setLimit((l) => l + PAGE)}
+								className="rounded-full border border-line px-5 py-3 text-[15px] font-medium leading-5 text-fg transition-colors hover:border-muted/60"
 							>
 								Show older posts
 							</button>

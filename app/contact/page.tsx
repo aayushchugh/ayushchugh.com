@@ -74,13 +74,13 @@ export default function ContactPage() {
 	return (
 		<>
 			<PageIntro label="Contact" title="Say hello.">
-				<p className="text-[20px] leading-[1.5] text-muted md:text-[22px]">
+				<p className="text-body text-muted md:text-title">
 					For freelance or contract work, a question about something I wrote, or
 					just to chat.
 				</p>
 			</PageIntro>
 
-			<section className="border-t border-line py-16 md:py-20">
+			<section className="border-t border-line py-10 md:py-12 xl:py-16">
 				<Container>
 					<SectionLabel>Ways to reach me</SectionLabel>
 					<ul className="mt-6 border-t border-line">
@@ -91,17 +91,17 @@ export default function ContactPage() {
 									{...(w.href.startsWith("http")
 										? { target: "_blank", rel: "noopener noreferrer" }
 										: {})}
-									className="group grid grid-cols-[96px_1fr_auto] items-center gap-4 py-4 md:grid-cols-[176px_1fr_auto]"
+									className="group grid grid-cols-[auto_1fr_auto] items-center gap-4 py-5 md:grid-cols-[160px_1fr_auto]"
 								>
-									<span className="font-mono text-caption uppercase text-muted">
+									<span className="font-mono text-label uppercase text-muted">
 										{w.label}
 									</span>
-									<span className="truncate text-[18px] font-medium text-fg md:text-[20px]">
+									<span className="truncate text-[15px] font-medium text-fg md:text-title">
 										<span className="draw-underline">{w.value}</span>
 									</span>
 									<span
 										aria-hidden="true"
-										className="text-[18px] text-fg transition-[transform,color] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+										className="text-title text-muted transition-[transform,color] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
 									>
 										↗
 									</span>
@@ -113,6 +113,7 @@ export default function ContactPage() {
 			</section>
 
 			<ContactBand
+				bottom="pb-10 md:pb-14 xl:pb-16"
 				label="1:1"
 				title="Want to chat? Book a 1:1 on my calendar."
 				actions={
