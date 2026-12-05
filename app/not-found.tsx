@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import DotField from "./components/dot-field";
+import { Container, SectionLabel, cx } from "./components/ui";
 import { config } from "./config/config";
 
 export const metadata: Metadata = {
@@ -13,43 +15,37 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
 	return (
-		<section>
-			<div className="mb-8">
-				<h1 className='text-3xl font-semibold mb-4 tracking-tight text-neutral-900 dark:text-neutral-100'>
-					Page not found
+		<section className="relative isolate overflow-hidden">
+			<DotField className="[mask-image:radial-gradient(ellipse_30%_60%_at_0%_0%,#000_20%,transparent_100%)]" />
+			<Container className="pb-24 pt-20 md:pb-32 md:pt-28">
+				<SectionLabel>Error 404</SectionLabel>
+				<h1 className="title mt-6 text-display text-fg">
+					This page wandered off.
 				</h1>
-				<div className="prose prose-neutral dark:prose-invert">
-					<p>
-						Looks like you've hit a route that doesn't exist. Maybe I forgot to
-						build this page, or you clicked on a broken link. Either way, here's
-						where you can go instead:
-					</p>
-				</div>
-			</div>
-
-			<div className="prose prose-neutral dark:prose-invert">
-				<ul>
-					{config.navigation.map(({ path, name }) => (
-						<li key={path}>
-							<Link href={path} className="underline hover:no-underline">
-								{name}
-							</Link>
-						</li>
-					))}
-				</ul>
-				<p>
-					Or if you think this is a bug,{" "}
-					<a
-						href="https://github.com/aayushchugh/ayushchugh.com/issues"
-						target="_blank"
-						rel="noopener noreferrer"
-						className="underline hover:no-underline"
-					>
-						let me know on GitHub
-					</a>
-					.
+				<p className="mt-6 max-w-[680px] text-[20px] leading-[1.5] text-muted md:text-[22px]">
+					The link may be old, or the page moved. Try one of these instead, or
+					press ⌘K to search.
 				</p>
-			</div>
+				<ul className="mt-8 flex flex-wrap gap-3">
+					{config.pages
+						.filter((p) => p.path !== "/community")
+						.map((p, i) => (
+							<li key={p.path}>
+								<Link
+									href={p.path}
+									className={cx(
+										"inline-flex rounded-full px-5 py-3 text-[15px] font-medium leading-none transition-colors duration-150",
+										i === 0
+											? "bg-fg text-bg hover:bg-fg/85"
+											: "border border-line text-fg hover:border-muted/60",
+									)}
+								>
+									{p.name}
+								</Link>
+							</li>
+						))}
+				</ul>
+			</Container>
 		</section>
 	);
 }

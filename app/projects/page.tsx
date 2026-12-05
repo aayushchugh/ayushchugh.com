@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { generateBreadcrumbJsonLd } from "app/utils/jsonLd";
-import ProjectCard from "../components/project-card";
-import PageHeader from "../components/page-header";
-import { projectsData } from "../data/projects";
+import ContactBand from "../components/contact-band";
+import ProjectFilter from "../components/project-filter";
+import { Chip, PageIntro, SplitSection } from "../components/ui";
+import { projects } from "../data/projects";
+import { skills } from "../data/resume";
 
 export const metadata: Metadata = {
 	metadataBase: new URL("https://ayushchugh.com"),
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
 		siteName: "Ayush Chugh's Portfolio",
 		images: [
 			{
-				url: "https://cdn.ayushchugh.com/open-graph/v2/projects.png",
+				url: "https://cdn.ayushchugh.com/portfolio/og/projects.png",
 				width: 1200,
 				height: 630,
 				alt: "Ayush Chugh's Full Stack Projects Portfolio",
@@ -44,116 +45,43 @@ export const metadata: Metadata = {
 		title: "Projects · Ayush Chugh",
 		description:
 			"Explore projects by Ayush Chugh: Skills, Worldtravels (2k+ daily users), Invoicen, and more. Full stack web apps built with React, Next.js & Node.js.",
-		images: ["https://cdn.ayushchugh.com/open-graph/v2/projects.png"],
+		images: ["https://cdn.ayushchugh.com/portfolio/og/projects.png"],
 		creator: "@aayushchugh",
 		site: "@aayushchugh",
 	},
 };
 
-
-// const openSourceData = [
-// {
-// 	project: "Maya",
-// 	logo: "https://cdn.ayushchugh.com/logos/maya.png",
-// 	description:
-// 		"Maya is a project that helps users manage their pocket money, track expenses, and set savings goals.",
-// 	technologies: ["React", "Node.js", "Express", "TypeScript"],
-// 	website: "https://github.com/maya-manager",
-// },
-// {
-// 	project: "Multi Email",
-// 	logo: "https://cdn.ayushchugh.com/logos/multiEmail.png",
-// 	description:
-// 		"Multi Email is a platform that allows users to connect and manage multiple email services in one place.",
-// 	technologies: ["React", "Node.js", "Express", "OAuth", "TypeScript"],
-// 	website: "https://github.com/MultiEmail/",
-// },
-// ];
-
 export default function ProjectsPage() {
-	const jsonLd = {
-		"@context": "https://schema.org",
-		"@type": "CollectionPage",
-		name: "Ayush Chugh's Projects",
-		description:
-			"Portfolio of projects built by Ayush Chugh, including web applications and open-source contributions.",
-		url: "https://ayushchugh.com/projects",
-		author: {
-			"@type": "Person",
-			name: "Ayush Chugh",
-			url: "https://ayushchugh.com",
-		},
-		mainEntity: {
-			"@type": "ItemList",
-			itemListElement: projectsData.map((project, index) => ({
-				"@type": "ListItem",
-				position: index + 1,
-				item: {
-					"@type": "SoftwareApplication",
-					name: project.project,
-					description: project.description,
-					applicationCategory: "WebApplication",
-					url: project.website,
-				},
-			})),
-		},
-	};
-
-	const breadcrumbJsonLd = generateBreadcrumbJsonLd([
-		{ name: "Home", url: "https://ayushchugh.com" },
-		{ name: "Projects", url: "https://ayushchugh.com/projects" },
-	]);
-
 	return (
-		<section>
-			<script
-				type="application/ld+json"
-				dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-			/>
-			<script
-				type="application/ld+json"
-				dangerouslySetInnerHTML={{
-					__html: JSON.stringify(breadcrumbJsonLd),
-				}}
-			/>
-			<PageHeader title="Projects">
-				Things I have built and shipped, at work and on my own.
-			</PageHeader>
+		<>
+			<PageIntro
+				label="Projects"
+				title="Things I’ve built and shipped."
+				className="pb-8 md:pb-10"
+			>
+				<p className="text-body text-muted">
+					Client work, personal products and small tools. Private client
+					projects have a video walkthrough instead of a live link.
+				</p>
+			</PageIntro>
 
-			{/* Projects Section */}
-			<div className="divide-y divide-neutral-200 border-t border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
-				{projectsData.map((project, index) => (
-					<ProjectCard
-						key={index}
-						title={project.project}
-						logo={project.logo}
-						description={project.description}
-						technologies={project.technologies}
-						website={project.website}
-						category={project.category}
-						workType={project.workType}
-					/>
-				))}
-			</div>
+			<ProjectFilter projects={projects} />
 
-			{/* Open Source Contributions Section */}
-			{/* <h2 className="font-medium text-2xl mb-4">Open Source Contributions</h2>
-      <p className="prose prose-neutral dark:prose-invert">
-        These are various open-source projects maintained by me, as well as
-        those to which I have contributed throughout my programming journey.
-      </p>
-      <div className="prose prose-neutral dark:prose-invert mt-4">
-        {openSourceData.map((contribution, index) => (
-          <ProjectCard
-            key={index}
-            title={contribution.project}
-            logo={contribution.logo}
-            description={contribution.description}
-            technologies={contribution.technologies}
-            website={contribution.website}
-          />
-        ))}
-      </div> */}
-		</section>
+			<SplitSection
+				label="Stack"
+				title="What I build with"
+				className="mt-20 md:mt-28"
+			>
+				<ul className="flex flex-wrap gap-2">
+					{skills.map((s) => (
+						<li key={s}>
+							<Chip>{s}</Chip>
+						</li>
+					))}
+				</ul>
+			</SplitSection>
+
+			<ContactBand />
+		</>
 	);
 }

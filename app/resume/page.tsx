@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { generateBreadcrumbJsonLd } from "app/utils/jsonLd";
-import WorkExperienceItem from "../components/work-experience-item";
-import EducationItem from "../components/education-item";
-import VolunteeringItem from "../components/volunteer-item";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import ContactBand from "../components/contact-band";
+import PrintButton from "../components/print-button";
+import { ButtonLink, Chip, PageIntro, SplitSection } from "../components/ui";
 import { config } from "../config/config";
-import { resumeData } from "../data/resume";
-import PageHeader from "app/components/page-header";
-import Section from "app/components/section";
+import { education, experience, skills, volunteering } from "../data/resume";
 
 export const metadata: Metadata = {
 	metadataBase: new URL("https://ayushchugh.com"),
@@ -34,7 +33,7 @@ export const metadata: Metadata = {
 			"Team Lead at Avenue Ticketing. Software Engineer experienced in React, Next.js, TypeScript & Node.js.",
 		images: [
 			{
-				url: "https://cdn.ayushchugh.com/open-graph/v2/resume.png",
+				url: "https://cdn.ayushchugh.com/portfolio/og/resume.png",
 				width: 1200,
 				height: 630,
 				alt: "Ayush Chugh's Software Engineer Resume",
@@ -46,97 +45,119 @@ export const metadata: Metadata = {
 		title: "Resume · Ayush Chugh",
 		description:
 			"Team Lead at Avenue Ticketing. Software Engineer experienced in React, Next.js, TypeScript & Node.js.",
-		images: ["https://cdn.ayushchugh.com/open-graph/v2/resume.png"],
+		images: ["https://cdn.ayushchugh.com/portfolio/og/resume.png"],
 		creator: "@aayushchugh",
 		site: "@aayushchugh",
 	},
 };
 
-export default function WorkPage() {
-	const breadcrumbJsonLd = generateBreadcrumbJsonLd([
-		{ name: "Home", url: "https://ayushchugh.com" },
-		{ name: "Resume", url: "https://ayushchugh.com/resume" },
-	]);
-
-	const profileJsonLd = {
-		"@context": "https://schema.org",
-		"@type": "ProfilePage",
-		mainEntity: {
-			"@type": "Person",
-			name: "Ayush Chugh",
-			url: "https://ayushchugh.com",
-			jobTitle: "Software Engineer",
-			worksFor: [
-				{
-					"@type": "Organization",
-					name: "Avenue Ticketing",
-					url: config.companies.avenueTicketing,
-				},
-			],
-			alumniOf: [
-				{
-					"@type": "EducationalOrganization",
-					name: "Chandigarh Group of Colleges, Landran",
-				},
-				{
-					"@type": "EducationalOrganization",
-					name: "Chandigarh College of Engineering & Technology",
-				},
-			],
-			knowsAbout: [
-				"React",
-				"Next.js",
-				"TypeScript",
-				"Node.js",
-				"PostgreSQL",
-				"AWS",
-				"Docker",
-			],
-		},
-	};
-
+function Row({
+	period,
+	children,
+}: {
+	period: string;
+	children: ReactNode;
+}) {
 	return (
-		<section>
-			<script
-				type="application/ld+json"
-				dangerouslySetInnerHTML={{
-					__html: JSON.stringify(breadcrumbJsonLd),
-				}}
-			/>
-			<script
-				type="application/ld+json"
-				dangerouslySetInnerHTML={{
-					__html: JSON.stringify(profileJsonLd),
-				}}
-			/>
-			<PageHeader title="My Resume" />
+		<li className="grid gap-3 border-b border-line py-7 md:grid-cols-[200px_1fr] md:gap-8 xl:grid-cols-[248px_1fr]">
+			<p className="font-mono text-caption uppercase leading-[1.6] text-muted">
+				{period}
+			</p>
+			<div className="min-w-0">{children}</div>
+		</li>
+	);
+}
 
-			{/* Work Section */}
-			<Section label="Work Experience" className="mt-10">
-				<div className="prose prose-neutral dark:prose-invert max-w-none">
-				{resumeData.workExperience.map((job, index) => (
-					<WorkExperienceItem key={index} job={job} />
-				))}
+export default function ResumePage() {
+	return (
+		<>
+			<PageIntro label="Resume" title="Resume">
+				<p className="text-[20px] leading-[1.5] text-muted md:text-[22px]">
+					Full-stack engineer. Team lead at Avenue Ticketing. Open to contract
+					and freelance work, remote.
+				</p>
+				<div className="no-print mt-7 flex flex-wrap gap-3">
+					{config.resumePdf ? (
+						<ButtonLink href={config.resumePdf}>Download PDF</ButtonLink>
+					) : (
+						<PrintButton>Download PDF</PrintButton>
+					)}
+					<PrintButton variant="secondary">Print</PrintButton>
 				</div>
-			</Section>
+			</PageIntro>
 
-			{/* Education Section */}
-			<Section label="Education" className="mt-10">
-				<div className="prose prose-neutral dark:prose-invert max-w-none">
-				{resumeData.education.map((edu, index) => (
-					<EducationItem key={index} edu={edu} />
-				))}
-				</div>
-			</Section>
+			<SplitSection label="01 / Experience" title="Work experience">
+				<ul className="border-t border-line">
+					{experience.map((job) => (
+						<Row key={job.slug} period={job.period}>
+							<div className="flex items-start justify-between gap-4">
+								<h3 className="text-[20px] font-medium tracking-[-0.01em] text-fg">
+									<Link
+										href={`/resume/${job.slug}`}
+										className="hover:underline hover:decoration-accent hover:underline-offset-4"
+									>
+										{job.legalName ?? job.company}
+									</Link>
+								</h3>
+								<Link
+									href={`/resume/${job.slug}`}
+									className="no-print shrink-0 pt-1.5 font-mono text-caption uppercase text-muted transition-colors hover:text-fg"
+									aria-label={`Details about ${job.company}`}
+								>
+									Details →
+								</Link>
+							</div>
+							<p className="mt-2 text-body-sm text-fg">{job.roleLine}</p>
+							<p className="mt-3 text-body-sm text-muted">
+								{job.resumeSummary}
+							</p>
+							<p className="mt-2 font-mono text-caption uppercase text-muted">
+								{job.tech.join(" · ")}
+							</p>
+						</Row>
+					))}
+				</ul>
+			</SplitSection>
 
-			{/* Volunteering Section */}
-			<Section label="Volunteering" className="mt-10">
-				<div className="prose prose-neutral dark:prose-invert max-w-none">
-				{resumeData.volunteering.map((volunteer, index) => (
-					<VolunteeringItem key={index} volunteer={volunteer} />
-				))}
-				</div>
-			</Section>
-		</section>
+			<SplitSection label="02 / Education" title="Education">
+				<ul className="border-t border-line">
+					{education.map((e) => (
+						<Row key={e.institution} period={e.period}>
+							<h3 className="text-[20px] font-medium tracking-[-0.01em] text-fg">
+								{e.institution}
+							</h3>
+							<p className="mt-2 text-body-sm text-fg">{e.degree}</p>
+						</Row>
+					))}
+				</ul>
+			</SplitSection>
+
+			<SplitSection label="03 / Volunteering" title="Volunteering">
+				<ul className="border-t border-line">
+					{volunteering.map((v) => (
+						<Row key={v.organization} period={v.period}>
+							<h3 className="text-[20px] font-medium tracking-[-0.01em] text-fg">
+								{v.organization}
+							</h3>
+							<p className="mt-2 text-body-sm text-fg">
+								{v.role} · {v.location}
+							</p>
+						</Row>
+					))}
+				</ul>
+			</SplitSection>
+
+			<SplitSection label="04 / Skills" title="Skills">
+				<ul className="flex flex-wrap gap-2">
+					{skills.map((s) => (
+						<li key={s}>
+							<Chip>{s}</Chip>
+						</li>
+					))}
+				</ul>
+			</SplitSection>
+
+			<ContactBand />
+		</>
 	);
 }

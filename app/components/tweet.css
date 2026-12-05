@@ -35,8 +35,7 @@
 }
 
 /* Dark theme */
-@media (prefers-color-scheme: dark) {
-  .tweet .react-tweet-theme {
+.dark .tweet .react-tweet-theme {
     /* Dark theme colors */
     --tweet-bg-color: #222;
     --tweet-bg-color-hover: var(--tweet-bg-color);
@@ -45,7 +44,6 @@
     --tweet-color-blue-secondary: theme('colors.white');
     --tweet-color-blue-secondary-hover: #333;
     --tweet-font-color-secondary: theme('colors.gray.400');
-  }
 }
 
 /* Common styles for both themes */
@@ -59,10 +57,8 @@
 }
 
 /* Dark theme link styles */
-@media (prefers-color-scheme: dark) {
-  .tweet .react-tweet-theme p a {
-    @apply text-white border-gray-500 hover:border-white;
-  }
+.dark .tweet .react-tweet-theme p a {
+  @apply text-white border-gray-500 hover:border-white;
 }
 
 /* Remove link underline on hover for both themes */
