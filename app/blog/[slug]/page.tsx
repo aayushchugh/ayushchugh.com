@@ -168,7 +168,7 @@ export default function Blog({ params }) {
 			</Container>
 
 			<section className="border-t border-line py-14 md:py-16">
-				<Container className="grid gap-10 md:grid-cols-[200px_1fr] xl:grid-cols-[296px_1fr] xl:gap-8">
+				<Container className="grid gap-10 lg:grid-cols-[200px_1fr] xl:grid-cols-[296px_1fr] xl:gap-8">
 					{headings.length > 1 ? (
 						<ChapterNav
 							chapters={headings.map((h) => ({ id: h.id, title: h.text }))}
@@ -176,7 +176,7 @@ export default function Blog({ params }) {
 							numbered={false}
 						/>
 					) : (
-						<div className="hidden md:block" />
+						<div className="hidden lg:block" />
 					)}
 					<div className="min-w-0 max-w-[720px]">
 						{post.metadata.coverImage && (

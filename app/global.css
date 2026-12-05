@@ -159,17 +159,24 @@ html {
 	@apply decoration-accent;
 }
 
+.prose :is(h1, h2, h3, h4, h5, h6) {
+	@apply relative;
+}
+
 .prose .anchor {
 	@apply absolute invisible no-underline;
-	margin-left: -1em;
-	padding-right: 0.5em;
-	width: 80%;
-	max-width: 700px;
+	inset: 0 0 0 0;
 	cursor: pointer;
 }
 
+@media (min-width: 768px) {
+	.prose .anchor {
+		left: -1em;
+	}
+}
+
 .prose .anchor:after {
-	@apply text-ring;
+	@apply text-ring hidden md:inline;
 	content: "#";
 }
 
@@ -267,4 +274,8 @@ table {
 		opacity: 1;
 		transform: none;
 	}
+}
+
+.prose :is(p, li, td, blockquote) {
+	overflow-wrap: anywhere;
 }

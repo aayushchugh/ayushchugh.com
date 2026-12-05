@@ -41,42 +41,86 @@ export default function ChapterNav({
 		};
 	}, [chapters]);
 
-	return (
-		<nav aria-label={label} className="hidden md:block">
-			<div className="sticky top-28">
-				<p className="font-mono text-caption uppercase text-muted">{label}</p>
-				<ol className="mt-5 space-y-3">
-					{chapters.map((c, i) => {
-						const on = c.id === active;
-						return (
-							<li key={c.id}>
-								<a
-									href={`#${c.id}`}
-									aria-current={on ? "location" : undefined}
-									className={cx(
-										"relative flex items-baseline gap-2 text-[13px] transition-colors duration-150",
-										on ? "text-fg" : "text-muted hover:text-fg",
-									)}
-								>
-									<span
-										aria-hidden="true"
-										className={cx(
-											"absolute -left-3 top-[0.55em] size-1.5 rounded-full bg-accent transition-opacity duration-300",
-											on ? "opacity-100" : "opacity-0",
-										)}
-									/>
-									{numbered && (
-										<span className="font-mono text-caption">
-											{String(i + 1).padStart(2, "0")}
-										</span>
-									)}
-									<span>{c.title}</span>
-								</a>
-							</li>
-						);
-					})}
-				</ol>
-			</div>
+	const compact = numbered ? (
+		<nav aria-label={label} className="lg:hidden">
+			<ol className="flex flex-wrap gap-2">
+				{chapters.map((c, i) => (
+					<li key={c.id}>
+						<a
+							href={`#${c.id}`}
+							className="inline-flex rounded-full border border-line px-3 py-2 font-mono text-caption uppercase text-fg transition-colors duration-150 hover:border-muted"
+						>
+							{String(i + 1).padStart(2, "0")} {c.title}
+						</a>
+					</li>
+				))}
+			</ol>
 		</nav>
+	) : (
+		<details className="group rounded-xl border border-line lg:hidden">
+			<summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-mono text-caption uppercase text-fg [&::-webkit-details-marker]:hidden">
+				{label}
+				<span
+					aria-hidden="true"
+					className="text-muted group-open:rotate-45 transition-transform"
+				>
+					+
+				</span>
+			</summary>
+			<ol className="space-y-3 border-t border-line px-4 py-4">
+				{chapters.map((c) => (
+					<li key={c.id}>
+						<a
+							href={`#${c.id}`}
+							className="text-[14px] text-muted transition-colors hover:text-fg"
+						>
+							{c.title}
+						</a>
+					</li>
+				))}
+			</ol>
+		</details>
+	);
+
+	return (
+		<>
+			{compact}
+			<nav aria-label={label} className="hidden lg:block">
+				<div className="sticky top-28">
+					<p className="font-mono text-caption uppercase text-muted">{label}</p>
+					<ol className="mt-5 space-y-3">
+						{chapters.map((c, i) => {
+							const on = c.id === active;
+							return (
+								<li key={c.id}>
+									<a
+										href={`#${c.id}`}
+										aria-current={on ? "location" : undefined}
+										className={cx(
+											"relative flex items-baseline gap-2 text-[13px] transition-colors duration-150",
+											on ? "text-fg" : "text-muted hover:text-fg",
+										)}
+									>
+										<span
+											aria-hidden="true"
+											className={cx(
+												"absolute -left-3 top-[0.55em] size-1.5 rounded-full bg-accent transition-opacity duration-300",
+												on ? "opacity-100" : "opacity-0",
+											)}
+										/>
+										{numbered && (
+											<span className="font-mono text-caption">
+												{String(i + 1).padStart(2, "0")}
+											</span>
+										)}
+										<span>{c.title}</span>
+									</a>
+								</li>
+							);
+						})}
+					</ol>
+				</div>
+			</nav>
+		</>
 	);
 }

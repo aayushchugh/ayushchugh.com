@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PostRow from "./post-row";
 import { Container, SectionLabel, cx } from "./ui";
 
@@ -29,6 +29,15 @@ export default function BlogList({
 }) {
 	const [filter, setFilter] = useState("All");
 	const [limit, setLimit] = useState(PAGE);
+	const [page, setPage] = useState(PAGE);
+
+	// Phones get a shorter first page, as in the mobile design.
+	useEffect(() => {
+		if (window.matchMedia("(max-width: 767px)").matches) {
+			setPage(4);
+			setLimit(4);
+		}
+	}, []);
 
 	const filtered =
 		filter === "All"
@@ -54,7 +63,7 @@ export default function BlogList({
 							aria-pressed={filter === f}
 							onClick={() => {
 								setFilter(f);
-								setLimit(PAGE);
+								setLimit(page);
 							}}
 							className={cx(
 								"rounded-full border px-3 py-1.5 font-mono text-caption uppercase transition-colors duration-150",
@@ -106,7 +115,7 @@ export default function BlogList({
 						<div className="mt-6 flex justify-center">
 							<button
 								type="button"
-								onClick={() => setLimit((l) => l + PAGE)}
+								onClick={() => setLimit((l) => l + page)}
 								className="rounded-full border border-line px-4 py-2.5 text-[14px] font-medium leading-none text-fg transition-colors hover:border-muted/60"
 							>
 								Show older posts

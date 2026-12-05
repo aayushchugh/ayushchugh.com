@@ -59,7 +59,7 @@ function Row({
 	children: ReactNode;
 }) {
 	return (
-		<li className="grid gap-3 border-b border-line py-7 md:grid-cols-[200px_1fr] md:gap-8 xl:grid-cols-[248px_1fr]">
+		<li className="grid gap-3 border-b border-line py-7 lg:grid-cols-[200px_1fr] lg:gap-8 xl:grid-cols-[248px_1fr]">
 			<p className="font-mono text-caption uppercase leading-[1.6] text-muted">
 				{period}
 			</p>

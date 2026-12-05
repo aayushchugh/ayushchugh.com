@@ -99,7 +99,7 @@ export default function BlogPage() {
 							>
 								<div
 									aria-hidden="true"
-									className="relative hidden min-h-[232px] md:block"
+									className="relative min-h-[180px] md:min-h-[232px]"
 								>
 									<DotField className="m-6 [mask-image:linear-gradient(to_right,#000,transparent)]" />
 								</div>

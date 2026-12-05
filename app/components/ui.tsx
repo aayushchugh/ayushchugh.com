@@ -247,7 +247,7 @@ export function SplitSection({
 			id={id}
 			className={cx("border-t border-line py-16 md:py-20", className)}
 		>
-			<Container className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,2.5fr)] md:gap-10 xl:grid-cols-[296px_1fr] xl:gap-8">
+			<Container className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.5fr)] lg:gap-10 xl:grid-cols-[296px_1fr] xl:gap-8">
 				<div className="md:pt-3">
 					<SectionLabel>{label}</SectionLabel>
 				</div>

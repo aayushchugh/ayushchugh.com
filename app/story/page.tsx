@@ -117,7 +117,7 @@ export default function StoryPage() {
 			</PageIntro>
 
 			<section className="border-t border-line py-16 md:py-20">
-				<Container className="grid gap-10 md:grid-cols-[220px_1fr] xl:grid-cols-[296px_1fr] xl:gap-8">
+				<Container className="grid gap-10 lg:grid-cols-[220px_1fr] xl:grid-cols-[296px_1fr] xl:gap-8">
 					<ChapterNav
 						chapters={chapters.map((c) => ({ id: c.id, title: c.title }))}
 					/>

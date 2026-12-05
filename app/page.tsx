@@ -147,7 +147,7 @@ export default function Page() {
 							</ButtonLink>
 						</div>
 					</div>
-					<div className="rise-in order-1 lg:order-2 lg:mr-[48px] lg:-mt-[80px]">
+					<div className="rise-in order-1 md:justify-self-end lg:order-2 lg:mr-[48px] lg:-mt-[80px]">
 						<div className="size-[96px] rounded-full border border-ring bg-bg p-1 md:size-[180px] md:p-2 lg:size-[344px] lg:p-4">
 							<Image
 								src="https://cdn.ayushchugh.com/portfolio/profile/profile-photo-800.webp"
@@ -168,22 +168,22 @@ export default function Page() {
 				<Container>
 					<SectionLabel>01 / Now</SectionLabel>
 					<h2 className="mt-10 max-w-[760px] text-headline text-fg">
-						Where I work and what I’ve worked on.
+						Where I work<span className="hidden md:inline"> and what I’ve worked on</span>.
 					</h2>
 					<ul className="mt-10 border-t border-line">
 						{roles.map((role) => (
 							<li key={role.slug} className="border-b border-line">
 								<Link
 									href={`/resume/${role.slug}`}
-									className="group grid gap-2 py-6 md:grid-cols-[368px_1fr_auto] md:items-center md:gap-8"
+									className="group grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-2 py-6 md:grid-cols-[200px_minmax(0,1fr)_auto] md:items-center md:gap-8 lg:grid-cols-[368px_minmax(0,1fr)_auto]"
 								>
-									<span className="text-title text-fg">
+									<span className="text-body font-medium text-fg lg:text-title lg:font-normal">
 										<span className="draw-underline">{role.company}</span>
 									</span>
-									<span className="text-body-sm text-muted md:max-w-[600px]">
+									<span className="col-span-2 row-start-2 text-body-sm text-muted md:col-span-1 md:col-start-2 md:row-start-1 md:max-w-[600px]">
 										{role.homeLine}
 									</span>
-									<span className="font-mono text-caption uppercase text-fg md:w-[200px] md:text-right">
+									<span className="text-right font-mono text-caption uppercase text-fg lg:w-[200px]">
 										{role.homeTag}
 									</span>
 								</Link>
@@ -201,15 +201,28 @@ export default function Page() {
 						<h2 className="text-headline text-fg">
 							Things I’ve built and shipped.
 						</h2>
-						<ButtonLink href="/projects" variant="secondary">
+						<ButtonLink
+							href="/projects"
+							variant="secondary"
+							className="max-md:hidden"
+						>
 							All projects <span aria-hidden="true">→</span>
 						</ButtonLink>
 					</div>
 					<div className="mt-10 grid gap-8 md:grid-cols-2">
 						{featured.map((p, i) => (
-							<ProjectCard key={p.slug} project={p} priority={i < 2} />
+							<div key={p.slug} className={i > 1 ? "max-md:hidden md:contents" : "contents"}>
+								<ProjectCard project={p} priority={i < 2} />
+							</div>
 						))}
 					</div>
+					<ButtonLink
+						href="/projects"
+						variant="secondary"
+						className="mt-8 md:hidden"
+					>
+						All projects <span aria-hidden="true">→</span>
+					</ButtonLink>
 				</Container>
 			</section>
 
@@ -221,7 +234,11 @@ export default function Page() {
 						<h2 className="max-w-[760px] text-headline text-fg">
 							Notes on what I build, what breaks and what I learn.
 						</h2>
-						<ButtonLink href="/blog" variant="secondary">
+						<ButtonLink
+							href="/blog"
+							variant="secondary"
+							className="max-lg:hidden"
+						>
 							All posts <span aria-hidden="true">→</span>
 						</ButtonLink>
 					</div>
@@ -235,6 +252,13 @@ export default function Page() {
 							/>
 						))}
 					</ul>
+					<ButtonLink
+						href="/blog"
+						variant="secondary"
+						className="mt-8 max-md:hidden lg:hidden"
+					>
+						All posts <span aria-hidden="true">→</span>
+					</ButtonLink>
 				</Container>
 			</section>
 

@@ -27,12 +27,18 @@ export default function ProjectCard({
 			<div
 				className={cx(
 					"relative overflow-hidden bg-surface",
-					compact ? "h-[200px] md:h-[240px]" : "h-[220px] md:h-[320px]",
+					compact ? "h-[200px] md:h-[240px]" : "h-[320px]",
 				)}
 			>
 				<div aria-hidden="true" className="dot-field absolute inset-0" />
 				<div
-					className="absolute inset-x-[8%] bottom-0 top-[11%] overflow-hidden rounded-t-[10px] border border-b-0 border-fg/10 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.15)] transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:scale-[1.06]"
+					className={cx(
+						"absolute bottom-0 overflow-hidden",
+						compact
+							? "inset-x-[8%] top-[11%]"
+							: "inset-x-[19%] top-[54px] md:inset-x-[8%] md:top-[11%]",
+						" rounded-t-[10px] border border-b-0 border-fg/10 shadow-[0_8px_24px_-8px_rgb(0_0_0/0.15)] transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:scale-[1.06]",
+					)}
 					style={{
 						transitionTimingFunction: "cubic-bezier(0.34, 1.56, 0.64, 1)",
 						transformOrigin: "50% 100%",

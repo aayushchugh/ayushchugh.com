@@ -13,8 +13,8 @@ export default function Footer() {
 	return (
 		<footer className="no-print bg-surface" aria-label="Footer">
 			<Container className="flex flex-col gap-5 border-t border-line py-6 font-mono text-label uppercase text-muted md:flex-row md:items-center md:justify-between">
-				<p>{config.tagline}</p>
-				<ul className="flex gap-6 text-fg">
+				<p className="order-2 lg:order-1">{config.tagline}</p>
+				<ul className="order-1 flex gap-6 text-fg lg:order-2">
 					{links.map((l) => (
 						<li key={l.name}>
 							<a
@@ -29,7 +29,9 @@ export default function Footer() {
 						</li>
 					))}
 				</ul>
-				<p>© {new Date().getFullYear()} Ayush Chugh</p>
+				<p className="order-3 max-lg:hidden">
+					© {new Date().getFullYear()} Ayush Chugh
+				</p>
 			</Container>
 		</footer>
 	);
