@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { format } from "date-fns";
 import BlogList from "../components/blog-list";
 import CopyButton from "../components/copy-button";
 import DotField from "../components/dot-field";
-import { Container, Mono, PageIntro, SectionLabel } from "../components/ui";
+import { Container, Mono, PageIntro, SectionLabel, cx } from "../components/ui";
 import { getSortedBlogPosts, readingMinutes } from "../db/blog";
 import { generateBreadcrumbJsonLd } from "../utils/jsonLd";
 
@@ -98,9 +99,24 @@ export default function BlogPage() {
 							>
 								<div
 									aria-hidden="true"
-									className="relative h-[180px] overflow-hidden md:h-[280px] xl:h-[300px]"
+									className={cx(
+										"relative h-[180px] overflow-hidden md:h-[280px] xl:h-[300px]",
+										latest.metadata.coverImage &&
+											"rounded-md border border-line bg-bg",
+									)}
 								>
-									<DotField className="[mask-image:linear-gradient(to_right,#000,transparent)]" />
+									{latest.metadata.coverImage ? (
+										<Image
+											src={latest.metadata.coverImage}
+											alt=""
+											fill
+											priority
+											sizes="(min-width: 1280px) 520px, (min-width: 768px) 640px, 100vw"
+											className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+										/>
+									) : (
+										<DotField className="[mask-image:linear-gradient(to_right,#000,transparent)]" />
+									)}
 								</div>
 								<div className="flex flex-col items-start gap-3.5">
 									<Mono as="p" className="text-label">

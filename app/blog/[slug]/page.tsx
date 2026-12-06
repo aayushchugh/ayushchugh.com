@@ -168,7 +168,7 @@ export default function Blog({ params }) {
 			</Container>
 
 			<section className="border-t border-line pb-[78px] pt-14 md:pb-[86px] md:pt-16">
-				<Container className="grid gap-10 lg:grid-cols-[200px_1fr] xl:grid-cols-[296px_1fr] xl:gap-8">
+				<Container className="grid gap-10 lg:grid-cols-[200px_1fr] lg:gap-14 xl:grid-cols-[280px_1fr] xl:gap-20">
 					{headings.length > 1 ? (
 						<ChapterNav
 							chapters={headings.map((h) => ({ id: h.id, title: h.text }))}
