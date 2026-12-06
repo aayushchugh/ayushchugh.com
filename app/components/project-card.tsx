@@ -34,7 +34,7 @@ export default function ProjectCard({
 					"relative overflow-hidden bg-surface",
 					// Below xl the frame keeps the screenshot's own 16:10 ratio so
 					// nothing is cropped; at xl it matches the Figma 320px band.
-					"px-6 pt-8 md:px-8 md:pt-10 xl:h-[320px] xl:p-0",
+					"px-6 pt-8 xl:h-[320px] xl:p-0",
 				)}
 			>
 				<div aria-hidden="true" className="dot-field absolute inset-0" />
