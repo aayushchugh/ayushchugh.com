@@ -100,9 +100,10 @@ export default function BlogPage() {
 								<div
 									aria-hidden="true"
 									className={cx(
-										"relative h-[180px] overflow-hidden md:h-[280px] xl:h-[300px]",
-										latest.metadata.coverImage &&
-											"rounded-md border border-line bg-bg",
+										"relative overflow-hidden",
+										latest.metadata.coverImage
+											? "aspect-[40/21] rounded-md border border-line bg-bg"
+											: "h-[180px] md:h-[280px] xl:h-[300px]",
 									)}
 								>
 									{latest.metadata.coverImage ? (
@@ -112,7 +113,7 @@ export default function BlogPage() {
 											fill
 											priority
 											sizes="(min-width: 1280px) 520px, (min-width: 768px) 640px, 100vw"
-											className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+											className="object-contain transition-transform duration-500 ease-out group-hover:scale-[1.02]"
 										/>
 									) : (
 										<DotField className="[mask-image:linear-gradient(to_right,#000,transparent)]" />

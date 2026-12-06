@@ -113,7 +113,7 @@ export default function ChapterNav({
 												{String(i + 1).padStart(2, "0")}
 											</span>
 										)}
-										<span className="xl:whitespace-nowrap">{c.title}</span>
+										<span className="min-w-0 break-words">{c.title}</span>
 									</a>
 								</li>
 							);
