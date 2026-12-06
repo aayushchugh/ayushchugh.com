@@ -1,12 +1,18 @@
 import "./global.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { Navbar } from "./components/nav";
+import CommandMenu from "./components/command-menu";
+import SectionTracker from "./components/section-tracker";
+import { Toaster } from "./components/toast";
+import { themeScript } from "./components/theme-script";
+import { getSortedBlogPosts } from "./db/blog";
+import { projects } from "./data/projects";
 import { GoogleAnalytics } from "@next/third-parties/google";
 
 import { PreloadResources } from "./preload";
-import Cmdk from "./components/CmdK";
 import Footer from "./components/footer";
 
 export const metadata: Metadata = {
@@ -32,7 +38,7 @@ export const metadata: Metadata = {
 		type: "website",
 		images: [
 			{
-				url: "/ogs/ogs-bg.png",
+				url: "https://cdn.ayushchugh.com/portfolio/og/default.png",
 				width: 1200,
 				height: 630,
 				alt: "Ayush Chugh - Software Engineer Portfolio",
@@ -57,7 +63,7 @@ export const metadata: Metadata = {
 		site: "@aayushchugh",
 		description:
 			"Software Engineer from India specializing in React, Next.js, TypeScript & Node.js. Explore projects, blog posts, and professional experience.",
-		images: ["/ogs/ogs-bg.png"],
+		images: ["https://cdn.ayushchugh.com/portfolio/og/default.png"],
 	},
 	icons: {
 		// Safari ignores media queries on <link rel="icon"> and picks the first
@@ -89,23 +95,36 @@ export const metadata: Metadata = {
 	},
 };
 
-const cx = (...classes) => classes.filter(Boolean).join(" ");
+export const viewport: Viewport = {
+	themeColor: [
+		{ media: "(prefers-color-scheme: light)", color: "#ffffff" },
+		{ media: "(prefers-color-scheme: dark)", color: "#111010" },
+	],
+};
 
 export default function RootLayout({
 	children,
 }: {
-	children: React.ReactNode;
+	children: ReactNode;
 }) {
+	const posts = getSortedBlogPosts().map((p) => ({
+		title: p.metadata.title,
+		href: `/blog/${p.slug}`,
+	}));
+	const projectItems = projects.map((p) => ({
+		title: p.name,
+		href: `/projects/${p.slug}`,
+	}));
+
 	return (
 		<html
 			lang="en"
-			className={cx(
-				"text-black bg-white dark:text-white dark:bg-[#111010]",
-				GeistSans.variable,
-				GeistMono.variable
-			)}
+			suppressHydrationWarning
+			className={`${GeistSans.variable} ${GeistMono.variable}`}
 		>
 			<head>
+				{/* Sets the theme class before paint. */}
+				<script dangerouslySetInnerHTML={{ __html: themeScript }} />
 				<link rel="describedby" href="/llms.txt" />
 				<script
 					type="application/ld+json"
@@ -126,23 +145,22 @@ export default function RootLayout({
 					}}
 				/>
 			</head>
-			<body className="antialiased max-w-3xl mb-40 flex flex-col md:flex-row mx-auto px-4 mt-8">
+			<body className="flex min-h-screen flex-col bg-bg font-sans text-fg antialiased">
 				<a
 					href="#main-content"
-					className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4 focus:bg-white focus:text-black dark:focus:bg-neutral-900 dark:focus:text-white"
+					className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-fg focus:px-4 focus:py-2 focus:text-bg"
 				>
 					Skip to main content
 				</a>
-				<main
-					id="main-content"
-					className="flex-auto min-w-0 mt-6 flex flex-col px-2 md:px-0"
-				>
-					<Cmdk />
-					<Navbar />
+				<Navbar />
+				<main id="main-content" className="flex-1">
 					{children}
-					<Footer />
-					<PreloadResources />
 				</main>
+				<Footer />
+				<CommandMenu posts={posts} projects={projectItems} />
+				<SectionTracker />
+				<Toaster />
+				<PreloadResources />
 			</body>
 			{process.env.GOOGLE_ANALYTICS_ID &&
 				process.env.NODE_ENV === "production" && (

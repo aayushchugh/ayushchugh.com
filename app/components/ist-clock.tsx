@@ -1,37 +1,29 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Chip from "./chip";
 
-export default function ISTClock() {
-	const [time, setTime] = useState<string>("");
+const fmt = new Intl.DateTimeFormat("en-GB", {
+	timeZone: "Asia/Kolkata",
+	hour: "2-digit",
+	minute: "2-digit",
+	hour12: false,
+});
 
+/** "IST 15:01" in the nav. */
+export default function ISTClock({ className }: { className?: string }) {
+	const [time, setTime] = useState("");
 	useEffect(() => {
-		const updateTime = () => {
-			const now = new Date();
-			const istTime = new Date(
-				now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" })
-			);
-			const hours = istTime.getHours().toString().padStart(2, "0");
-			const minutes = istTime.getMinutes().toString().padStart(2, "0");
-			setTime(`${hours}:${minutes}`);
-		};
-
-		// Update immediately
-		updateTime();
-
-		// Update every second
-		const interval = setInterval(updateTime, 1000);
-
-		return () => clearInterval(interval);
+		const tick = () => setTime(fmt.format(new Date()));
+		tick();
+		const id = setInterval(tick, 15_000);
+		return () => clearInterval(id);
 	}, []);
-
-	if (!time) return null;
-
 	return (
-		<Chip className="flex items-center gap-2 whitespace-nowrap">
-			<span>IST</span>
-			<span className="font-mono tabular-nums">{time}</span>
-		</Chip>
+		<span
+			className={className}
+			aria-label={time ? `Ayush's local time, ${time} IST` : undefined}
+		>
+			IST <span className="tabular-nums">{time || "--:--"}</span>
+		</span>
 	);
 }

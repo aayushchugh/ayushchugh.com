@@ -1,4 +1,6 @@
 import { getBlogPosts } from "./db/blog";
+import { projects } from "./data/projects";
+import { experience } from "./data/resume";
 
 export default async function sitemap() {
 	const baseUrl = "https://ayushchugh.com";
@@ -7,8 +9,8 @@ export default async function sitemap() {
 	const latestBlogDate = blogs.length
 		? new Date(
 				Math.max(
-					...blogs.map(p => new Date(p.metadata.publishedAt).getTime())
-				)
+					...blogs.map((p) => new Date(p.metadata.publishedAt).getTime()),
+				),
 			).toISOString()
 		: "2025-01-01T00:00:00.000Z";
 
@@ -57,12 +59,26 @@ export default async function sitemap() {
 		},
 	];
 
-	const blogEntries = blogs.map(post => ({
+	const blogEntries = blogs.map((post) => ({
 		url: `${baseUrl}/blog/${post.slug}`,
 		lastModified: new Date(post.metadata.publishedAt).toISOString(),
 		changeFrequency: "yearly" as const,
 		priority: 0.7,
 	}));
 
-	return [...routes, ...blogEntries];
+	const projectEntries = projects.map((p) => ({
+		url: `${baseUrl}/projects/${p.slug}`,
+		lastModified: "2026-12-05T00:00:00.000Z",
+		changeFrequency: "yearly" as const,
+		priority: 0.7,
+	}));
+
+	const experienceEntries = experience.map((e) => ({
+		url: `${baseUrl}/resume/${e.slug}`,
+		lastModified: "2026-12-05T00:00:00.000Z",
+		changeFrequency: "yearly" as const,
+		priority: 0.6,
+	}));
+
+	return [...routes, ...projectEntries, ...experienceEntries, ...blogEntries];
 }

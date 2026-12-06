@@ -1,62 +1,109 @@
 "use client";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import ISTClock from "./ist-clock";
-import Chip from "./chip";
-import Mark from "./mark";
+import { useEffect, useState } from "react";
 import { config } from "../config/config";
+import ISTClock from "./ist-clock";
+import Mark from "./mark";
+import MobileMenu from "./mobile-menu";
+import { isActivePath, openCommandMenu } from "./nav-utils";
+import ThemeToggle from "./theme-toggle";
+import { Container, Kbd, cx } from "./ui";
 
+/**
+ * Nav / Desktop: sticky, transparent over the hero. After 80 px of scroll it
+ * gains a 12 px backdrop blur and a 1 px bottom border, 150 ms (Motion M4).
+ * Below 1024 px the links move into the MENU overlay.
+ */
 export function Navbar() {
-	const handlePrint = () => {
-		window.print();
-	};
-	const currentRoute = usePathname();
+	const pathname = usePathname();
+	const [scrolled, setScrolled] = useState(false);
+	const [menuOpen, setMenuOpen] = useState(false);
+
+	useEffect(() => {
+		const onScroll = () => setScrolled(window.scrollY > 80);
+		onScroll();
+		window.addEventListener("scroll", onScroll, { passive: true });
+		return () => window.removeEventListener("scroll", onScroll);
+	}, []);
+
+	// Close the menu on navigation.
+	useEffect(() => setMenuOpen(false), [pathname]);
 
 	return (
-		<aside className="mb-10 tracking-tight no-print">
-			<div className="lg:sticky lg:top-20">
-				<nav
-					className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
-					id="nav"
-					aria-label="Main navigation"
+		<>
+			<header
+				className={cx(
+					"no-print sticky top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-150 ease-out",
+					scrolled
+						? "border-line bg-bg/80 backdrop-blur-md"
+						: "border-transparent bg-transparent",
+				)}
+			>
+				<Container
+					as="nav"
+					className="flex h-[68px] items-center justify-between gap-6"
 				>
-					<div className="flex flex-row flex-wrap items-center">
-						<Link href="/" aria-label="Ayush Chugh, home" className="mr-2">
-							<Mark size={28} />
-						</Link>
+					<Link
+						href="/"
+						className="flex items-center gap-3 text-[15px] font-medium lg:text-base text-fg"
+						aria-label="Ayush Chugh, home"
+					>
+						<Mark size={32} />
+						<span>Ayush Chugh</span>
+					</Link>
+
+					<ul
+						className="hidden items-center gap-7 lg:flex"
+						aria-label="Main navigation"
+					>
 						{config.navigation.map(({ path, name }) => {
-							const isActive =
-								currentRoute === path ||
-								(path !== "/" && currentRoute?.startsWith(`${path}/`));
+							const active = isActivePath(pathname, path);
 							return (
-								<Link
-									key={path}
-									href={path}
-									aria-current={isActive ? "page" : undefined}
-									className={`px-2 py-1 text-sm transition-colors hover:text-neutral-900 dark:hover:text-neutral-100 ${
-										isActive
-											? "font-medium text-neutral-900 dark:text-neutral-100"
-											: "text-neutral-500 dark:text-neutral-400"
-									}`}
-								>
-									{name}
-								</Link>
+								<li key={path}>
+									<Link
+										href={path}
+										aria-current={active ? "page" : undefined}
+										className={cx(
+											"text-[15px] transition-colors duration-150",
+											active
+												? "font-medium text-fg"
+												: "text-muted hover:text-fg",
+										)}
+									>
+										{name}
+									</Link>
+								</li>
 							);
 						})}
+					</ul>
+
+					<div className="hidden items-center gap-3 lg:flex">
+						<ISTClock className="font-mono text-label text-muted" />
+						<button
+							type="button"
+							onClick={openCommandMenu}
+							aria-label="Open command menu"
+							className="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+						>
+							<Kbd className="transition-colors hover:text-fg">⌘K</Kbd>
+						</button>
+						<ThemeToggle />
 					</div>
-					<div className="flex items-center gap-3 flex-wrap">
-						<ISTClock />
-						{currentRoute === "/resume" && (
-							<Chip
-								onClick={handlePrint}
-								className="flex items-center gap-1.5 whitespace-nowrap"
-							>
-								print
-							</Chip>
-						)}
-					</div>
-				</nav>
-			</div>
-		</aside>
+
+					<button
+						type="button"
+						onClick={() => setMenuOpen(true)}
+						aria-expanded={menuOpen}
+						aria-controls="mobile-menu"
+						className="rounded-full border border-line px-4 py-2 font-mono text-label uppercase text-fg lg:hidden"
+					>
+						Menu
+					</button>
+				</Container>
+			</header>
+			<MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+		</>
 	);
 }

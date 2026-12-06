@@ -6,7 +6,7 @@ const ContentSecurityPolicy = `
     media-src 'self' https://cdn.ayushchugh.com;
     connect-src * www.google-analytics.com;
     font-src 'self' data:;
-    frame-src 'self' platform.twitter.com;
+    frame-src 'self' platform.twitter.com https://www.youtube-nocookie.com https://www.youtube.com;
 `;
 
 const securityHeaders = [

@@ -2,12 +2,51 @@
 @tailwind components;
 @tailwind utilities;
 
-::selection {
-	background-color: #47a3f3;
-	color: #fefefe;
+/* brand/display + brand/headline, stepped like the Figma mobile/tablet/desktop styles. */
+@layer utilities {
+	.text-display {
+		font-size: 52px;
+		line-height: 1;
+		letter-spacing: -0.03em;
+		font-weight: 600;
+	}
+	.text-headline {
+		font-size: 28px;
+		line-height: 1.2;
+		letter-spacing: -0.015em;
+		font-weight: 600;
+	}
+	@media (min-width: 768px) {
+		.text-display {
+			font-size: 72px;
+		}
+		.text-headline {
+			font-size: 32px;
+		}
+	}
+	@media (min-width: 1280px) {
+		.text-display {
+			font-size: 96px;
+			letter-spacing: -0.035em;
+		}
+		.text-headline {
+			font-size: 40px;
+			letter-spacing: -0.02em;
+		}
+	}
 }
 
+
+/* Figma Design System › Color (semantic). RGB triplets so Tailwind can add alpha. */
 :root {
+	--color-background: 255 255 255;
+	--color-text: 0 0 0;
+	--color-muted: 82 82 82;
+	--color-border: 229 229 229;
+	--color-surface: 250 250 250;
+	--color-mark-ring: 212 212 212;
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
 	--sh-class: #2d5e9d;
 	--sh-identifier: #354150;
 	--sh-sign: #8996a3;
@@ -15,74 +54,171 @@
 	--sh-keyword: #e02518;
 	--sh-comment: #a19595;
 	--sh-jsxliterals: #6266d1;
+	color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-	:root {
-		--sh-class: #4c97f8;
-		--sh-identifier: white;
-		--sh-keyword: #f47067;
-		--sh-string: #0fa295;
-	}
+.dark {
+	--color-background: 17 16 16;
+	--color-text: 255 255 255;
+	--color-muted: 163 163 163;
+	--color-border: 38 38 38;
+	--color-surface: 23 23 23;
+	--color-mark-ring: 38 38 38;
+
+	--sh-class: #4c97f8;
+	--sh-identifier: white;
+	--sh-keyword: #f47067;
+	--sh-string: #0fa295;
+	color-scheme: dark;
+}
+
+::selection {
+	background-color: #47a3f3;
+	color: #fefefe;
 }
 
 html {
 	min-width: 360px;
+	scroll-behavior: smooth;
 }
 
-/*
- * Brand kit "card with grid" (Figma: Brand kit, share images and banners).
- * Dots: 2.6px round, 24px grid, #111010 at 26% (light) / #fff at 32% (dark).
- * Fade: radial mask clear at 50% and full at 95%, centred behind the text.
- * Ring: accent #47A3F3 at 45%, 1.5px. Dot: 8px accent.
- */
-.grid-card-dots {
-	background-image: radial-gradient(circle, rgb(17 16 16 / 0.26) 1.3px, transparent 1.6px);
+/* Dot grid tile: dots every 24 px, bound to color/mark-ring so it flips in dark mode. */
+.dot-field {
+	background-image: radial-gradient(circle, rgb(var(--color-mark-ring)) 1.2px, transparent 1.5px);
 	background-size: 24px 24px;
-	-webkit-mask-image: radial-gradient(ellipse 66.6% 84% at 36.5% 67%, transparent 50%, #000 95%);
-	mask-image: radial-gradient(ellipse 66.6% 84% at 36.5% 67%, transparent 50%, #000 95%);
+	background-position: 12px 12px;
 }
 
-/* Same dots for page titles, fading out towards the text on the left. */
-.title-dots {
-	background-image: radial-gradient(circle, rgb(17 16 16 / 0.26) 1.3px, transparent 1.6px);
-	background-size: 24px 24px;
-	-webkit-mask-image: radial-gradient(ellipse 100% 100% at 100% 0%, #000 0%, transparent 70%);
-	mask-image: radial-gradient(ellipse 100% 100% at 100% 0%, #000 0%, transparent 70%);
-}
-
-.grid-card-ring {
-	border: 1.5px solid rgb(71 163 243 / 0.45);
-}
-
-@media (prefers-color-scheme: dark) {
-	.grid-card-dots,
-	.title-dots {
-		background-image: radial-gradient(circle, rgb(255 255 255 / 0.32) 1.3px, transparent 1.6px);
+/* M10 page changes: incoming content rises 8 px and fades in, 300 ms. */
+@keyframes page-in {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
 	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+.page-in {
+	animation: page-in 300ms var(--ease-out) both;
+}
+
+/* M1 hero entrance: fade up 12 px from a 4 px blur, 60 ms apart. */
+@keyframes rise-in {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+		filter: blur(4px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+		filter: none;
+	}
+}
+.rise-in {
+	animation: rise-in 400ms var(--ease-out) both;
+	animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+/* The blue arc draws itself over 900 ms after the hero copy lands. */
+@keyframes arc-draw {
+	from {
+		stroke-dasharray: 0 1;
+	}
+	to {
+		stroke-dasharray: 1 0;
+	}
+}
+.arc-draw circle {
+	stroke-dasharray: 0 1;
+	animation: arc-draw 900ms var(--ease-out) 400ms forwards;
+}
+
+/* M3 section dot: only the label nearest 40% of the viewport shows its dot. */
+.section-dot {
+	opacity: 0;
+	transform: scale(0.4);
+	transition:
+		opacity 350ms var(--ease-out),
+		transform 350ms var(--ease-out);
+}
+[data-section-active="true"] .section-dot {
+	opacity: 1;
+	transform: none;
+}
+/* The active label makes room for its dot, as in the Figma frames (text sits 16 px in). */
+[data-section-label] {
+	transition: padding-left 350ms var(--ease-out);
+}
+[data-section-label][data-section-active="true"] {
+	padding-left: 16px;
+}
+
+/* M6 writing rows: underline draws left to right in 200 ms. */
+.draw-underline {
+	background-image: linear-gradient(currentColor, currentColor);
+	background-size: 0% 1px;
+	background-position: 0 100%;
+	background-repeat: no-repeat;
+	transition: background-size 200ms var(--ease-out);
+}
+.group:hover .draw-underline,
+.group:focus-visible .draw-underline {
+	background-size: 100% 1px;
+}
+
+/* M8 theme toggle: circular reveal from the button. */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 150ms !important;
+		animation-delay: 0ms !important;
+		transition-duration: 150ms !important;
+		scroll-behavior: auto !important;
+	}
+	.rise-in,
+	.page-in {
+		transform: none !important;
+		filter: none !important;
+	}
+}
+
+/* Blog prose */
+.prose a {
+	@apply transition-colors decoration-line underline-offset-2 decoration-[0.1em];
 }
 
 .prose a:hover {
 	@apply decoration-accent;
 }
 
+.prose :is(h1, h2, h3, h4, h5, h6) {
+	@apply relative;
+}
+
 .prose .anchor {
 	@apply absolute invisible no-underline;
-
-	margin-left: -1em;
-	padding-right: 0.5em;
-	width: 80%;
-	max-width: 700px;
+	inset: 0 0 0 0;
 	cursor: pointer;
 }
 
-/* Links: quiet underline, accent on hover (brand kit). */
-.prose a {
-	@apply transition-all decoration-neutral-400 dark:decoration-neutral-600 underline-offset-2 decoration-[0.1em];
+@media (min-width: 768px) {
+	.prose .anchor {
+		left: -1em;
+	}
 }
 
 .prose .anchor:after {
-	@apply text-neutral-300 dark:text-neutral-700;
+	@apply text-ring hidden md:inline;
 	content: "#";
 }
 
@@ -91,42 +227,35 @@ html {
 }
 
 .prose pre {
-	@apply bg-neutral-50 dark:bg-neutral-900 rounded-lg overflow-x-auto border border-neutral-200 dark:border-neutral-900;
+	@apply bg-surface rounded-xl overflow-x-auto border border-line text-[13px] leading-relaxed;
 }
 
 .prose code {
-	@apply px-1 py-0.5 rounded-lg;
+	@apply px-1 py-0.5 rounded-md;
 }
 
 .prose pre code {
 	@apply p-0;
 	border: initial;
-	line-height: 1.5;
-}
-
-.prose code span {
-	@apply font-medium;
+	line-height: 1.6;
 }
 
 .prose img {
-	/* Don't apply styles to next/image */
 	@apply m-0;
 }
 
-.prose h2,
-h3,
-h4 {
-	@apply font-medium tracking-tighter !important;
+.prose h3,
+.prose h4 {
+	@apply font-medium;
+	letter-spacing: -0.02em;
+}
+
+.prose h2 {
+	scroll-margin-top: 96px;
 }
 
 .prose strong {
 	@apply font-medium;
-}
-
-.prose > :first-child {
-	/* Override removing top margin, causing layout shift */
-	margin-top: 1.25em !important;
-	margin-bottom: 1.25em !important;
 }
 
 pre::-webkit-scrollbar {
@@ -134,11 +263,10 @@ pre::-webkit-scrollbar {
 }
 
 pre {
-	-ms-overflow-style: none; /* IE and Edge */
-	scrollbar-width: none; /* Firefox */
+	-ms-overflow-style: none;
+	scrollbar-width: none;
 }
 
-/* Remove Safari input shadow on mobile */
 input[type="text"],
 input[type="email"] {
 	-webkit-appearance: none;
@@ -170,31 +298,66 @@ table {
 	body,
 	html {
 		width: 100%;
-		margin-top: 10px;
 		padding: 0;
-		background-color: #ffffff; /* Ensures a white background */
+		background-color: #ffffff;
 	}
-
 	.no-print {
-		display: none; /* Hides elements with the 'no-print' class during printing */
-	}
-
-	/* Adjust the font size, visibility, or other properties for print */
-	h1,
-	h2,
-	h3 {
-		font-size: 12pt; /* Example: Change heading sizes */
-		color: #000000; /* Ensure black text for better print visibility */
-	}
-	.margin-10 {
-		margin-top: 30px;
-	}
-	.page-break {
-		page-break-before: always; /* Forces a page break before the element */
+		display: none !important;
 	}
 }
 
-/* Remove scrollbar from github contributions graph */
-.react-activity-calendar__scroll-container {
-	scrollbar-width: none;
+@keyframes cmdk-in {
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+.prose :is(p, li, td, blockquote) {
+	overflow-wrap: anywhere;
+}
+
+/* Blog post body, sized like the Figma post frames (15/18 body, 18/24 lead, 28/40 h2). */
+.prose.post-body :where(p, li) {
+	font-size: 15px;
+	line-height: 1.5;
+	color: rgb(var(--fg));
+}
+.prose.post-body > p:first-of-type {
+	font-size: 18px;
+}
+.prose.post-body h2 {
+	margin-top: 3rem;
+	font-size: 28px;
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -0.015em;
+}
+.prose.post-body h3 {
+	font-size: 20px;
+	font-weight: 500;
+	line-height: 1.3;
+	letter-spacing: -0.01em;
+}
+@media (min-width: 768px) {
+	.prose.post-body :where(p, li) {
+		font-size: 18px;
+	}
+	.prose.post-body > p:first-of-type {
+		font-size: 24px;
+		font-weight: 500;
+		line-height: 1.3;
+		letter-spacing: -0.01em;
+	}
+	.prose.post-body h2 {
+		font-size: 40px;
+		letter-spacing: -0.02em;
+	}
+	.prose.post-body h3 {
+		font-size: 24px;
+	}
 }

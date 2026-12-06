@@ -5,53 +5,66 @@ type Metadata = {
 	title: string;
 	publishedAt: string;
 	summary: string;
+	/** Short one-liner for lists. Falls back to summary. */
+	excerpt?: string;
+	/** Filter group on /blog: Engineering, Leadership or Tools. */
+	category?: string;
+	/** Label above the post title, e.g. Backend. */
+	topic?: string;
 	coverImage?: string;
 	ogImage?: string;
 };
 
+export type BlogPost = {
+	metadata: Metadata;
+	slug: string;
+	tweetIds: string[];
+	content: string;
+};
+
 function parseFrontmatter(fileContent: string) {
-	let frontmatterRegex = /---\s*([\s\S]*?)\s*---/;
-	let match = frontmatterRegex.exec(fileContent);
+	const frontmatterRegex = /---\s*([\s\S]*?)\s*---/;
+	const match = frontmatterRegex.exec(fileContent);
 
 	if (!match) {
 		throw new Error("Frontmatter block not found in the file content");
 	}
 
-	let frontMatterBlock = match[1];
-	let content = fileContent.replace(frontmatterRegex, "").trim();
-	let frontMatterLines = frontMatterBlock.trim().split("\n");
-	let metadata: Partial<Metadata> = {};
+	const frontMatterBlock = match[1];
+	const content = fileContent.replace(frontmatterRegex, "").trim();
+	const frontMatterLines = frontMatterBlock.trim().split("\n");
+	const metadata: Partial<Metadata> = {};
 
-	frontMatterLines.forEach(line => {
-		let [key, ...valueArr] = line.split(": ");
+	for (const line of frontMatterLines) {
+		const [key, ...valueArr] = line.split(": ");
 		let value = valueArr.join(": ").trim();
 		value = value.replace(/^['"](.*)['"]$/, "$1"); // Remove quotes
 		metadata[key.trim() as keyof Metadata] = value;
-	});
+	}
 
 	return { metadata: metadata as Metadata, content };
 }
 
-function getMDXFiles(dir) {
-	return fs.readdirSync(dir).filter(file => path.extname(file) === ".mdx");
+function getMDXFiles(dir: string) {
+	return fs.readdirSync(dir).filter((file) => path.extname(file) === ".mdx");
 }
 
-function readMDXFile(filePath) {
-	let rawContent = fs.readFileSync(filePath, "utf-8");
+function readMDXFile(filePath: string) {
+	const rawContent = fs.readFileSync(filePath, "utf-8");
 	return parseFrontmatter(rawContent);
 }
 
-function extractTweetIds(content) {
-	let tweetMatches = content.match(/<StaticTweet\sid="[0-9]+"\s\/>/g);
-	return tweetMatches?.map(tweet => tweet.match(/[0-9]+/g)[0]) || [];
+function extractTweetIds(content: string) {
+	const tweetMatches = content.match(/<StaticTweet\sid="[0-9]+"\s\/>/g);
+	return tweetMatches?.map((tweet) => tweet.match(/[0-9]+/g)?.[0] ?? "") || [];
 }
 
-function getMDXData(dir) {
-	let mdxFiles = getMDXFiles(dir);
-	return mdxFiles.map(file => {
-		let { metadata, content } = readMDXFile(path.join(dir, file));
-		let slug = path.basename(file, path.extname(file));
-		let tweetIds = extractTweetIds(content);
+function getMDXData(dir: string): BlogPost[] {
+	const mdxFiles = getMDXFiles(dir);
+	return mdxFiles.map((file) => {
+		const { metadata, content } = readMDXFile(path.join(dir, file));
+		const slug = path.basename(file, path.extname(file));
+		const tweetIds = extractTweetIds(content);
 		return {
 			metadata,
 			slug,
@@ -63,4 +76,38 @@ function getMDXData(dir) {
 
 export function getBlogPosts() {
 	return getMDXData(path.join(process.cwd(), "content"));
+}
+
+/** Newest first. */
+export function getSortedBlogPosts() {
+	return getBlogPosts().sort(
+		(a, b) =>
+			new Date(b.metadata.publishedAt).getTime() -
+			new Date(a.metadata.publishedAt).getTime(),
+	);
+}
+
+/** Minutes, rounded up, at 200 words a minute. */
+export function readingMinutes(content: string) {
+	return Math.max(1, Math.ceil(content.split(" ").length / 200));
+}
+
+export function slugify(str: string) {
+	return str
+		.toString()
+		.toLowerCase()
+		.trim()
+		.replace(/\s+/g, "-")
+		.replace(/&/g, "-and-")
+		.replace(/[^\w\-]+/g, "")
+		.replace(/\-\-+/g, "-");
+}
+
+/** h2 headings, for the "On this page" list. Skips fenced code blocks. */
+export function getHeadings(content: string) {
+	const withoutCode = content.replace(/```[\s\S]*?```/g, "");
+	return Array.from(withoutCode.matchAll(/^##\s+(.+)$/gm)).map((m) => {
+		const text = m[1].replace(/[*_`]/g, "").trim();
+		return { text, id: slugify(text) };
+	});
 }

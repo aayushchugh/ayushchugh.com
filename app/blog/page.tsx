@@ -1,10 +1,13 @@
-import { getBlogPosts } from "app/db/blog";
-import { generateBreadcrumbJsonLd } from "app/utils/jsonLd";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { format } from "date-fns";
-import calculateEstimateReadingTime from "../utils/calculateEstimateReadingTime";
-import PageHeader from "../components/page-header";
+import BlogList from "../components/blog-list";
+import CopyButton from "../components/copy-button";
+import DotField from "../components/dot-field";
+import { Container, Mono, PageIntro, SectionLabel, cx } from "../components/ui";
+import { getSortedBlogPosts, readingMinutes } from "../db/blog";
+import { generateBreadcrumbJsonLd } from "../utils/jsonLd";
 
 export const metadata: Metadata = {
 	metadataBase: new URL("https://ayushchugh.com"),
@@ -35,7 +38,7 @@ export const metadata: Metadata = {
 		siteName: "Ayush Chugh's Portfolio",
 		images: [
 			{
-				url: "https://cdn.ayushchugh.com/open-graph/v2/blogs.png",
+				url: "https://cdn.ayushchugh.com/portfolio/og/blogs.png",
 				width: 1200,
 				height: 630,
 				alt: "Ayush Chugh's Web Development Blog",
@@ -48,64 +51,111 @@ export const metadata: Metadata = {
 		title: "Blog · Ayush Chugh",
 		description:
 			"Read articles on web development, React, Next.js, TypeScript, Node.js, and software engineering best practices by Ayush Chugh.",
-		images: ["https://cdn.ayushchugh.com/open-graph/v2/blogs.png"],
+		images: ["https://cdn.ayushchugh.com/portfolio/og/blogs.png"],
 		creator: "@aayushchugh",
 		site: "@aayushchugh",
 	},
 };
 
 export default function BlogPage() {
-	const blogs = getBlogPosts();
+	const posts = getSortedBlogPosts();
+	const latest = posts[0];
 
 	const breadcrumbJsonLd = generateBreadcrumbJsonLd([
 		{ name: "Home", url: "https://ayushchugh.com" },
 		{ name: "Blog", url: "https://ayushchugh.com/blog" },
 	]);
 
+	const items = posts.map((p) => ({
+		slug: p.slug,
+		title: p.metadata.title,
+		date: p.metadata.publishedAt,
+		minutes: readingMinutes(p.content),
+		excerpt: p.metadata.excerpt ?? p.metadata.summary,
+		category: p.metadata.category ?? "Engineering",
+	}));
+
 	return (
-		<section>
+		<>
 			<script
 				type="application/ld+json"
-				dangerouslySetInnerHTML={{
-					__html: JSON.stringify(breadcrumbJsonLd),
-				}}
+				dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
 			/>
-			<PageHeader title="Writing">
-				What I build, what breaks and what I learn. I try to write from time
-				to time about topics that have helped me grow.
-			</PageHeader>
-			<div className="divide-y divide-neutral-200 border-t border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
-			{blogs
-				.sort((a, b) => {
-					if (
-						new Date(a.metadata.publishedAt) > new Date(b.metadata.publishedAt)
-					) {
-						return -1;
-					}
-					return 1;
-				})
-				.map(post => (
-					<Link
-						key={post.slug}
-						href={`/blog/${post.slug}`}
-						className="group block py-6"
-					>
-						<div className="flex items-center font-mono text-xs text-neutral-500 dark:text-neutral-400">
-							<time dateTime={post.metadata.publishedAt}>
-								{format(new Date(post.metadata.publishedAt), "MMM d, yyyy")}
-							</time>
-							<span className="mx-2" aria-hidden="true">·</span>
-							<span>{calculateEstimateReadingTime(post.content)} read</span>
-						</div>
-						<h2 className="mt-2 text-lg font-medium tracking-[-0.01em] text-neutral-900 underline-offset-4 decoration-accent group-hover:underline dark:text-neutral-100">
-							{post.metadata.title}
-						</h2>
-						<p className="mt-1 max-w-2xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
-							{post.metadata.summary}
-						</p>
-					</Link>
-				))}
-			</div>
-		</section>
+			<PageIntro label="Writing" title="Writing" bottom="pb-0">
+				<p className="text-body text-muted md:text-title">
+					What I build, what breaks and what I learn. I try to write from time
+					to time.
+				</p>
+			</PageIntro>
+
+			<BlogList posts={items} latestSlug={latest?.slug}>
+				{latest && (
+					<section className="border-t border-line py-12 md:py-16 xl:py-20">
+						<Container>
+							<SectionLabel track={false}>Latest</SectionLabel>
+							<Link
+								href={`/blog/${latest.slug}`}
+								className="group relative isolate mt-6 grid gap-6 overflow-hidden rounded-lg border border-line bg-surface p-5 transition-colors duration-150 hover:border-muted md:p-8 xl:mt-8 xl:grid-cols-[520px_1fr] xl:items-center xl:gap-12"
+							>
+								<div
+									aria-hidden="true"
+									className={cx(
+										"relative overflow-hidden",
+										latest.metadata.coverImage
+											? "aspect-[40/21] rounded-md border border-line bg-bg"
+											: "h-[180px] md:h-[280px] xl:h-[300px]",
+									)}
+								>
+									{latest.metadata.coverImage ? (
+										<Image
+											src={latest.metadata.coverImage}
+											alt=""
+											fill
+											priority
+											sizes="(min-width: 1280px) 520px, (min-width: 768px) 640px, 100vw"
+											className="object-contain transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+										/>
+									) : (
+										<DotField className="[mask-image:linear-gradient(to_right,#000,transparent)]" />
+									)}
+								</div>
+								<div className="flex flex-col items-start gap-3.5">
+									<Mono as="p" className="text-label">
+										{format(
+											new Date(latest.metadata.publishedAt),
+											"MMM d, yyyy",
+										)}{" "}
+										· {readingMinutes(latest.content)} min read
+									</Mono>
+									<h2 className="text-headline text-fg">
+										{latest.metadata.title}
+									</h2>
+									<p className="text-body-sm text-muted md:text-body">
+										{latest.metadata.excerpt ?? latest.metadata.summary}
+									</p>
+									<span className="mt-3 inline-flex rounded-full border border-line bg-bg px-5 py-3 text-[15px] font-medium leading-5 text-fg transition-colors group-hover:border-muted/60">
+										Read post
+									</span>
+								</div>
+							</Link>
+						</Container>
+					</section>
+				)}
+			</BlogList>
+
+			<section className="no-print border-t border-line bg-surface">
+				<Container className="py-12 md:py-16 xl:py-20">
+					<SectionLabel track={false}>Follow</SectionLabel>
+					<h2 className="mt-4 text-headline text-fg">
+						Follow new posts with RSS.
+					</h2>
+					<div className="mt-4">
+						<CopyButton text="https://ayushchugh.com/rss" message="RSS link copied">
+							Copy RSS link
+						</CopyButton>
+					</div>
+				</Container>
+			</section>
+		</>
 	);
 }
