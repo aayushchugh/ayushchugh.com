@@ -1,0 +1,289 @@
+---
+title: "DNS: How the Internet Finds Servers"
+publishedAt: "2026-12-09T08:30:00.000Z"
+summary: "What happens between typing a name and your browser sending a request: how DNS turns names into IP addresses through resolvers, root, TLD and authoritative nameservers, what the common records do, and why TTL makes DNS changes slow."
+coverImage: "https://cdn.ayushchugh.com/article-covers/part-4-dns-cover.png"
+ogImage: "https://cdn.ayushchugh.com/article-covers/part-4-dns-cover.png"
+excerpt: "How a name like google.com becomes an address your browser can reach."
+category: Engineering
+topic: Web
+---
+
+In the previous article, we saw that the web is a system of two parts:
+
+> **The client asks. The server answers.**
+
+But we skipped one question:
+
+> When you type https://google.com, **how does your browser know which machine to ask?**
+
+That is what DNS solves.
+
+---
+
+## 1. Computers Don't Understand Names
+
+Machines on the internet find each other using **IP addresses**.
+
+Something like:
+
+> 142.250.183.14
+
+That is easy for a computer and impossible for a human to remember.
+
+So we use names:
+
+> google.com
+
+But the network still needs the number.
+
+So before the browser can send a single request, it has to answer one question first:
+
+> **"What is the IP address for this name?"**
+
+💡 Insight
+
+> Names are for humans. IP addresses are for machines.
+>
+> DNS is the translator in between.
+
+---
+
+## 2. DNS Is the Internet's Phonebook
+
+DNS stands for **Domain Name System**.
+
+Its whole job:
+
+- You give it a name
+- It gives you back an IP address
+
+That's it.
+
+But no single computer holds the whole phonebook. There are hundreds of millions of domains, changing every minute.
+
+So DNS is not one server. It's a **system of servers**, each responsible for a small part of the answer.
+
+Remember how we defined a system?
+
+> **Components with clear responsibilities, working together through well-defined flows**
+
+DNS is exactly that.
+
+---
+
+## 3. Domain Names Are Read Right to Left
+
+Look at this name:
+
+> www.google.com
+
+We read it left to right. DNS reads it **right to left**:
+
+- `.` → the root (it's hidden, but it's there)
+- `com` → the top-level domain (TLD)
+- `google` → the domain someone registered
+- `www` → a subdomain inside it
+
+Each level is managed by different servers:
+
+- **Root servers** know where every TLD lives
+- **TLD servers** (for `.com`) know which nameservers own each `.com` domain
+- **Authoritative nameservers** know the actual IP address for that domain
+
+💡 Insight
+
+> Nobody knows everything.
+>
+> Each layer only knows **who to ask next**.
+
+---
+
+## 4. What Actually Happens Step-by-Step
+
+You type `google.com` and press enter.
+
+**Step 1: Browser checks its own cache**
+
+Have I looked this up recently? If yes, done.
+
+**Step 2: Operating system checks its cache**
+
+Your OS keeps its own cache too (and a local `hosts` file). If the answer is there, done.
+
+**Step 3: Ask the resolver**
+
+If nobody nearby knows, your computer asks a **recursive resolver**.
+
+This is usually run by your ISP, or a public one like Cloudflare (1.1.1.1) or Google (8.8.8.8).
+
+The resolver does the hard work for you.
+
+**Step 4: Resolver asks a root server**
+
+> "Where is google.com?"
+
+Root server:
+
+> "I don't know, but here are the servers for `.com`"
+
+**Step 5: Resolver asks the .com server**
+
+> "Where is google.com?"
+
+TLD server:
+
+> "I don't know the IP, but here are google.com's nameservers"
+
+**Step 6: Resolver asks the authoritative nameserver**
+
+> "Where is google.com?"
+
+Nameserver:
+
+> "Here's the IP: 142.250.183.14"
+
+**Step 7: Answer comes back and gets cached**
+
+The resolver returns the IP to your computer, and everyone along the way saves it for next time.
+
+Now, finally, the browser can connect to the server and send the request.
+
+### Key Understanding
+
+> All of this happens **before** your request even leaves your machine.
+>
+> Usually in a few milliseconds, because most answers come from a cache.
+
+---
+
+## 5. DNS Is Just Another Client-Server System
+
+Look at the flow again:
+
+- Your computer is a **client** asking the resolver
+- The resolver is a **server** to you, and a **client** to root, TLD and nameservers
+- Each one sends a request and gets a response
+
+💡 Insight
+
+> The same request → response pattern from the last article,
+> just used to find **where** to send the real request.
+
+---
+
+## 6. DNS Records: Different Questions, Different Answers
+
+A domain doesn't store just one thing. It stores **records**.
+
+The ones you'll see most:
+
+- **A** → name to IPv4 address
+- **AAAA** → name to IPv6 address
+- **CNAME** → this name is an alias of another name
+- **MX** → where to deliver email for this domain
+- **TXT** → free text, used for things like domain verification and email security
+- **NS** → which nameservers own this domain
+
+When you connect a domain to Vercel, Railway or any host, and they say "add this record", this is what you're doing.
+
+---
+
+## 7. TTL: Why DNS Changes Take Time (Very Important)
+
+Every DNS record has a **TTL** (time to live).
+
+It tells caches:
+
+> "You can reuse this answer for X seconds before asking again"
+
+### Meaning:
+
+If your TTL is 3600 (1 hour) and you change your server's IP:
+
+- New visitors may get the new IP
+- Anyone with a cached answer keeps going to the **old** server for up to an hour
+
+This is what people call **"DNS propagation"**.
+
+Nothing is propagating. Old answers are just **expiring from caches**.
+
+**What to do before moving servers:**
+
+1. Lower the TTL (to something like 300 seconds) a day before the move
+1. Wait for the old TTL to pass
+1. Change the record
+1. Raise the TTL again once everything works
+
+💡 Insight
+
+> Caching makes DNS fast.
+>
+> The same caching makes DNS changes slow.
+
+---
+
+## 8. "It Works for Me" Is Often DNS
+
+When a site works on your laptop but not for someone else, DNS is one of the first things to check:
+
+- Different resolvers can hold different cached answers
+- A record might be pointing to an old server
+- A typo in a record breaks only that one name
+
+Before you dig into your code, check what the name actually resolves to.
+
+---
+
+## 9. Final Mental Model
+
+DNS is:
+
+- Components → resolver, root servers, TLD servers, nameservers
+- Interaction → ask, get pointed to the next server, ask again
+- Purpose → turn a name into an IP address
+
+So:
+
+> **DNS =**
+> **A distributed system that turns names humans remember into addresses machines can reach**
+
+---
+
+## Final Thought
+
+Every time you open a website, a small system runs before the "real" request even starts.
+
+You never see it. But when it breaks, nothing works.
+
+And once you understand it, errors like "site can't be reached" or "it works for me" stop being random. You know where to look.
+
+---
+
+## What Comes Next
+
+Now the browser knows **where** the server is.
+
+The next question is:
+
+> **What exactly does it send?**
+
+In the next article, we'll open up an actual HTTP request: the **URL**, the **method**, the **headers** and the **status code** that comes back.
+
+---
+
+## Bonus
+
+You can see DNS working yourself. Open a terminal and run:
+
+```bash
+nslookup google.com
+```
+
+On Mac or Linux, you can also try:
+
+```bash
+dig google.com
+```
+
+You'll see the IP address the name resolves to, and with `dig`, the TTL left on the cached answer. Run it twice and watch the TTL count down.
