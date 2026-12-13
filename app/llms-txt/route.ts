@@ -35,7 +35,7 @@ function pages() {
 		link(
 			"Home",
 			`${SITE}/`,
-			"Software engineer in Chandigarh, India. Team Lead at Avenue Ticketing, building a ticketing platform. Previously built a B2B flight booking platform at Vibranium Soft and internal tools at Tap Invest. Stack: React, Next.js, TypeScript, Node.js, PostgreSQL, AWS. Email hey@ayushchugh.com. GitHub aayushchugh.",
+			"Software engineer in Chandigarh, India. Team Lead at Avenue Ticketing, building a ticketing platform. Previously built a B2B flight booking platform at Vibranium Soft and internal tools on contract at Tap Invest. Stack: React, Next.js, TypeScript, Node.js, PostgreSQL, AWS. Email hey@ayushchugh.com. GitHub aayushchugh.",
 		),
 		link(
 			"Story",

@@ -218,7 +218,7 @@ export default function Page() {
 							>
 								<Link
 									href={`/resume/${role.slug}`}
-									className="group grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1.5 py-4 md:grid-cols-[180px_minmax(0,1fr)_140px] md:items-start md:gap-6 md:py-5 lg:grid-cols-[368px_minmax(0,1fr)_200px] lg:items-center lg:gap-8 lg:py-6"
+									className="group grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1.5 py-4 md:grid-cols-[180px_minmax(0,1fr)_160px] md:items-start md:gap-6 md:py-5 lg:grid-cols-[368px_minmax(0,1fr)_200px] lg:items-center lg:gap-8 lg:py-6"
 								>
 									<span className="text-[18px] font-medium text-fg md:text-[15px] lg:text-title">
 										<span className="draw-underline">{role.company}</span>
@@ -230,7 +230,13 @@ export default function Page() {
 											sm={role.homeLineSm}
 										/>
 									</span>
-									<span className={`text-right font-mono text-label uppercase md:text-left ${role.homeTag === "Now" ? "text-fg" : "text-muted"} md:text-caption lg:text-label`}>
+									<span className={`inline-flex items-center justify-end gap-2 whitespace-nowrap font-mono text-label uppercase md:justify-start ${role.current ? "text-fg" : "text-muted"} md:text-caption lg:text-label`}>
+										{role.current && (
+											<span
+												aria-label="Current role"
+												className="size-1.5 shrink-0 rounded-full bg-accent"
+											/>
+										)}
 										{role.homeTag}
 									</span>
 								</Link>
