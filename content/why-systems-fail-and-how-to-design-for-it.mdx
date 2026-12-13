@@ -69,7 +69,7 @@ If a dependency is **down**, your call fails immediately. You get an error and c
 
 If a dependency is **slow**, your call just waits.
 
-Remember part 6: while a request waits, it holds a thread, a connection or memory. Now imagine every request is waiting 30 seconds on a slow payment API:
+Remember [part 6](/blog/how-one-server-handles-thousands-of-users-at-once): while a request waits, it holds a thread, a connection or memory. Now imagine every request is waiting 30 seconds on a slow payment API:
 
 **Step 1:** Requests start piling up, each one holding resources
 
@@ -125,7 +125,7 @@ And most importantly:
 
 If "charge the card" times out, did the charge happen or not? You don't know. Retrying blindly can charge the user twice.
 
-This is why APIs use **idempotency keys**: the client sends a unique ID with the request, and the server makes sure the same ID is only processed once. (Remember part 5: this is why creates should be retry-safe.)
+This is why APIs use **idempotency keys**: the client sends a unique ID with the request, and the server makes sure the same ID is only processed once. (Remember [part 5](/blog/inside-an-http-request-url-method-headers-and-status-codes): this is why creates should be retry-safe.)
 
 <Image src="https://cdn.ayushchugh.com/article-diagrams/part-9/04-safe-retries.png" alt="Retries back off with jitter and give up after a few tries, and an idempotency key lets the server return the saved result so the card is charged once" />
 
@@ -177,7 +177,7 @@ Two more habits that tie the whole series together.
 
 **No single points of failure**
 
-If there's exactly one of something and everything depends on it, that's where the outage will come from. One server, one database without a replica, one person who knows how to deploy. Part 8 showed how stateless servers let you run several copies. That's not just for scale. It's also for survival.
+If there's exactly one of something and everything depends on it, that's where the outage will come from. One server, one database without a replica, one person who knows how to deploy. [Part 8](/blog/what-scaling-really-means) showed how stateless servers let you run several copies. That's not just for scale. It's also for survival.
 
 **You can't fix what you can't see**
 
