@@ -1,0 +1,283 @@
+---
+title: "Why Systems Fail (And How to Design for It)"
+publishedAt: "2026-12-13T11:30:00.000Z"
+summary: "Why systems fail even when every part is reliable, why slow is worse than down, and how timeouts, careful retries with idempotency keys, circuit breakers and graceful degradation keep one failure from taking down everything."
+coverImage: "https://cdn.ayushchugh.com/article-covers/part-9-why-systems-fail-cover.png"
+ogImage: "https://cdn.ayushchugh.com/article-covers/part-9-why-systems-fail-cover.png"
+excerpt: "Timeouts, safe retries, circuit breakers and degrading instead of collapsing."
+category: Engineering
+topic: Systems
+---
+Over this series, we built up a picture of a real system:
+
+- A client sends a request
+- DNS finds the server
+- The server handles thousands of requests at once
+- The database stores and finds data
+- And when one of anything isn't enough, we add more
+
+Every one of those parts can fail.
+
+And the more parts you add, the more often **something** is failing.
+
+This is the last article in the series, and it's about the most important engineering habit of all:
+
+> **Assume things will break, and decide in advance what happens when they do**
+
+---
+
+## 1. Let's Start With a Simple Question
+
+If each part of your system works 99.9% of the time, how often does the whole thing work?
+
+Say one request touches 5 parts: load balancer, server, database, cache, payment API.
+
+> 0.999 × 0.999 × 0.999 × 0.999 × 0.999 ≈ **99.5%**
+
+That sounds fine until you do the math. 0.5% of a day is about **7 minutes** of failures, every single day.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-9/01-more-parts-more-failure.png" alt="Five parts that each work 99.9% of the time multiply to about 99.5% for the whole request, roughly 7 minutes of failed requests every day" />
+
+More parts means more ways to fail. Failure isn't an edge case. It's normal.
+
+---
+
+## 2. Why Systems Actually Fail
+
+It's rarely one dramatic explosion. It's usually something boring:
+
+- **The network**: packets get lost, connections drop, DNS returns something stale
+- **Dependencies**: a third-party API goes down or gets slow
+- **Load**: a traffic spike, or one heavy query, uses up everything
+- **Deploys**: new code with a bug, a missing environment variable, a migration that locks a table
+- **Data**: an input nobody expected, a null where there "can't" be a null
+- **Humans**: someone runs a command on the wrong server
+
+💡 Insight
+
+> Most outages aren't caused by the thing you were worried about
+>
+> They come from the boring thing you assumed would always work
+
+---
+
+## 3. Slow Is Worse Than Down
+
+This one surprises people.
+
+If a dependency is **down**, your call fails immediately. You get an error and can handle it.
+
+If a dependency is **slow**, your call just waits.
+
+Remember [part 6](/blog/how-one-server-handles-thousands-of-users-at-once): while a request waits, it holds a thread, a connection or memory. Now imagine every request is waiting 30 seconds on a slow payment API:
+
+**Step 1:** Requests start piling up, each one holding resources
+
+**Step 2:** The server runs out of connections or memory
+
+**Step 3:** Now requests that **don't even need payments** start failing
+
+**Step 4:** Users retry, which adds even more load
+
+One slow dependency took down everything.
+
+This is called a **cascading failure**, and it's how a small problem becomes a full outage.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-9/02-cascading-failure.png" alt="A cascading failure: the payment API slows, requests pile up, the server runs out of connections, everything fails, and user retries add even more load" />
+
+---
+
+## 4. Timeouts: The First Line of Defense
+
+The fix for "waiting forever" is simple:
+
+> **Never wait forever**
+
+Every call that leaves your server (database, HTTP API, cache, queue) should have a timeout.
+
+- If the payment API normally answers in 300ms, a 3-second timeout is generous
+- If it hasn't answered by then, it's not going to, and you need your resources back
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-9/03-timeouts.png" alt="Without a timeout the call holds a connection for 10 seconds, with a 2 second timeout it gives up early and moves on to a fallback" />
+
+Many libraries default to **no timeout**, or one so long it doesn't help. Check yours.
+
+---
+
+## 5. Retries, Done Carefully
+
+Some failures are temporary: a dropped connection, a brief network blip. Trying again often works.
+
+But retries can make things much worse if you're careless:
+
+- If the service is overloaded, retrying immediately adds **more** load to it
+- If 1,000 clients all retry at the same moment, they hit it in waves
+
+So good retries:
+
+- **Back off**: wait longer between each attempt (100ms, 200ms, 400ms...)
+- **Add jitter**: a bit of randomness, so clients don't all retry in sync
+- **Give up**: after a few attempts, fail and move on
+
+And most importantly:
+
+> **Only retry what is safe to run twice**
+
+If "charge the card" times out, did the charge happen or not? You don't know. Retrying blindly can charge the user twice.
+
+This is why APIs use **idempotency keys**: the client sends a unique ID with the request, and the server makes sure the same ID is only processed once. (Remember [part 5](/blog/inside-an-http-request-url-method-headers-and-status-codes): this is why creates should be retry-safe.)
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-9/04-safe-retries.png" alt="Retries back off with jitter and give up after a few tries, and an idempotency key lets the server return the saved result so the card is charged once" />
+
+---
+
+## 6. Circuit Breakers: Stop Calling What's Broken
+
+If a dependency has failed 50 times in the last minute, the 51st call will probably fail too.
+
+A **circuit breaker** notices this and stops trying for a while:
+
+- **Closed**: everything normal, calls go through
+- **Open**: too many failures, calls fail immediately without even trying
+- **Half-open**: after a pause, let a few calls through to test whether it's back
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-9/05-circuit-breaker.png" alt="Circuit breaker states: closed lets calls through, too many failures open it so calls fail at once, after a pause half-open lets a few test calls through" />
+
+This protects your server (no resources wasted waiting) **and** gives the struggling dependency room to recover.
+
+---
+
+## 7. Degrade, Don't Collapse
+
+When part of your system fails, ask: **does the whole product need to fail?**
+
+Usually not.
+
+- Recommendations service down → show the page without recommendations
+- Search is slow → show recent items instead
+- Analytics is down → drop the events, don't block the checkout
+
+The core flow keeps working. Only the extras disappear.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-9/06-degrade-dont-collapse.png" alt="Essential parts like product page, cart and checkout keep working while extras like recommendations, search and analytics switch off quietly" />
+
+💡 Insight
+
+> Decide in advance which parts of your product are **essential**
+>
+> and which can quietly switch off
+
+I wrote about a version of this idea in my article on [load shedding](/blog/load-shedding).
+
+---
+
+## 8. Remove Single Points of Failure, and Watch Everything
+
+Two more habits that tie the whole series together.
+
+**No single points of failure**
+
+If there's exactly one of something and everything depends on it, that's where the outage will come from. One server, one database without a replica, one person who knows how to deploy. [Part 8](/blog/what-scaling-really-means) showed how stateless servers let you run several copies. That's not just for scale. It's also for survival.
+
+**You can't fix what you can't see**
+
+When something breaks, you need to know **what**, **where** and **since when**:
+
+- **Logs**: what happened in a specific request
+- **Metrics**: error rate, response time, queue length over time
+- **Alerts**: tell a human when those numbers go bad, before users do
+
+And when you deploy, make it easy to **roll back**. The fastest fix for a bad deploy is usually undoing it.
+
+---
+
+## 9. Final Mental Model
+
+Designing for failure means:
+
+- Expect it → every part will fail sometimes
+- Contain it → timeouts, circuit breakers, limits
+- Recover from it → safe retries, redundancy, rollbacks
+- See it → logs, metrics, alerts
+
+So:
+
+> **A reliable system is not one that never fails**
+> **It's one where failure is expected, contained and recovered from quickly**
+
+---
+
+## Final Thought
+
+For every arrow in your system diagram, ask:
+
+> **What happens if this is down? What happens if it's slow? How would I know?**
+
+If you can answer those three questions for every arrow, you're not just writing code anymore. You're engineering a system.
+
+---
+
+## That's the Series
+
+Here's everything we covered, from first principles:
+
+1. [Why tutorials aren't enough, and what engineering thinking is](/blog/you-don't-need-more-tutorials-you-need-engineering-skills)
+2. [What a system is](/blog/what-is-a-system-and-how-engineers-think-about-systems)
+3. [Client-server architecture](/blog/client-server-architecture-how-the-web-actually-works)
+4. [DNS](/blog/dns-how-the-internet-finds-servers)
+5. [The HTTP request](/blog/inside-an-http-request-url-method-headers-and-status-codes)
+6. [How one server handles many users](/blog/how-one-server-handles-thousands-of-users-at-once)
+7. [How databases store and find data](/blog/how-databases-store-and-find-data)
+8. [What scaling really means](/blog/what-scaling-really-means)
+9. Why systems fail
+
+From here, I'll go deeper into the things this series only touched on: caching, validation, logging and observability, security, and retries, with real examples of how they work in production.
+
+Thanks for reading along.
+
+---
+
+## Bonus
+
+See the difference a timeout makes in two minutes.
+
+Create `slow.js`, a dependency that has gone slow:
+
+```js
+const http = require("http");
+
+// answers after 10 seconds
+http
+  .createServer((req, res) => setTimeout(() => res.end("finally\n"), 10000))
+  .listen(4000);
+```
+
+And `client.js`:
+
+```js
+async function call(timeoutMs) {
+  const start = Date.now();
+  try {
+    const res = await fetch("http://localhost:4000", {
+      signal: timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined,
+    });
+    console.log("got:", (await res.text()).trim());
+  } catch (err) {
+    console.log("failed:", err.name);
+  }
+  console.log(`took ${Date.now() - start}ms`);
+}
+
+call(process.argv[2] ? Number(process.argv[2]) : undefined);
+```
+
+Run `node slow.js`, then in another terminal:
+
+```bash
+node client.js        # no timeout
+node client.js 2000   # 2 second timeout
+```
+
+Without a timeout, the client waits the full 10 seconds. With one, it gives up after 2 seconds with a `TimeoutError` and is free to do something useful: show a fallback, try another service, or tell the user.
+
+Now imagine 1,000 requests stuck in that first version at the same time. That's how a slow dependency takes down a healthy server.
