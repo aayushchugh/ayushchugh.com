@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import remarkTable from "./remark-table";
 import { TweetComponent } from "./tweet";
 import { highlight } from "sugar-high";
 import React from "react";
@@ -26,6 +27,15 @@ function Table({ data }) {
 			</thead>
 			<tbody>{rows}</tbody>
 		</table>
+	);
+}
+
+// Markdown tables (GFM). The wrapper scrolls sideways on narrow screens so the page never overflows.
+function MarkdownTable(props) {
+	return (
+		<div className="table-wrap">
+			<table {...props} />
+		</div>
 	);
 }
 
@@ -192,6 +202,7 @@ let components = {
 	code: Code,
 	pre: CodeBlock,
 	Table,
+	table: MarkdownTable,
 };
 
 export function CustomMDX(props) {
@@ -199,6 +210,13 @@ export function CustomMDX(props) {
 		<MDXRemote
 			{...props}
 			components={{ ...components, ...(props.components || {}) }}
+			options={{
+				...(props.options || {}),
+				mdxOptions: {
+					...(props.options?.mdxOptions || {}),
+					remarkPlugins: [remarkTable],
+				},
+			}}
 		/>
 	);
 }

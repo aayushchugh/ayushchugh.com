@@ -286,6 +286,75 @@ table {
 	white-space: nowrap;
 }
 
+/* Markdown tables: hairline card, mono labels, sideways scroll inside the card on small screens. */
+.prose .table-wrap {
+	margin: 2rem 0;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+	border: 1px solid rgb(var(--color-border));
+	border-radius: 12px;
+	background-color: rgb(var(--color-background));
+}
+
+.prose .table-wrap table {
+	display: table;
+	width: 100%;
+	max-width: none;
+	margin: 0;
+	border-collapse: collapse;
+	white-space: normal;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.prose .table-wrap thead {
+	background-color: rgb(var(--color-surface));
+	border-bottom: 1px solid rgb(var(--color-border));
+}
+
+.prose .table-wrap th {
+	padding: 10px 16px;
+	font-family: var(--font-geist-mono);
+	font-size: 12px;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	text-align: left;
+	white-space: nowrap;
+	color: rgb(var(--color-muted));
+}
+
+.prose .table-wrap td {
+	min-width: 7rem;
+	padding: 12px 16px;
+	vertical-align: top;
+	color: rgb(var(--color-text));
+	border-bottom: 1px solid rgb(var(--color-border));
+	overflow-wrap: normal;
+}
+
+.prose .table-wrap tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.prose .table-wrap :is(th, td):first-child {
+	padding-left: 16px;
+}
+
+.prose .table-wrap :is(th, td):last-child {
+	padding-right: 16px;
+}
+
+.prose .table-wrap td code {
+	font-size: 13px;
+}
+
+@media (min-width: 768px) {
+	.prose .table-wrap table {
+		font-size: 15px;
+	}
+}
+
 .prose .callout > p {
 	margin: 0 !important;
 }
