@@ -15,7 +15,8 @@ export type Experience = {
 	/** Shorter home-page line for tablet ([md]) and phone ([sm]) layouts, as in Figma. */
 	homeLineMd?: string;
 	homeLineSm?: string;
-	homeTag?: "Now" | "Client" | "Contract";
+	/** Home page tag: employment type, plus years for past roles. The current role also gets a blue dot. */
+	homeTag?: string;
 	/** Resume row. */
 	roleLine: string;
 	resumeSummary: string;
@@ -44,7 +45,7 @@ export const experience: Experience[] = [
 			"Team lead. Leading developers on a ticketing platform for organisers and attendees.",
 		homeLineMd: "Team lead on a ticketing platform for organisers and attendees.",
 		homeLineSm: "Team lead on a ticketing platform for organisers and attendees.",
-		homeTag: "Now",
+		homeTag: "Full-time",
 		roleLine: "Team lead since Aug 2025 · Full-time · Remote",
 		resumeSummary:
 			"Lead the team building a ticketing platform. Payments, event management, authentication and DevOps.",
@@ -98,7 +99,7 @@ export const experience: Experience[] = [
 		homeLine: "Built a B2B flight booking platform for the travel industry.",
 		homeLineMd: "Built a B2B flight booking platform.",
 		homeLineSm: "B2B flight booking platform.",
-		homeTag: "Client",
+		homeTag: "Freelance · 2023–25",
 		roleLine: "Frontend developer · Freelance · Remote",
 		resumeSummary:
 			"Led the frontend of Worldtravels, a B2B flight booking platform with 2k+ daily active users.",
@@ -181,7 +182,7 @@ export const experience: Experience[] = [
 			"Internal dashboard tools and landing pages for an investment platform.",
 		homeLineMd: "Internal dashboards and landing pages.",
 		homeLineSm: "Internal dashboards and landing pages.",
-		homeTag: "Contract",
+		homeTag: "Contract · 2024",
 		roleLine: "Frontend developer · Contract (hourly) · Remote",
 		resumeSummary:
 			"Internal dashboard tools and landing pages for an investment platform.",
