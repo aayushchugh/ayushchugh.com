@@ -1,0 +1,290 @@
+---
+title: "How One Server Handles Thousands of Users at Once"
+publishedAt: "2026-12-13T08:30:00.000Z"
+summary: "Why most of a request's time is spent waiting, how thread-per-request servers and event loops handle many users at once, why blocking the event loop hurts everyone, what happens when requests arrive faster than you can answer, and why statelessness matters."
+coverImage: "https://cdn.ayushchugh.com/article-covers/part-6-many-users-cover.png"
+ogImage: "https://cdn.ayushchugh.com/article-covers/part-6-many-users-cover.png"
+excerpt: "Threads, the event loop, and why one slow request can hold up everyone."
+category: Engineering
+topic: Backend
+---
+In the previous article, we followed **one** HTTP request from start to finish.
+
+The browser sends a method, a URL and some headers. The server sends back a status code and a body.
+
+But a real server never gets just one request.
+
+> **It gets thousands, often at the same time**
+
+So how does one machine deal with all of them without making everyone wait in line?
+
+---
+
+## 1. Let's Start With a Simple Question
+
+Imagine a server that handles requests **one at a time**.
+
+- User A sends a request, the server works on it for 200ms
+- User B sends a request, and has to wait for A to finish
+- User C waits for A and B
+
+With 100 users, the last person waits 20 seconds.
+
+That's clearly not how the web works. So something else is going on.
+
+> The server is not doing many things at once
+>
+> It is **not waiting** while it could be doing something else
+
+---
+
+## 2. Where Does the Time Actually Go?
+
+Look at what a typical request does on the server:
+
+1. Read the request
+2. Check the user's session
+3. Query the database
+4. Maybe call another service (payments, email, etc.)
+5. Build the response and send it
+
+Steps 3 and 4 are where most of the time goes, and during that time **the server's CPU is doing almost nothing**. It's just waiting for the database or another server to reply.
+
+There are two kinds of work:
+
+### I/O work (waiting)
+
+Database queries, network calls, reading files.
+
+The CPU sends a request and then sits idle until the answer comes back.
+
+### CPU work (thinking)
+
+Hashing passwords, resizing images, generating PDFs, looping over large data.
+
+The CPU is busy the entire time.
+
+💡 Insight
+
+> Most web requests spend far more time **waiting** than **computing**
+
+That one fact shapes how servers are built.
+
+---
+
+## 3. Approach 1: One Thread Per Request
+
+The classic answer: give every request its own worker, a **thread**.
+
+- Request comes in → server gives it a thread
+- The thread runs the request from start to finish
+- When the thread waits on the database, the OS switches to another thread
+
+This is how many traditional servers work (older Apache setups, many Java servers).
+
+It's simple to reason about. Each request reads like normal top-to-bottom code.
+
+The cost:
+
+- Every thread needs its own memory
+- Switching between thousands of threads has overhead
+- Most of those threads are just **sitting there waiting**
+
+So you usually cap it with a **thread pool**: say 200 threads. Request 201 waits in a queue until a thread is free.
+
+---
+
+## 4. Approach 2: The Event Loop
+
+This is how Node.js works, and it's worth understanding because it surprises people.
+
+Node runs your JavaScript on **one main thread**.
+
+That sounds like it should be slow. It isn't, because of how it handles waiting.
+
+**Step 1: A request comes in**
+
+Node starts running your handler.
+
+**Step 2: Your code hits a database call**
+
+Instead of waiting, Node hands the query off and **registers a callback**: "when this comes back, continue here".
+
+**Step 3: Node picks up the next request**
+
+While the database is working, the same thread starts on another request.
+
+**Step 4: The database replies**
+
+The callback goes into a queue. When the thread is free, it picks it up and finishes the first request.
+
+The thread is never idle while there's work to do.
+
+### Key Understanding
+
+> One thread can juggle thousands of requests
+>
+> **as long as none of them hogs it**
+
+---
+
+## 5. The Catch: Don't Block the Event Loop
+
+Because everything shares one thread, **one slow piece of CPU work blocks everyone**.
+
+If one request does something like this:
+
+```js
+app.get("/report", (req, res) => {
+  const result = generateHugeReport(); // takes 3 seconds of pure CPU
+  res.json(result);
+});
+```
+
+For those 3 seconds, **every other user** is stuck. Login, homepage, health checks, all of it.
+
+Common ways people block it by accident:
+
+- Hashing passwords with a sync function (`bcrypt.hashSync`)
+- `JSON.parse` on a very large payload
+- Image or PDF processing inside the request
+- A big loop over thousands of records
+
+What to do instead:
+
+- Use the **async** versions of libraries
+- Move heavy work to a **background job** or a queue, and tell the user "we'll email you when it's ready"
+- Use **worker threads** when the work really has to happen in the same service
+
+💡 Insight
+
+> In a thread-per-request server, a slow request hurts **that** user
+>
+> In an event loop server, a slow request can hurt **every** user
+
+---
+
+## 6. When Requests Come In Faster Than You Can Answer
+
+Whichever approach you use, every server has a limit.
+
+When requests arrive faster than the server can finish them, they don't disappear. They **queue up**.
+
+- The queue gets longer
+- Every request waits longer
+- Users see the site get slower and slower
+- Eventually requests time out, and users retry, which adds even more load
+
+This is why a server under too much load doesn't fail cleanly. It gets slow first.
+
+A well-built server protects itself:
+
+- **Timeouts**: don't let one request (or one slow database call) hold resources forever
+- **Limits**: cap how much work you accept at once
+- **Say no early**: return `503 Service Unavailable` instead of accepting work you can't finish
+
+💡 Insight
+
+> It's better to quickly reject 5% of requests
+>
+> than to slowly fail 100% of them
+
+I wrote about this idea in more detail in my article on [load shedding](/blog/load-shedding).
+
+---
+
+## 7. Why Statelessness Matters Here
+
+Remember from the client-server article:
+
+> The server does **not remember you by default**
+
+This is exactly what lets you handle more users.
+
+If a server doesn't keep user-specific state in its own memory, then **any copy of that server can handle any request**.
+
+So when one server isn't enough, you can run two, or ten, and put something in front to spread the requests between them.
+
+That "something" and how it works is the topic of the scaling article later in this series.
+
+---
+
+## 8. Final Mental Model
+
+A server handling many users is:
+
+- A limited set of workers → threads, or one event loop
+- A lot of waiting → database, network, other services
+- A queue → for when work arrives faster than it finishes
+
+So:
+
+> **Handling many users =**
+> **Never sitting idle while waiting, and never letting one request hold everyone up**
+
+---
+
+## Final Thought
+
+Next time an API feels slow, don't just ask "is the server slow?"
+
+Ask:
+
+> **Is it waiting on something? Is something blocking it? Or is it just getting more work than it can finish?**
+
+Those three questions point to three very different fixes.
+
+---
+
+## What Comes Next
+
+We keep saying "the server queries the database".
+
+But what is the database actually doing when it finds your one row among millions?
+
+> **How do databases store and find data?**
+
+That's the next article.
+
+---
+
+## Bonus
+
+You can see the event loop problem yourself in under a minute.
+
+Create `server.js`:
+
+```js
+const http = require("http");
+
+http
+  .createServer((req, res) => {
+    if (req.url === "/slow") {
+      const end = Date.now() + 5000;
+      while (Date.now() < end) {} // blocks the thread for 5 seconds
+      return res.end("slow done\n");
+    }
+    res.end("fast\n");
+  })
+  .listen(3000);
+```
+
+Run `node server.js`, then open two terminals:
+
+```bash
+curl localhost:3000/slow
+```
+
+```bash
+curl localhost:3000/fast
+```
+
+Start the slow one first, then the fast one straight after. The **fast** request waits around 5 seconds too, even though it does nothing.
+
+Now replace the `while` loop with:
+
+```js
+return setTimeout(() => res.end("slow done\n"), 5000);
+```
+
+Run it again. The fast request answers instantly, because waiting with a timer doesn't block the thread. Busy work does.
