@@ -45,7 +45,7 @@ If one request takes **10ms** of CPU, one CPU core can finish at most:
 
 > 1000ms ÷ 10ms = **100 requests per second**
 
-Send it 150 requests per second and the extra 50 don't vanish. They wait in the queue we talked about in part 6, and every user's response gets slower.
+Send it 150 requests per second and the extra 50 don't vanish. They wait in the queue we talked about in [part 6](/blog/how-one-server-handles-thousands-of-users-at-once), and every user's response gets slower.
 
 <Image src="https://cdn.ayushchugh.com/article-diagrams/part-8/01-server-limit.png" alt="At 10 ms of CPU per request one core handles 100 requests per second, so at 150 per second the extra 50 wait in a queue" />
 
