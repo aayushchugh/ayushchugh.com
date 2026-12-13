@@ -1,0 +1,267 @@
+---
+title: "Inside an HTTP Request: URL, Method, Headers and Status Codes"
+publishedAt: "2026-12-13T08:30:00.000Z"
+summary: "What your browser actually sends after DNS finds the server: the connection, the URL and its parts, methods and why idempotency matters, headers, the body, and what status codes really mean, with a full walkthrough of one request."
+coverImage: "https://cdn.ayushchugh.com/article-covers/part-5-http-request-cover.png"
+ogImage: "https://cdn.ayushchugh.com/article-covers/part-5-http-request-cover.png"
+excerpt: "The URL, method, headers and status code behind every request your browser sends."
+category: Engineering
+topic: Web
+---
+
+In the previous article, the browser found the server using DNS.
+
+Now it knows **where** to send the request.
+
+The next question is:
+
+> **What exactly does it send, and what comes back?**
+
+Remember the DevTools Network tab from the [client-server article](/blog/client-server-architecture-how-the-web-actually-works)? Every request there had a **Request URL**, a **Request Method** and a **Status Code**. This article is about what those actually mean.
+
+---
+
+## 1. Before the Request: Opening a Connection
+
+The browser has the IP address. But it can't just throw data at it.
+
+First it opens a connection:
+
+- **TCP connection** → a reliable line between your machine and the server
+- **TLS handshake** (for https) → both sides agree on encryption, so nobody in between can read the data
+
+Only then does the actual HTTP request go out.
+
+💡 Insight
+
+> DNS finds the server. TCP connects to it. TLS secures it.
+>
+> HTTP is the conversation that happens on top.
+
+---
+
+## 2. The URL: The Address of What You Want
+
+Take this URL:
+
+> https://avenueticket.com/events?city=delhi#tickets
+
+Break it down:
+
+- `https` → **scheme**, which protocol to use
+- `avenueticket.com` → **host**, which server (found using DNS)
+- `/events` → **path**, which resource on that server
+- `?city=delhi` → **query**, extra details for the request
+- `#tickets` → **fragment**, a spot on the page
+
+One thing most people don't know:
+
+> The fragment (`#tickets`) is **never sent to the server**. It only lives in the browser.
+
+---
+
+## 3. The Method: What You Want to Do
+
+The URL says **what**. The method says **what to do with it**.
+
+The common ones:
+
+- **GET** → read something
+- **POST** → create something
+- **PUT** → replace something
+- **PATCH** → update part of something
+- **DELETE** → remove something
+
+### Two Properties That Matter
+
+**Safe** → doesn't change anything on the server
+
+- GET is safe
+
+**Idempotent** → sending it once or ten times has the same result
+
+- GET, PUT and DELETE are idempotent
+- POST is not
+
+**Why this matters:**
+
+Networks fail. Requests get retried, sometimes automatically.
+
+If "place order" is a POST and it gets sent twice, you can end up with two orders.
+
+💡 Insight
+
+> Never change data on a GET.
+>
+> And design anything that creates something (payments, orders) so a retry can't create it twice.
+
+---
+
+## 4. Headers: The Details Around the Request
+
+Headers are extra information sent with the request.
+
+Some you'll see everywhere:
+
+- **Host** → which website on this server (one server can host many)
+- **Content-Type** → format of the body, like `application/json`
+- **Authorization** → who you are, usually a token
+- **Cookie** → data the server asked the browser to keep
+- **User-Agent** → which browser or app is asking
+
+The response has headers too:
+
+- **Content-Type** → what kind of data is coming back
+- **Set-Cookie** → "please store this and send it back next time"
+- **Cache-Control** → how long this response can be reused
+
+Remember from the client-server article that the server doesn't remember you by default?
+
+> **Cookies and Authorization headers are how state gets layered on top.**
+
+---
+
+## 5. The Body: The Actual Data
+
+GET requests usually have no body. Everything is in the URL.
+
+POST, PUT and PATCH carry data in the body.
+
+Example:
+
+```json
+{
+  "eventId": "123",
+  "quantity": 2
+}
+```
+
+The `Content-Type` header tells the server how to read it.
+
+---
+
+## 6. Status Codes: How the Server Answers (Very Important)
+
+Every response starts with a **status code**: a 3-digit number that tells the client what happened.
+
+They're grouped by the first digit:
+
+- **1xx** → informational, rarely seen
+- **2xx** → success
+- **3xx** → go somewhere else
+- **4xx** → **the client** made a mistake
+- **5xx** → **the server** made a mistake
+
+### The Ones You'll See Most
+
+- **200 OK** → worked
+- **201 Created** → something new was created
+- **204 No Content** → worked, nothing to send back
+- **301 / 302** → moved, go to this other URL
+- **304 Not Modified** → use your cached copy
+- **400 Bad Request** → the request itself is wrong
+- **401 Unauthorized** → we don't know who you are
+- **403 Forbidden** → we know who you are, but you're not allowed
+- **404 Not Found** → nothing here
+- **409 Conflict** → clashes with the current state (like booking a seat someone just took)
+- **429 Too Many Requests** → slow down
+- **500 Internal Server Error** → the server broke
+- **502 / 504** → a server in between couldn't get a good or timely answer from the one behind it
+- **503 Service Unavailable** → the server is overloaded or down
+
+💡 Insight
+
+> The status code is a contract.
+>
+> A 4xx tells the client to fix the request. A 5xx tells it the problem is on our side, and it may be worth retrying.
+
+---
+
+## 7. Why Correct Status Codes Matter
+
+A lot of APIs return `200` with `{ "error": "something went wrong" }` inside.
+
+It looks harmless. It isn't.
+
+- Monitoring thinks everything is fine
+- Clients can't tell when to retry
+- Browsers and caches may store the error as a success
+
+**What to do:**
+
+- Success → 2xx
+- Bad input → 400 (or 422)
+- Not logged in → 401, not allowed → 403
+- Too many requests → 429
+- Your bug → 500
+
+The client should know what happened from the number alone, before reading the body.
+
+---
+
+## 8. Putting It All Together
+
+You click "Buy tickets". Here's the full flow so far in this series:
+
+1. **DNS** → find the server's IP
+2. **TCP + TLS** → open a secure connection
+3. **Request** → `POST /orders`, headers, JSON body
+4. **Server** → runs the logic, saves the order
+5. **Response** → `201 Created`, headers, JSON body
+6. **Browser** → renders "Order confirmed"
+
+---
+
+## 9. Final Mental Model
+
+An HTTP request is:
+
+- **Where** → URL
+- **What to do** → method
+- **Context** → headers
+- **Data** → body
+
+An HTTP response is:
+
+- **What happened** → status code
+- **Context** → headers
+- **Data** → body
+
+So:
+
+> **HTTP =**
+> **A structured conversation where every request says what it wants and every response says what happened**
+
+---
+
+## Final Thought
+
+Most API bugs I've seen aren't in complex logic. They're in this layer: a POST retried twice, a GET that changes data, an error hiding behind a 200.
+
+Once you can read a request and response properly, debugging stops being guesswork. Open the Network tab and the answer is usually right there.
+
+---
+
+## What Comes Next
+
+So far, we've followed **one** request.
+
+But a real server doesn't get one request. It gets thousands, at the same time.
+
+> **How does one server handle so many users at once?**
+
+That's the next article.
+
+---
+
+## Bonus
+
+Open DevTools → Network on any website and click a request.
+
+Look for:
+
+- **Headers** tab → method, status code, request and response headers
+- **Payload** tab → the body that was sent
+- **Response** tab → what the server sent back
+
+Now try this: go to a URL that doesn't exist on any site and watch the **404** come back.
