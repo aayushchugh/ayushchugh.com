@@ -18,7 +18,7 @@ export const config = {
 		{ path: "/story", name: "Story" },
 		{ path: "/projects", name: "Projects" },
 		{ path: "/resume", name: "Resume" },
-		{ path: "/blog", name: "Blog" },
+		{ path: "/blog", name: "Writing" },
 		{ path: "/community", name: "Community" },
 		{ path: "/contact", name: "Contact" },
 	],
