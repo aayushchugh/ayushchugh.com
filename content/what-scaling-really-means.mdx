@@ -1,0 +1,290 @@
+---
+title: "What Scaling Really Means"
+publishedAt: "2026-12-13T10:30:00.000Z"
+summary: "What scaling actually means: knowing your server's limit, finding the bottleneck before adding machines, vertical versus horizontal scaling, load balancers, why servers must be stateless, the order of fixes for the database, and how queues smooth out spikes."
+coverImage: "https://cdn.ayushchugh.com/article-covers/part-8-scaling-cover.png"
+ogImage: "https://cdn.ayushchugh.com/article-covers/part-8-scaling-cover.png"
+excerpt: "Find the bottleneck first, then scale the part that is actually full."
+category: Engineering
+topic: Systems
+---
+In the last two articles, we looked at one server handling many users, and one database finding data quickly.
+
+But at some point, one server isn't enough, however well it's built.
+
+That's when people start saying the word **scaling**.
+
+And it's one of the most misused words in engineering.
+
+---
+
+## 1. Let's Start With a Simple Question
+
+What does "this system scales" actually mean?
+
+It doesn't mean "it's fast".
+
+It doesn't mean "it uses Kubernetes".
+
+> **A system scales when it can handle more load**
+> **without getting worse for each user**
+
+More users, more data or more requests, and the response time stays about the same.
+
+That's the whole definition. Everything else is technique.
+
+---
+
+## 2. Every Server Has a Number
+
+Before scaling anything, you need to know your limit.
+
+Here's a simple way to think about it:
+
+If one request takes **10ms** of CPU, one CPU core can finish at most:
+
+> 1000ms ÷ 10ms = **100 requests per second**
+
+Send it 150 requests per second and the extra 50 don't vanish. They wait in the queue we talked about in part 6, and every user's response gets slower.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-8/01-server-limit.png" alt="At 10 ms of CPU per request one core handles 100 requests per second, so at 150 per second the extra 50 wait in a queue" />
+
+So the first question is never "how do we scale?"
+
+It's:
+
+> **What is our limit, and what is hitting it first?**
+
+---
+
+## 3. Find the Bottleneck First
+
+A system is a chain: client → network → server → database → other services.
+
+It's only as fast as its **slowest link**.
+
+- If the database is the slow part, adding more servers just sends more queries to an already struggling database
+- If one endpoint blocks the event loop, a bigger machine still blocks
+- If a third-party API takes 2 seconds, nothing on your side fixes that
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-8/02-bottleneck.png" alt="A request chain from client to network, server, database and other services, where the slowest link sets the speed of the whole chain" />
+
+💡 Insight
+
+> Scaling the wrong part doesn't help
+>
+> It can make things worse, by pushing more load onto the real bottleneck
+
+Measure first: response times per endpoint, slow query logs, CPU and memory of each part. Then scale the part that's actually full.
+
+---
+
+## 4. Vertical Scaling: A Bigger Machine
+
+The simplest option: give the server more CPU and memory.
+
+**Good:**
+
+- No code changes
+- Nothing new to understand or operate
+
+**Bad:**
+
+- There's a ceiling. Machines only get so big
+- It gets expensive fast
+- It's still **one** machine. If it goes down, everything goes down
+
+Vertical scaling is underrated. A lot of products run comfortably on one well-sized server and one well-indexed database for a long time.
+
+---
+
+## 5. Horizontal Scaling: More Machines
+
+Instead of one big server, run **many copies** of the same server.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-8/03-vertical-vs-horizontal.png" alt="Vertical scaling makes one machine bigger, horizontal scaling runs many copies of the same server" />
+
+But now there's a new problem:
+
+> Users have one address. Which copy should handle their request?
+
+That's the job of a **load balancer**.
+
+**Step 1:** The user's request reaches the load balancer
+
+**Step 2:** It picks a healthy server (round robin, fewest connections, etc.)
+
+**Step 3:** It forwards the request and returns the response
+
+**Step 4:** It keeps checking each server, and stops sending traffic to one that fails its **health check**
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-8/04-load-balancer.png" alt="A load balancer receives the request, picks a healthy server, forwards it and stops sending traffic to a server that fails its health check" />
+
+Now you can add servers when traffic goes up and remove them when it goes down. And if one dies, the others keep serving.
+
+---
+
+## 6. The Catch: Your Servers Must Be Stateless
+
+Remember from the client-server article:
+
+> The server does **not remember you by default**
+
+Horizontal scaling only works if you keep it that way.
+
+If server A keeps your login session in its own memory, and your next request goes to server B, you're suddenly logged out.
+
+So anything that must survive between requests moves **out** of the server:
+
+- Sessions → a shared store like Redis, or a signed token
+- Uploaded files → object storage like S3, not the server's disk
+- Scheduled jobs → one place, so they don't run once per server
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-8/05-stateless-servers.png" alt="Stateless servers keep sessions, files and jobs in shared stores outside the servers, so any copy can handle any request" />
+
+### Key Understanding
+
+> If any copy of your server can handle any request
+>
+> **you can add as many copies as you need**
+
+---
+
+## 7. Now the Database Is the Bottleneck
+
+You can run 20 app servers. You usually still have **one** database.
+
+So eventually all that load lands there. The usual order of fixes:
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-8/06-database-scaling-order.png" alt="The order of database fixes: indexes and better queries, then caching, then read replicas, then sharding, with complexity rising at each step" />
+
+**1. Indexes and better queries**
+
+Part 7. Cheapest and most effective. Always first.
+
+**2. Caching**
+
+Store the answer to expensive, frequently asked queries in memory (like Redis) so most requests never reach the database.
+
+The hard part is not adding a cache. It's knowing **when the cached answer is out of date**.
+
+**3. Read replicas**
+
+Copies of the database that only handle reads. The main database handles writes and sends changes to the replicas.
+
+Replicas can be slightly behind. A user updates their profile, refreshes, and briefly sees the old one. Your app needs to handle that.
+
+**4. Sharding**
+
+Splitting the data itself across multiple databases (say, users A–M on one, N–Z on another).
+
+This is powerful, and it's also where complexity jumps. Queries across shards, rebalancing and transactions all get harder. Most teams should exhaust the first three options before this.
+
+💡 Insight
+
+> Every scaling step buys capacity
+>
+> and **pays for it in complexity**
+
+---
+
+## 8. Smoothing Out Spikes With Queues
+
+Not all work needs to happen while the user waits.
+
+Sending a welcome email, generating an invoice PDF or resizing an uploaded image can go into a **queue**. Separate workers pick jobs off the queue at their own pace.
+
+So when a spike hits:
+
+- The API stays fast, because it only adds a job to the queue
+- The queue absorbs the burst
+- Workers catch up after
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-8/07-queue.png" alt="The API adds jobs like emails and PDFs to a queue and answers right away, while workers pick jobs off the queue at their own pace" />
+
+This is the same idea as part 6: don't make users wait for work that doesn't need to block them.
+
+---
+
+## 9. Final Mental Model
+
+Scaling is:
+
+- Knowing your limit → requests per second, per part
+- Finding the bottleneck → the slowest link in the chain
+- Adding capacity there → bigger machine, more machines, cache, replicas, queues
+
+So:
+
+> **Scaling =**
+> **Handling more load without making each user's experience worse**
+
+---
+
+## Final Thought
+
+The question isn't "will this scale to a million users?"
+
+Ask:
+
+> **What breaks first when traffic doubles, and what's the simplest fix for that one thing?**
+
+Answer that, fix it, and ask again. That's what scaling looks like in practice.
+
+---
+
+## What Comes Next
+
+More servers, replicas, caches and queues means more moving parts.
+
+And more moving parts means more things that can break.
+
+> **Why do systems fail, and how do you design for it?**
+
+That's the [last article](/blog/why-systems-fail-and-how-to-design-for-it) in this series.
+
+---
+
+## Bonus
+
+You can see the "every server has a number" idea for yourself with Node and a load testing tool.
+
+Create `app.js`:
+
+```js
+const http = require("http");
+
+http
+  .createServer((req, res) => {
+    // pretend work: about 10ms of CPU per request
+    const end = Date.now() + 10;
+    while (Date.now() < end) {}
+    res.end("ok\n");
+  })
+  .listen(3000);
+```
+
+Run `node app.js`, then in another terminal:
+
+```bash
+npx autocannon -c 50 -d 10 http://localhost:3000
+```
+
+You'll get close to **100 requests per second**, exactly what the math in section 2 predicts. Look at the latency too: around half a second, because 50 users are queuing for one core.
+
+Now add `cluster.js` next to it:
+
+```js
+const cluster = require("cluster");
+const os = require("os");
+
+if (cluster.isPrimary) {
+  for (let i = 0; i < os.cpus().length; i++) cluster.fork();
+} else {
+  require("./app.js");
+}
+```
+
+Run `node cluster.js` and test again. On a 4-core machine, it goes from about 100 to about 400 requests per second, and the median latency drops from about 490ms to about 120ms.
+
+That's horizontal scaling on one machine: same code, more copies, more capacity. It only works because the server keeps no state of its own.
