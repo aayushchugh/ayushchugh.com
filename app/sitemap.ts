@@ -1,4 +1,5 @@
 import { getBlogPosts } from "./db/blog";
+import { getAllSeries } from "./db/series";
 import { projects } from "./data/projects";
 import { experience } from "./data/resume";
 
@@ -66,6 +67,13 @@ export default async function sitemap() {
 		priority: 0.7,
 	}));
 
+	const seriesEntries = getAllSeries().map((s) => ({
+		url: `${baseUrl}/blog/series/${s.slug}`,
+		lastModified: new Date(s.parts[s.parts.length - 1].date).toISOString(),
+		changeFrequency: "monthly" as const,
+		priority: 0.8,
+	}));
+
 	const projectEntries = projects.map((p) => ({
 		url: `${baseUrl}/projects/${p.slug}`,
 		lastModified: "2026-12-05T00:00:00.000Z",
@@ -80,5 +88,5 @@ export default async function sitemap() {
 		priority: 0.6,
 	}));
 
-	return [...routes, ...projectEntries, ...experienceEntries, ...blogEntries];
+	return [...routes, ...projectEntries, ...experienceEntries, ...seriesEntries, ...blogEntries];
 }

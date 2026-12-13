@@ -12,6 +12,7 @@ type Item = {
 	minutes: number;
 	excerpt: string;
 	category: string;
+	series?: string;
 };
 
 const FILTERS = ["All", "Engineering", "Leadership", "Tools"];
@@ -97,6 +98,7 @@ export default function BlogList({
 											date={p.date}
 											meta={`${p.minutes} min`}
 											excerpt={p.excerpt}
+											tag={p.series}
 										/>
 									))}
 							</ul>

@@ -9,6 +9,7 @@ export default function PostRow({
 	date,
 	meta,
 	excerpt,
+	tag,
 	className,
 }: {
 	slug: string;
@@ -16,6 +17,8 @@ export default function PostRow({
 	date: string;
 	meta?: string;
 	excerpt?: string;
+	/** Small mono line above the title, e.g. "Part 3 of 9 · Engineering Thinking". */
+	tag?: string;
 	className?: string;
 }) {
 	return (
@@ -37,6 +40,11 @@ export default function PostRow({
 					{meta ? ` · ${meta}` : ""}
 				</time>
 				<span className="min-w-0">
+					{tag && (
+						<span className="mb-2 block font-mono text-caption uppercase text-muted">
+							{tag}
+						</span>
+					)}
 					<span
 						className={cx(
 							"draw-underline text-fg group-focus-visible:text-accent",

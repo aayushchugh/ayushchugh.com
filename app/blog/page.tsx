@@ -5,8 +5,10 @@ import { format } from "date-fns";
 import BlogList from "../components/blog-list";
 import CopyButton from "../components/copy-button";
 import DotField from "../components/dot-field";
+import SeriesSection from "../components/series-card";
 import { Container, Mono, PageIntro, SectionLabel, cx } from "../components/ui";
 import { getSortedBlogPosts, readingMinutes } from "../db/blog";
+import { getAllSeries, getSeriesForPost } from "../db/series";
 import { generateBreadcrumbJsonLd } from "../utils/jsonLd";
 
 export const metadata: Metadata = {
@@ -57,9 +59,17 @@ export const metadata: Metadata = {
 	},
 };
 
+function seriesTag(slug: string) {
+	const found = getSeriesForPost(slug);
+	return found
+		? `Part ${found.part.part} of ${found.series.parts.length} · ${found.series.title}`
+		: undefined;
+}
+
 export default function BlogPage() {
 	const posts = getSortedBlogPosts();
 	const latest = posts[0];
+	const allSeries = getAllSeries();
 
 	const breadcrumbJsonLd = generateBreadcrumbJsonLd([
 		{ name: "Home", url: "https://ayushchugh.com" },
@@ -73,6 +83,7 @@ export default function BlogPage() {
 		minutes: readingMinutes(p.content),
 		excerpt: p.metadata.excerpt ?? p.metadata.summary,
 		category: p.metadata.category ?? "Engineering",
+		series: seriesTag(p.slug),
 	}));
 
 	return (
@@ -141,6 +152,7 @@ export default function BlogPage() {
 						</Container>
 					</section>
 				)}
+				<SeriesSection series={allSeries} />
 			</BlogList>
 
 			<section className="no-print border-t border-line bg-surface">
