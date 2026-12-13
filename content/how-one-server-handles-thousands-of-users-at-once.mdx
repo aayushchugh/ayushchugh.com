@@ -30,6 +30,8 @@ Imagine a server that handles requests **one at a time**.
 
 With 100 users, the last person waits 20 seconds.
 
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-6/01-one-at-a-time.png" alt="Timeline of a server handling one request at a time: each user waits for everyone before them, and user 100 waits 19.8 seconds" />
+
 That's clearly not how the web works. So something else is going on.
 
 > The server is not doing many things at once
@@ -64,6 +66,8 @@ Hashing passwords, resizing images, generating PDFs, looping over large data.
 
 The CPU is busy the entire time.
 
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-6/02-where-time-goes.png" alt="A request split into five steps: reading the request, checking the session and building the response keep the CPU busy, while the database query and the call to another service are just waiting" />
+
 💡 Insight
 
 > Most web requests spend far more time **waiting** than **computing**
@@ -91,6 +95,8 @@ The cost:
 - Most of those threads are just **sitting there waiting**
 
 So you usually cap it with a **thread pool**: say 200 threads. Request 201 waits in a queue until a thread is free.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-6/03-thread-per-request.png" alt="Requests 1 to 200 each get a thread from a pool of 200, and every thread waits on the database, so request 201 waits in a queue" />
 
 ---
 
@@ -120,6 +126,8 @@ The callback goes into a queue. When the thread is free, it picks it up and fini
 
 The thread is never idle while there's work to do.
 
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-6/04-event-loop.png" alt="The event loop in four steps: request A arrives, its database query is handed off with a callback, the same thread starts request B, then the database reply goes into the callback queue and the thread finishes A" />
+
 ### Key Understanding
 
 > One thread can juggle thousands of requests
@@ -142,6 +150,8 @@ app.get("/report", (req, res) => {
 ```
 
 For those 3 seconds, **every other user** is stuck. Login, homepage, health checks, all of it.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-6/05-blocked-event-loop.png" alt="Timeline of the main thread busy for 3 seconds on a report, while login, homepage and health check requests wait until it finishes" />
 
 Common ways people block it by accident:
 
@@ -176,6 +186,8 @@ When requests arrive faster than the server can finish them, they don't disappea
 - Eventually requests time out, and users retry, which adds even more load
 
 This is why a server under too much load doesn't fail cleanly. It gets slow first.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-6/06-too-many-requests.png" alt="Without limits the queue keeps growing, everything gets slow and retries add more load. With a limit the queue stays short and extra requests get a quick 503" />
 
 A well-built server protects itself:
 
