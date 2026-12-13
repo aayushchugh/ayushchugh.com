@@ -15,7 +15,7 @@ export type Experience = {
 	/** Shorter home-page line for tablet ([md]) and phone ([sm]) layouts, as in Figma. */
 	homeLineMd?: string;
 	homeLineSm?: string;
-	homeTag?: "Now" | "Client";
+	homeTag?: "Now" | "Client" | "Contract";
 	/** Resume row. */
 	roleLine: string;
 	resumeSummary: string;
@@ -181,17 +181,17 @@ export const experience: Experience[] = [
 			"Internal dashboard tools and landing pages for an investment platform.",
 		homeLineMd: "Internal dashboards and landing pages.",
 		homeLineSm: "Internal dashboards and landing pages.",
-		homeTag: "Client",
-		roleLine: "Frontend developer · Part-time · Remote",
+		homeTag: "Contract",
+		roleLine: "Frontend developer · Contract (hourly) · Remote",
 		resumeSummary:
 			"Internal dashboard tools and landing pages for an investment platform.",
 		tech: ["Next.js", "React", "TypeScript", "MUI"],
 		intro:
-			"Frontend developer on internal tools and landing pages for an investment platform.",
+			"Frontend developer on an hourly contract, building internal tools and landing pages for an investment platform.",
 		facts: [
 			{ label: "Role", value: "Frontend developer" },
 			{ label: "Period", value: "Apr 2024 – Nov 2024" },
-			{ label: "Type", value: "Part-time · Remote" },
+			{ label: "Type", value: "Contract (hourly) · Remote" },
 			{ label: "Stack", value: "Next.js, React, TypeScript, MUI, Tailwind" },
 		],
 		links: [{ label: "Visit tapinvest.in", href: config.companies.tapInvest }],
