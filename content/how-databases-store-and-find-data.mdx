@@ -1,0 +1,307 @@
+---
+title: "How Databases Store and Find Data"
+publishedAt: "2026-12-13T09:30:00.000Z"
+summary: "Why apps need a database instead of a file, how rows sit on disk in pages, what a full table scan costs, how indexes turn a search into a lookup and what they cost on writes, how the query planner decides, and how transactions keep data safe when many requests write at once."
+coverImage: "https://cdn.ayushchugh.com/article-covers/part-7-databases-cover.png"
+ogImage: "https://cdn.ayushchugh.com/article-covers/part-7-databases-cover.png"
+excerpt: "Pages, full scans, indexes and transactions: what the database does when it finds your one row."
+category: Engineering
+topic: Backend
+---
+In the previous article, we saw that most of a request's time is spent **waiting**.
+
+And most of that waiting is usually on one thing:
+
+> **The database**
+
+Every login, every page load, every "my orders" screen ends up asking the database a question.
+
+So it's worth understanding what the database is actually doing when it answers.
+
+---
+
+## 1. Let's Start With a Simple Question
+
+Why do we even need a database?
+
+Why not just save everything in a file?
+
+```
+users.json
+[
+  { "id": 1, "email": "a@example.com" },
+  { "id": 2, "email": "b@example.com" },
+  ...
+]
+```
+
+This works for 10 users. Now think about 10 million:
+
+- To find one user, you read the **whole file**
+- Two requests write at the same time → one overwrites the other
+- The server crashes halfway through a write → the file is corrupted
+
+A database exists to solve exactly these problems.
+
+> A database is not just storage
+>
+> It is storage that is **fast to search, safe to share and hard to break**
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-7/01-file-vs-database.png" alt="A JSON file versus a database: the file is read whole, concurrent writes overwrite each other and a crash corrupts it, while the database is fast to search, safe to share and hard to break" />
+
+---
+
+## 2. How Data Actually Sits on Disk
+
+When you think of a table, you probably picture a spreadsheet:
+
+| id | email | name |
+|----|-------|------|
+| 1 | a@example.com | Aman |
+| 2 | b@example.com | Riya |
+
+On disk, it's not one long sheet. The database stores rows in fixed-size blocks called **pages** (in Postgres, 8 KB each).
+
+When you ask for a row, the database doesn't read one row. It reads the **whole page** that contains it.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-7/02-rows-in-pages.png" alt="A table stored on disk as fixed-size 8 KB pages, each holding many rows, and the database reads a whole page to get one row" />
+
+💡 Insight
+
+> The real cost of a query is **how many pages it has to read**
+>
+> Not how many rows it returns
+
+Reading from memory is fast. Reading from disk is much slower. A good query touches as few pages as possible.
+
+---
+
+## 3. Finding a Row Without Help: The Full Scan
+
+Say you run:
+
+```sql
+SELECT * FROM users WHERE email = 'riya@example.com';
+```
+
+If the database has nothing else to go on, it does the only thing it can:
+
+**Step 1:** Read the first page
+
+**Step 2:** Check every row in it
+
+**Step 3:** Move to the next page
+
+**Step 4:** Repeat until the end of the table
+
+This is called a **full table scan** (or **sequential scan**).
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-7/03-full-table-scan.png" alt="A full table scan reading every page from first to last to find one email" />
+
+With 1,000 rows, nobody notices. With 10 million rows, every single login reads the whole table.
+
+This is the most common reason an app that was "fast in development" becomes slow in production. In development, the table had 50 rows.
+
+---
+
+## 4. Indexes: The Book's Index
+
+Think of a textbook.
+
+If you want to find "photosynthesis", you don't read all 500 pages. You go to the index at the back, find the word, and jump to page 312.
+
+A database index works the same way.
+
+```sql
+CREATE INDEX idx_users_email ON users (email);
+```
+
+Now the database keeps a separate, **sorted** structure of emails, each pointing to where its row lives.
+
+Most databases use a **B-tree** for this. You don't need the details. Just the idea:
+
+- It's sorted, so the database can jump to the right area quickly
+- It's shallow, so even millions of rows need only a few page reads to reach the right entry
+
+So instead of reading every page, the database reads a handful.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-7/04-index-lookup.png" alt="An index lookup: the database walks a sorted B-tree in a few steps and jumps straight to the one page that holds the row" />
+
+### Key Understanding
+
+> Without an index, the database **searches**
+>
+> With an index, it **looks up**
+
+---
+
+## 5. Indexes Are Not Free
+
+If indexes make reads fast, why not index every column?
+
+Because every index has to be **kept up to date**.
+
+- Insert a row → every index on that table gets a new entry
+- Update an indexed column → that index changes too
+- Every index takes disk space and memory
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-7/05-index-write-cost.png" alt="One insert writes to the table and to every index on it, so more indexes mean slower writes" />
+
+So:
+
+- Index the columns you **filter, join or sort on often** (`email`, `user_id`, `created_at`)
+- Don't index columns you never search by
+- A table with 15 indexes will have slow writes
+
+💡 Insight
+
+> An index trades **slower writes** for **faster reads**
+>
+> Most apps read far more than they write, so it's usually worth it
+
+---
+
+## 6. How the Database Decides What to Do
+
+You write **what** you want:
+
+```sql
+SELECT * FROM orders WHERE user_id = 42 ORDER BY created_at DESC LIMIT 10;
+```
+
+You don't write **how** to get it. The database figures that out.
+
+A part of the database called the **query planner** looks at your query, the indexes that exist and rough statistics about the data, and picks a plan:
+
+- Scan the table, or use an index?
+- Which index?
+- In what order to join tables?
+
+And you can ask it what it decided:
+
+```sql
+EXPLAIN SELECT * FROM users WHERE email = 'riya@example.com';
+```
+
+If you see "Seq Scan" on a big table for a query that runs on every request, that's usually your slow query.
+
+---
+
+## 7. Keeping Data Safe When Many Requests Write at Once
+
+Remember the last article: a server handles thousands of requests at the same time.
+
+Many of them write to the database at the same time too.
+
+Databases handle this with **transactions**:
+
+```sql
+BEGIN;
+UPDATE accounts SET balance = balance - 500 WHERE id = 1;
+UPDATE accounts SET balance = balance + 500 WHERE id = 2;
+COMMIT;
+```
+
+A transaction means:
+
+- **All or nothing**: both updates happen, or neither does
+- **Isolated**: other requests don't see a half-finished state
+- **Durable**: once it says "committed", it survives a crash
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/part-7/06-transaction.png" alt="A transfer as a transaction: both updates commit together, or a failure rolls both back so nothing is saved" />
+
+This is the "hard to break" part from section 1. A plain file gives you none of it.
+
+---
+
+## 8. A Quick Word on SQL vs NoSQL
+
+You'll hear this debate a lot. Under the hood, the ideas in this article apply to both:
+
+- Data lives on disk in blocks
+- Searching without an index means scanning
+- Indexes make lookups fast and writes slower
+
+They differ in **how data is shaped** (tables with fixed columns vs flexible documents) and **what guarantees they give by default**.
+
+Pick based on your data and access patterns, not on which one is trending.
+
+---
+
+## 9. Final Mental Model
+
+A database is:
+
+- Storage → rows in pages on disk
+- Search → full scan, or an index lookup
+- Safety → transactions, so concurrent writes don't corrupt data
+
+So:
+
+> **A fast database query =**
+> **One that reads as few pages as possible to find what it needs**
+
+---
+
+## Final Thought
+
+When a page is slow, don't start by adding a cache or a bigger server.
+
+Ask:
+
+> **Which query is slow? What is the database actually reading to answer it?**
+
+Most of the time, the fix is one missing index.
+
+---
+
+## What Comes Next
+
+So far, everything has been about **one** server and **one** database.
+
+But what happens when one server, even a well-built one, isn't enough?
+
+> **What does scaling really mean?**
+
+That's the [next article](/blog/what-scaling-really-means).
+
+---
+
+## Bonus
+
+You can watch an index change a query plan in two minutes with SQLite, which comes preinstalled on macOS and is one install away everywhere else.
+
+Run `sqlite3` and paste:
+
+```sql
+.timer on
+
+CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT, name TEXT);
+
+WITH RECURSIVE n(i) AS (
+  SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 1000000
+)
+INSERT INTO users (email, name)
+SELECT 'user' || i || '@example.com', 'User ' || i FROM n;
+```
+
+That's a million users. Now ask how it would find one:
+
+```sql
+EXPLAIN QUERY PLAN SELECT * FROM users WHERE email = 'user987654@example.com';
+SELECT * FROM users WHERE email = 'user987654@example.com';
+```
+
+You'll see `SCAN users`: it reads the whole table.
+
+Add an index and try again:
+
+```sql
+CREATE INDEX idx_users_email ON users (email);
+EXPLAIN QUERY PLAN SELECT * FROM users WHERE email = 'user987654@example.com';
+SELECT * FROM users WHERE email = 'user987654@example.com';
+```
+
+Now it says `SEARCH users USING INDEX idx_users_email`, and the timer drops from tens of milliseconds to almost nothing.
+
+Same query. Same data. One line made the difference.
