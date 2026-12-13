@@ -6,8 +6,11 @@ import { format } from "date-fns";
 import { CustomMDX } from "app/components/mdx";
 import ChapterNav from "app/components/chapter-nav";
 import CopyButton from "app/components/copy-button";
+import SeriesPanel from "app/components/series-panel";
+import SeriesReadTracker from "app/components/series-read-tracker";
 import { Container, Mono } from "app/components/ui";
 import { getHeadings, getSortedBlogPosts, readingMinutes } from "app/db/blog";
+import { getSeriesForPost } from "app/db/series";
 import { generateBreadcrumbJsonLd } from "app/utils/jsonLd";
 import { config } from "app/config/config";
 
@@ -76,9 +79,21 @@ export default function Blog({ params }) {
 		notFound();
 	}
 
-	// Posts are newest first: "previous" is the older one, "next" the newer one.
-	const previous = posts[index + 1];
-	const next = posts[index - 1];
+	// In a series, previous / next follow the series order. Otherwise posts are
+	// newest first: "previous" is the older one, "next" the newer one.
+	const inSeries = getSeriesForPost(post.slug);
+	const previous = inSeries
+		? inSeries.previous && { slug: inSeries.previous.slug, title: inSeries.previous.title }
+		: posts[index + 1] && { slug: posts[index + 1].slug, title: posts[index + 1].metadata.title };
+	const next = inSeries
+		? inSeries.next && { slug: inSeries.next.slug, title: inSeries.next.title }
+		: posts[index - 1] && { slug: posts[index - 1].slug, title: posts[index - 1].metadata.title };
+	const previousLabel = inSeries
+		? `← Part ${inSeries.part.part - 1} · ${inSeries.series.title}`
+		: "← Previous";
+	const nextLabel = inSeries
+		? `Part ${inSeries.part.part + 1} · ${inSeries.series.title} →`
+		: "Next →";
 	const headings = getHeadings(post.content);
 	const url = `https://ayushchugh.com/blog/${post.slug}`;
 	const wordCount = post.content.split(/\s+/).length;
@@ -179,6 +194,21 @@ export default function Blog({ params }) {
 						<div className="hidden lg:block" />
 					)}
 					<div className="min-w-0 max-w-[720px]">
+						{inSeries && (
+							<SeriesPanel
+								seriesSlug={inSeries.series.slug}
+								title={inSeries.series.title}
+								parts={inSeries.series.parts.map(
+									({ slug, title, minutes, part }) => ({
+										slug,
+										title,
+										minutes,
+										part,
+									}),
+								)}
+								current={post.slug}
+							/>
+						)}
 						{post.metadata.coverImage && (
 							<div className="mb-10 overflow-hidden rounded-2xl border border-line">
 								<Image
@@ -193,6 +223,7 @@ export default function Blog({ params }) {
 						<article className="prose prose-quoteless prose-neutral max-w-none dark:prose-invert prose-headings:text-fg post-body">
 							<CustomMDX source={post.content} />
 						</article>
+						{inSeries && <SeriesReadTracker slug={post.slug} />}
 					</div>
 				</Container>
 			</section>
@@ -245,9 +276,9 @@ export default function Blog({ params }) {
 								href={`/blog/${previous.slug}`}
 								className="group rounded-xl border border-line p-5 transition-colors hover:border-muted"
 							>
-								<Mono className="text-label">← Previous</Mono>
+								<Mono className="text-label">{previousLabel}</Mono>
 								<p className="mt-2 text-[15px] font-medium text-fg">
-									{previous.metadata.title}
+									{previous.title}
 								</p>
 							</Link>
 						) : (
@@ -258,9 +289,9 @@ export default function Blog({ params }) {
 								href={`/blog/${next.slug}`}
 								className="group rounded-xl border border-line p-5 text-right transition-colors hover:border-muted"
 							>
-								<Mono className="text-label">Next →</Mono>
+								<Mono className="text-label">{nextLabel}</Mono>
 								<p className="mt-2 text-[15px] font-medium text-fg">
-									{next.metadata.title}
+									{next.title}
 								</p>
 							</Link>
 						)}
