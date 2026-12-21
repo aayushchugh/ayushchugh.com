@@ -1,0 +1,177 @@
+---
+title: "How Marketplaces Handle Money: Buyers, Sellers and the Platform in Between"
+publishedAt: "2026-12-21T12:00:00.000Z"
+summary: "An introduction to how money works in a marketplace: what a marketplace is, the buyer, seller and platform in the middle, why money is harder here than in a normal shop, and the seven questions every sale raises."
+coverImage: "https://cdn.ayushchugh.com/article-covers/marketplace-v2-intro-cover.png"
+ogImage: "https://cdn.ayushchugh.com/article-covers/marketplace-v2-intro-cover.png"
+excerpt: "Why money in a marketplace is harder than in a normal shop, and what this series covers."
+category: Engineering
+topic: Payments
+---
+You've used a marketplace today, probably more than once.
+
+You booked a concert ticket on an app. You ordered dinner through a food delivery app. You found a room for the weekend on a rental app. Maybe you hired a designer on a freelancer site.
+
+In every one of those, you paid one company, and **someone else** delivered what you paid for. That one detail turns payments from a simple problem into a hard one.
+
+This article sets up a short series about how that money actually moves, written for developers who build these products.
+
+> **A normal shop takes money for itself. A marketplace takes money that mostly belongs to someone else.**
+
+*The introduction to a series on how marketplaces handle money. Every part can be read on its own.*
+
+---
+
+## 1. What a Marketplace Actually Is
+
+A marketplace is a platform where a **buyer** pays, but a **seller** delivers.
+
+The platform sits in the middle. It runs the app, takes the payment, and usually keeps a fee for itself.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-intro/01-everyday-marketplaces.png" alt="Buyer, platform and seller in three everyday apps: a fan, a ticketing app and an event organizer; you, a food delivery app and a restaurant; a guest, a rental app and a host" />
+Three examples you already know:
+
+- **Ticketing:** a fan pays a ticketing app, and an event organizer puts on the show
+- **Food delivery:** you pay a delivery app, and a restaurant cooks the food
+- **Stays:** a guest pays a rental app, and a host owns the room
+
+Same shape every time. Three parties, one payment.
+
+---
+
+## 2. What Each Party Wants
+
+Each of the three wants something different from the same payment:
+
+- **The buyer** wants to pay once, get what they paid for, and get their money back easily if something goes wrong
+- **The seller** wants to be paid in full, on time, and know exactly why any money was taken out
+- **The platform** wants its fee, and doesn't want to be stuck paying for someone else's problem
+
+Most of the hard questions in marketplace payments come from these three wants pulling against each other.
+
+💡 Insight
+
+> When money goes wrong in a marketplace, the question is rarely "what happened?"
+>
+> It's "**whose money was that, and who pays now?**"
+
+---
+
+## 3. Why This Is Harder Than a Normal Shop
+
+In a normal online shop, the money is yours from the moment the customer pays. Refunds come out of your pocket. Taxes are yours to pay. Simple.
+
+In a marketplace, the moment a buyer pays $50:
+
+- Most of that $50 belongs to the seller, but the platform is holding it
+- Part of it is the platform's fee
+- Part of it might be tax, and someone has to decide who owes it
+- The seller hasn't been paid yet, and won't be for a while
+
+Now add real life. The buyer wants a refund after the seller has already been paid. The buyer's bank pulls the money back weeks later. A payment notification from your payment provider never arrives.
+
+Each of these has a right answer, and it's much easier to build it in on day one than to fix it later.
+
+---
+
+## 4. One Sale, Seven Questions
+
+Follow one sale from start to finish and the series writes itself.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-intro/02-one-sale-seven-questions.png" alt="One sale's journey: the buyer pays, the fee is split, tax is added, the seller gets a payout, a refund, a chargeback, and checking the records match, each step tied to the part that answers it" />
+Each step asks one question:
+
+1. **The buyer pays.** Who are they legally buying from?
+2. **The money is split.** Which account holds it, and how does the seller get their share?
+3. **The fee is taken.** How do you calculate it without losing cents?
+4. **Tax is added.** Who collects it, and how do you store it?
+5. **The buyer wants money back.** How do you refund without breaking your records?
+6. **The buyer's bank pulls the money.** Who pays for a chargeback?
+7. **The day ends.** Do your records match what the payment provider says?
+
+---
+
+## 5. The Series
+
+Each part answers one of those questions, and each one makes sense without the others:
+
+1. **[How Marketplaces Handle Money: Who the Buyer Is Really Paying](/blog/how-marketplaces-handle-money-who-the-buyer-is-really-paying).** The merchant of record, and why you decide it before writing code
+2. **[How Marketplaces Handle Money: Charging Buyers and Paying Sellers](/blog/how-marketplaces-handle-money-charging-buyers-and-paying-sellers).** The three ways to charge, onboarding sellers, and when they get paid
+3. **[How Marketplaces Handle Money: Fees in Code Without Losing Cents](/blog/how-marketplaces-handle-money-fees-in-code-without-losing-cents).** Integer cents, rounding, and one function for all fee math
+4. **[How Marketplaces Handle Money: How Taxes Work](/blog/how-marketplaces-handle-money-how-taxes-work).** Who collects tax, and why tax is its own line on every order
+5. **[How Marketplaces Handle Money: Refunds Are New Records, Not Edits](/blog/how-marketplaces-handle-money-refunds-are-new-records-not-edits).** Refunds before and after the seller is paid
+6. **[How Marketplaces Handle Money: Chargebacks and Who Pays for Them](/blog/how-marketplaces-handle-money-chargebacks-and-who-pays-for-them).** What happens when a buyer goes to their bank instead of you
+7. **[How Marketplaces Handle Money: Checking Your Records Against the Processor](/blog/how-marketplaces-handle-money-checking-your-records-against-the-processor).** Reconciliation, and why one webhook is never enough
+
+Stripe is the main example throughout, because its docs are public and widely used. Every part ends with how Razorpay and Cashfree handle the same thing, with links to their official docs.
+
+---
+
+## 6. Who This Is For
+
+This series is for you if you're:
+
+- Building a product where users pay **other users**
+- Joining a team that already has one, and want to understand the payment code
+- Using Stripe Connect, Razorpay Route, Cashfree Easy Split or something similar, and want to know why it works the way it does
+
+You don't need to know accounting. You need to know basic backend work: an API, a database and a webhook.
+
+By the end, you'll be able to look at any marketplace payment flow and answer: who holds this money right now, who owes what, and what happens when it goes wrong.
+
+---
+
+## 7. Final Mental Model
+
+A marketplace payment is not one payment. It's:
+
+- A buyer paying the platform
+- The platform keeping a fee
+- The platform owing the rest to a seller
+- And a promise that all three stay correct through refunds, taxes and disputes
+
+> **Every rupee or cent in a marketplace has an owner**
+> **Your job is to always know who it is**
+
+---
+
+## Final Thought
+
+Next time you pay for something on an app, ask yourself:
+
+> **Who is holding my money right now, and who would pay if I asked for it back?**
+
+If you can answer that for your own product, you're already ahead.
+
+---
+
+## Try This
+
+Pick an app you used this week where you paid one company and someone else delivered. Open the receipt or the card statement entry and write down:
+
+1. Whose name is on the charge?
+2. What fees are listed, and who are they for?
+3. Is tax shown as its own line?
+4. What does the refund policy say about who refunds you?
+
+You've just reverse-engineered the main decisions of a marketplace. The series explains why each one is made that way.
+
+---
+
+## What Comes Next
+
+The first part starts with the question everything else depends on:
+
+> **[How Marketplaces Handle Money: Who the Buyer Is Really Paying](/blog/how-marketplaces-handle-money-who-the-buyer-is-really-paying)**
+
+---
+
+## Other Gateways
+
+Stripe isn't the only way to build this. In India, Razorpay and Cashfree both have products made for marketplaces. Razorpay Route splits a payment between your account and your sellers' accounts (called linked accounts), with transfers and reversals. Cashfree Easy Split collects the buyer's payment, takes your commission and settles the rest to your sellers (called vendors) automatically. The names differ, but the questions in this series are the same on all three.
+
+## Further Reading
+
+- Stripe: [Introduction to SaaS platforms and marketplaces with Connect](https://docs.stripe.com/connect/saas-platforms-and-marketplaces)
+- Razorpay: [Razorpay Route](https://razorpay.com/docs/payments/route/)
+- Cashfree: [Easy Split Overview](https://www.cashfree.com/docs/payments/split/overview)
