@@ -1,0 +1,290 @@
+---
+title: "How Marketplaces Handle Money: How Taxes Work"
+publishedAt: "2026-12-21T16:00:00.000Z"
+summary: "How sales tax, VAT and GST work when you run a marketplace: where tax is owed, marketplace facilitator rules that make the platform collect it, tax on your own fee, and saving tax as its own line with the rate and rule used."
+coverImage: "https://cdn.ayushchugh.com/article-covers/marketplace-v2-part-4-cover.png"
+ogImage: "https://cdn.ayushchugh.com/article-covers/marketplace-v2-part-4-cover.png"
+excerpt: "Keep tax as its own line and save the rate, the place and the rule used at the time of sale."
+category: Engineering
+topic: Payments
+---
+A marketplace is a platform where a buyer pays, and someone else, the seller, delivers: event tickets, rentals, freelance work. The platform sits in the middle, takes the payment and keeps a fee.
+
+Think of the last time you bought a concert ticket on a ticketing app. The receipt probably showed the ticket price, a service fee, and one more line with the most rules of all: tax. This article answers who collects it, where it's owed, and how to store it so you can explain it later.
+
+*Part 4 of How Marketplaces Handle Money. You don't need the other parts to follow this one.*
+
+> **Tax is not a number you multiply by. It's a set of rules you save with every sale**
+
+Most engineers treat tax as "multiply by a number and add it". That works until you sell in a second city, a second state or a second country.
+
+A quick note before we start: this is about how to **model** tax in your system as an engineer, not tax advice. Which rules apply to your business is a question for an accountant.
+
+---
+
+## 1. Let's Start With What Tax Actually Is
+
+Different countries call it different things, but the idea is the same:
+
+- **Sales tax** (most of the US): added at checkout, set by states and often by cities and counties too
+- **VAT** (UK, EU and many others): a tax on value added, usually already included in the shown price
+- **GST** (India, Australia, Canada and others): similar idea to VAT, with its own rules per country
+
+For a marketplace, the important part isn't the name. It's three questions:
+
+- **How much** tax is due?
+- **Where** is it due?
+- **Who** has to collect it and pay it to the government?
+
+Each one has a different answer depending on what you sell and where.
+
+---
+
+## 2. Where Is Tax Owed?
+
+It's usually **not** where your company is.
+
+Tax often depends on where the sale "happens":
+
+- **Physical goods**: usually where they're delivered
+- **Digital products**: often where the buyer lives
+- **Events and in-person services**: often where the event or service takes place
+
+So a buyer in one city buying a ticket to an event in another city may pay the event city's tax, not their own.
+
+This means your system needs to know a **place** for every sale. Not just a price.
+
+💡 Insight
+
+> Tax is not a property of your company
+>
+> It's a property of **each sale**: what was sold, and where
+
+---
+
+## 3. Who Collects It: Seller or Platform?
+
+In a simple shop, the seller collects tax and pays it.
+
+In a marketplace, it's not that simple. Many places now say that if a platform handles the payment, **the platform** must collect the tax for the seller. These are often called **marketplace facilitator** rules:
+
+- In the US, most states with a sales tax have marketplace facilitator laws
+- In the EU, for some kinds of sales, the platform is treated as the seller for VAT (a "deemed supplier")
+- In India, e-commerce operators have their own GST duties, like collecting tax at source on sales made through them, and for some services paying the GST themselves
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-4/01-who-collects-tax.png" alt="Seller collects tax in one model, the platform collects it under marketplace facilitator rules in the other" />
+It also depends on **who the merchant of record is**: who the buyer is legally buying from, the platform or the seller. That decision and these rules together decide whose job tax is.
+
+You don't need to know every rule by heart. You need to design a system where the answer can be different per place.
+
+---
+
+## 4. Tax on the Item vs Tax on Your Fee
+
+Here's one people miss.
+
+Your **platform fee** is a service you sell to the buyer or the seller. It's the "service fee" or "booking fee" line you see when you book a stay on a rental app or order on a food delivery app. In many places, that service is taxed too, sometimes at a different rate than the item.
+
+So one order can carry:
+
+- Tax on the ticket
+- Tax on your service fee
+- Possibly different rules for each
+
+If your code only knows "the tax", you can't represent this. Which brings us to the most important rule.
+
+---
+
+## 5. Tax Is Its Own Line
+
+> **Never bake tax into the price. Keep it as its own line**
+
+Store an order as separate lines, and give each line its own tax details:
+
+- Ticket: $50.00, tax 10% (example rate), place, rule used
+- Service fee: $3.00, tax 5% (example rate), place, rule used
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-4/02-order-lines.png" alt="One order split into separate lines for the item and the platform fee, each with its own tax amount, rate and place saved" />
+Then the total is just a sum of lines. You can always answer:
+
+- How much tax did we collect for this place last month?
+- How much was tax on fees vs tax on items?
+- What exactly did this buyer pay, and why?
+
+### Tax-inclusive vs tax-exclusive
+
+Some places show prices **with** tax included (common with VAT and GST). Others add it at checkout (common with US sales tax).
+
+Your lines should still store the tax separately either way. If the price is tax-inclusive, you work the tax **out of** the price. If it's exclusive, you add it **on top**. The data looks the same at the end.
+
+---
+
+## 6. Save the Rule Used at the Time of Sale
+
+Tax rates change. Rules change. Cities change their boundaries.
+
+If you only store "10%" somewhere in a config, then six months later someone asks "why was this order taxed like this?" and nobody can answer.
+
+So on each line, save:
+
+- The **rate** used
+- The **place** (jurisdiction) it was for
+- The **rule** or version that decided it
+
+Then old orders stay explainable forever, even after the rate changes.
+
+💡 Insight
+
+> Never recalculate old tax with today's rules
+>
+> Store what you charged, and why, at the moment you charged it
+
+---
+
+## 7. Don't Build the Rules Yourself
+
+Keeping up with thousands of tax places and their changes is a full-time job for a whole team.
+
+That's why tax engines exist. **Stripe Tax** is one example, and there are others like Avalara. You send them what's being sold, its type and the place, and they return the rate and the amount.
+
+Your job is not to know every rate. It's to:
+
+- Send the engine the right inputs (what, where, who)
+- Store its answer on each line
+- Report and pay what you collected
+
+---
+
+## 8. Refunds Must Reverse Tax Too
+
+If you refund a sale, you usually need to give back the tax on the refunded part, and record that you did.
+
+This is easy if tax is its own line: the refund reverses the matching lines.
+
+It's painful if tax was mixed into one total: you have to work backwards and hope the numbers match.
+
+---
+
+## 9. Final Mental Model
+
+Tax in a marketplace is:
+
+- A property of each sale → what was sold, and where
+- Collected by someone → seller or platform, depending on the rules
+- Its own line → never mixed into the price
+- Saved with its reason → rate, place and rule at the time of sale
+
+So:
+
+> **Model tax as data, not as a multiplier**
+> **Then any rule change is a new row, not a rewrite**
+
+---
+
+## Final Thought
+
+Before you launch in a new place, ask:
+
+> **If someone asks why this order was taxed this way, can my database answer?**
+
+If it can't, fix the model before you fix the rates.
+
+---
+
+## What Comes Next
+
+We've built the full order: price, fees and tax. But what happens when the buyer wants their money back, maybe after the seller has already been paid?
+
+> **[How Marketplaces Handle Money: Refunds Are New Records, Not Edits](/blog/how-marketplaces-handle-money-refunds-are-new-records-not-edits)**
+
+That's the next article in this series.
+
+---
+
+## Bonus
+
+Here's a small order model where every line carries its own tax details, and the total is just a sum of lines. The rates are made-up examples.
+
+Create `order.js`:
+
+```js
+// one order, every amount in integer cents, every rate in basis points
+const order = {
+  currency: "usd",
+  lines: [
+    {
+      type: "item",
+      description: "General admission ticket",
+      amountCents: 5000,
+      tax: { rateBps: 1000, place: "Example City, XX", rule: "tickets-2026-v1" },
+    },
+    {
+      type: "platform_fee",
+      description: "Service fee",
+      amountCents: 300,
+      tax: { rateBps: 500, place: "Example City, XX", rule: "service-fees-2026-v1" },
+    },
+  ],
+};
+
+function taxFor(line) {
+  // round half up, once per line
+  return Math.floor((line.amountCents * line.tax.rateBps + 5000) / 10000);
+}
+
+function totals(order) {
+  let subtotal = 0;
+  let tax = 0;
+  for (const line of order.lines) {
+    subtotal += line.amountCents;
+    tax += taxFor(line);
+  }
+  return { subtotal, tax, total: subtotal + tax };
+}
+
+module.exports = { order, taxFor, totals };
+```
+
+And `test.js`:
+
+```js
+const assert = require("assert");
+const { order, taxFor, totals } = require("./order");
+
+assert.strictEqual(taxFor(order.lines[0]), 500); // 10% of 5000
+assert.strictEqual(taxFor(order.lines[1]), 15);  // 5% of 300
+
+const t = totals(order);
+assert.deepStrictEqual(t, { subtotal: 5300, tax: 515, total: 5815 });
+
+console.log(t);
+console.log("all order tests passed");
+```
+
+Run `node test.js`:
+
+```
+{ subtotal: 5300, tax: 515, total: 5815 }
+all order tests passed
+```
+
+Now change the fee's tax rate and run it again. Only one line changes, and the item's tax stays exactly as it was. That's the whole point of keeping tax per line.
+
+---
+
+## Other Gateways
+
+This article used Stripe as the example, and Stripe Tax can collect tax when the platform is the one liable for it. Razorpay and Cashfree are different here. Their docs cover GST on the gateway's own fees (and, for Cashfree, TDS that may be deducted on payouts), not collecting tax on your sellers' sales. So with either of them, you'd pair the payment flow with a tax service or your own tax rules, and still store tax per line as shown above.
+
+---
+
+## Further Reading
+
+**Stripe**
+- [Tax for marketplaces](https://docs.stripe.com/tax/tax-for-marketplaces)
+
+**Razorpay**
+- [GST Details](https://razorpay.com/docs/payments/dashboard/account-settings/gst-details)
+
+**Cashfree**
+- [Pricing (Help Center)](https://cashfree.com/docs/help/account/pricing)
