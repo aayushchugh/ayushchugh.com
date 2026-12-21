@@ -32,4 +32,22 @@ export const series: Series[] = [
 			"why-systems-fail-and-how-to-design-for-it",
 		],
 	},
+	{
+		slug: "how-marketplaces-handle-money",
+		title: "How Marketplaces Handle Money",
+		description:
+			"How money moves when one app takes payments for someone else: merchant of record, charges and payouts, fees, taxes, refunds, chargebacks and reconciliation, with Stripe as the main example and notes on Razorpay and Cashfree.",
+		status: "complete",
+		posts: [
+			"how-marketplaces-handle-money-buyers-sellers-and-the-platform-in-between",
+			"how-marketplaces-handle-money-who-the-buyer-is-really-paying",
+			"how-marketplaces-handle-money-charging-buyers-and-paying-sellers",
+			"how-marketplaces-handle-money-fees-in-code-without-losing-cents",
+			"how-marketplaces-handle-money-how-taxes-work",
+			"how-marketplaces-handle-money-refunds-are-new-records-not-edits",
+			"how-marketplaces-handle-money-chargebacks-and-who-pays-for-them",
+			"how-marketplaces-handle-money-checking-your-records-against-the-processor",
+			"how-marketplaces-handle-money-what-we-learned-and-what-comes-next",
+		],
+	},
 ];
