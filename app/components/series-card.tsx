@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { format } from "date-fns";
-import type { SeriesWithParts } from "app/db/series";
+import { type SeriesWithParts, partsLabel } from "app/db/series";
 import { formatTotal } from "app/db/series";
 import { ButtonLink, Container, SectionLabel, cx } from "./ui";
 
@@ -36,7 +36,7 @@ function SeriesCard({ series: s }: { series: SeriesWithParts }) {
 		<article className="grid gap-6 rounded-lg border border-line bg-surface p-5 md:p-8 xl:grid-cols-[480px_1fr] xl:gap-12">
 			<div className="flex flex-col items-start gap-4">
 				<p className="font-mono text-caption uppercase text-muted">
-					{s.parts.length} parts · {s.status === "complete" ? "Complete" : "Ongoing"}
+					{partsLabel(s)} · {s.isComplete ? "Complete" : "In progress"}
 				</p>
 				<h2 className="text-title text-fg xl:text-headline">
 					<Link href={href} className="hover:text-muted">

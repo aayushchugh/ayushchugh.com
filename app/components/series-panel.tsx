@@ -16,11 +16,14 @@ export default function SeriesPanel({
 	seriesSlug,
 	title,
 	parts,
+	total = parts.length,
 	current,
 }: {
 	seriesSlug: string;
 	title: string;
 	parts: Part[];
+	/** Planned number of parts, which can be more than the published ones. */
+	total?: number;
 	current: string;
 }) {
 	const [open, setOpen] = useState(false);
@@ -37,7 +40,7 @@ export default function SeriesPanel({
 			<div className="flex items-end justify-between gap-4">
 				<div className="min-w-0">
 					<p className="font-mono text-caption uppercase text-muted">
-						Series · Part {index + 1} of {parts.length}
+						Series · Part {index + 1} of {total}
 					</p>
 					<p className="mt-1.5 text-body font-medium text-fg">{title}</p>
 				</div>
