@@ -1,0 +1,306 @@
+---
+title: "How Marketplaces Handle Money: Fees in Code Without Losing Cents"
+publishedAt: "2026-12-21T15:00:00.000Z"
+summary: "Platform fees and processing fees in a marketplace, why floating point numbers break money, storing amounts as integer cents, one rounding rule, fees on refunds, and keeping all fee math in one tested function."
+coverImage: "https://cdn.ayushchugh.com/article-covers/marketplace-v2-part-3-cover.png"
+ogImage: "https://cdn.ayushchugh.com/article-covers/marketplace-v2-part-3-cover.png"
+excerpt: "Store money as integer cents and keep every fee calculation in one function."
+category: Engineering
+topic: Payments
+---
+A marketplace is a platform where a **buyer** pays and a **seller** delivers, like event tickets, rentals or freelance work. The **platform** in the middle takes the payment, keeps a fee, and pays the seller the rest.
+
+So on every sale, your code has to split one payment into pieces: the seller's share, your fee, and the payment processor's fee.
+
+This article is about doing that math without losing cents:
+
+> **Working out who gets how much**
+
+It sounds like simple math. It is simple math. That's exactly why it breaks in ways nobody notices until the numbers don't add up.
+
+*Part 3 of How Marketplaces Handle Money. You don't need the other parts to follow this one.*
+
+---
+
+## 1. Two Different Fees
+
+Every sale in a marketplace usually carries two fees, and they are not the same thing.
+
+- **Platform fee**: what **you** charge for running the marketplace. You decide it.
+- **Processing fee**: what the **payment processor** (like Stripe) charges to move the card payment. They decide it.
+
+The platform fee is your income. The processing fee is your cost.
+
+If you mix them up in your code, you can't answer the most basic question your business has:
+
+> "How much did we actually earn on this sale?"
+
+So keep them as separate numbers, everywhere, from the first day.
+
+---
+
+## 2. Who Pays Which Fee
+
+There's no single right answer here. It's a product decision. The common options:
+
+- **The buyer pays the platform fee** on top of the price. That's the "service fee" or "booking fee" you see added at checkout when you buy a concert ticket.
+- **The seller pays the platform fee**, taken out of what they receive
+- **The processing fee** is either absorbed by the platform, passed to the seller, or added to the buyer's total
+
+Let's take one example with made-up numbers. A $50 ticket, a platform fee of 5% + $0.50 paid by the buyer, and a processing fee of 3% that the platform absorbs:
+
+- Buyer pays: $50.00 + $3.00 = **$53.00**
+- Processor takes: 3% of $53.00 = **$1.59**
+- Platform keeps: $3.00 − $1.59 = **$1.41**
+- Seller gets: **$50.00**
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-3/01-price-split.png" alt="One $50 ticket split into what the buyer pays, the platform fee, the processing fee and what the seller gets" />
+Notice the processing fee is charged on what the **buyer pays**, not on the ticket price. If you calculate it on the wrong number, you lose a little on every sale.
+
+💡 Insight
+
+> Write down who pays each fee before you write any code
+>
+> Most fee bugs are really "we never decided" bugs
+
+---
+
+## 3. Why Floats Break Money
+
+Open any JavaScript console and type:
+
+```js
+0.1 + 0.2
+// 0.30000000000000004
+```
+
+That's not a JavaScript bug. Most languages store decimals as **floating point** numbers, which are binary approximations. Some decimal values, like 0.1, can't be stored exactly.
+
+For a game score, nobody cares. For money, tiny errors pile up:
+
+- A total that is off by $0.01
+- A refund that doesn't match the original charge
+- A daily report where the columns don't add up
+- A receipt where the items don't add up to the total by one cent, and a customer who notices
+
+And these are the hardest bugs to find, because they're almost right.
+
+---
+
+## 4. Store Money as Whole Numbers
+
+The fix is simple:
+
+> **Store money in the smallest unit of the currency, as an integer**
+
+So $50.00 becomes `5000` cents. ₹499.00 becomes `49900` paise.
+
+```js
+10 + 20
+// 30
+```
+
+Integers are exact. Adding, subtracting and comparing them never drifts.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-3/02-float-vs-integer.png" alt="Floats drift: 0.1 + 0.2 gives 0.30000000000000004, while integer cents give exactly 30" />
+This is also what payment APIs expect. Stripe, for example, takes `amount: 5000` with `currency: "usd"` to mean $50.00.
+
+A few rules that come with this:
+
+- Store the **currency** next to every amount. 5000 means nothing without it.
+- Not every currency has 2 decimals. Japanese yen has none, a few currencies have 3. Look up the right number of minor units, don't assume.
+- Only format as "$50.00" at the very edge, when showing it to a human.
+
+---
+
+## 5. Rounding: Pick One Rule and Apply It Once
+
+Percentages create fractions. 5% of 199 cents is 9.95 cents. You can't charge 9.95 cents, so you must round.
+
+The trouble is not which rule you pick. It's picking **different** rules in different places:
+
+- Checkout rounds up
+- The payout job rounds down
+- The report rounds each line, then adds them
+
+Now three parts of your system disagree by a cent.
+
+So:
+
+- Choose one rule (for example, **round half up**)
+- Round **once**, at the last step of each calculation, not in the middle
+- Write the rule down where everyone can see it
+
+### Small amounts need extra care
+
+Percentages behave strangely on small numbers. A 5% fee on a 9 cent item is 0.45 cents, which rounds to **zero**. That's why many platforms add a small fixed part to the fee (like the $0.50 above) or set a minimum fee.
+
+Test your fee math on tiny amounts, not just on nice round ones.
+
+---
+
+## 6. What Happens to Fees on a Refund
+
+This is where many teams get surprised.
+
+When a buyer gets a refund:
+
+- The **processing fee** is often **not** returned by the processor. You already paid to move the money, and moving it back doesn't undo that.
+- The **platform fee** is your decision: do you give it back to the buyer, keep it, or give part of it back?
+
+Think of a food delivery order that gets cancelled after you paid. You get your money back, but the app still paid the processor to take your card in the first place.
+
+Both choices are fine. Not deciding is not fine, because then each refund ends up handled differently.
+
+The series' part on refunds goes much deeper into this.
+
+💡 Insight
+
+> A refund can cost you money even when you give back exactly what you took
+>
+> Know this before you promise "full refunds, no questions asked"
+
+---
+
+## 7. One Function to Calculate Fees
+
+The last rule ties everything together:
+
+> **All fee math lives in one function**
+
+Not in the checkout page. Not copied into the payout job. Not rewritten in the admin dashboard.
+
+One function, with clear inputs and outputs:
+
+```
+calculateFees(amountCents, rules) → { buyerPays, platformFee, sellerGets }
+```
+
+Everything else calls it. When the fee changes, you change one place. When a number looks wrong, you test one place.
+
+And save the **result** on the order when the sale happens. If you change your fee next month, old orders should still show the fee they were actually charged.
+
+---
+
+## 8. Final Mental Model
+
+Money in code is:
+
+- Two fees → yours and the processor's, kept separate
+- Whole numbers → cents or paise, with the currency stored next to them
+- One rounding rule → applied once, at the end
+- One function → every part of the system asks it
+
+So:
+
+> **Money bugs come from small decisions made in many places**
+> **Make each decision once, in one place**
+
+---
+
+## Final Thought
+
+Before you ship any feature that touches money, ask:
+
+> **If I add up every line, do I get exactly what the processor says?**
+
+If the answer is "almost", it's a bug.
+
+---
+
+## What Comes Next
+
+We now know how much everyone gets. But there's one more line on almost every order that we haven't talked about, and it's the one with the most rules:
+
+> **[How Marketplaces Handle Money: How Taxes Work](/blog/how-marketplaces-handle-money-how-taxes-work)**
+
+That's the next article in the series.
+
+---
+
+## Bonus
+
+Here's a tiny fee function you can run with Node. It uses integer cents and basis points (100 basis points = 1%), so there's no floating point anywhere in the money math.
+
+Create `fees.js`:
+
+```js
+// all money in integer cents, all rates in basis points (100 bps = 1%)
+function percentOf(amountCents, bps) {
+  // round half up, once, at the very end
+  return Math.floor((amountCents * bps + 5000) / 10000);
+}
+
+function calculateFees(amountCents, { platformBps, platformFixedCents }) {
+  if (!Number.isInteger(amountCents) || amountCents < 0) {
+    throw new Error("amount must be a whole number of cents");
+  }
+  const platformFee = percentOf(amountCents, platformBps) + platformFixedCents;
+  return {
+    buyerPays: amountCents + platformFee,
+    platformFee,
+    sellerGets: amountCents,
+  };
+}
+
+module.exports = { calculateFees, percentOf };
+```
+
+And `test.js`:
+
+```js
+const assert = require("assert");
+const { calculateFees, percentOf } = require("./fees");
+
+console.log(0.1 + 0.2);         // floats
+console.log(10 + 20);           // cents
+
+const rules = { platformBps: 500, platformFixedCents: 50 }; // 5% + 50 cents
+
+assert.deepStrictEqual(calculateFees(5000, rules), {
+  buyerPays: 5300, platformFee: 300, sellerGets: 5000,
+});
+assert.strictEqual(percentOf(199, 500), 10);  // 9.95 -> 10
+assert.strictEqual(percentOf(99, 500), 5);    // 4.95 -> 5
+assert.strictEqual(percentOf(9, 500), 0);     // 0.45 -> 0
+assert.throws(() => calculateFees(19.99, rules));
+
+console.log("all fee tests passed");
+```
+
+Run `node test.js`:
+
+```
+0.30000000000000004
+30
+all fee tests passed
+```
+
+Look at the third test: a 5% fee on 9 cents is zero. Now try adding a minimum fee to `calculateFees` and write a test for it. That's the kind of edge case real marketplaces hit every day.
+
+---
+
+## Other Gateways
+
+The same rules apply outside Stripe, with one twist worth knowing. Razorpay also takes order amounts in the currency's smallest unit (paise for rupees), and with Route you subtract fees and tax yourself to work out how much you can transfer to each seller. Cashfree's Easy Split deducts the platform's commission before settling the vendor's share, but its `order_amount` is a **decimal in rupees** ("10.15" means Rs 10 and 15 paise), not whole paise.
+
+So keep integer paise inside your system, and convert to the gateway's format only at the edge, right before the API call.
+
+---
+
+## Further Reading
+
+**Stripe**
+
+- [Supported currencies](https://docs.stripe.com/currencies)
+- [Understand how charges work in a Connect integration](https://docs.stripe.com/connect/charges)
+
+**Razorpay**
+
+- [Create an Order](https://razorpay.com/docs/api/orders/create)
+- [Transfer Funds to Linked Accounts](https://razorpay.com/docs/payments/route/transfer-funds-to-linked-accounts)
+
+**Cashfree**
+
+- [Create Order](https://www.cashfree.com/docs/api-reference/payments/latest/orders/create)
+- [Easy Split Overview](https://www.cashfree.com/docs/payments/split/overview)
