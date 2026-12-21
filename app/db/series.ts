@@ -31,7 +31,10 @@ function toPart(post: BlogPost, index: number): SeriesPart {
 	};
 }
 
-/** Every series with its published parts, in reading order. Missing slugs are skipped. */
+/**
+ * Every series with its published parts, in reading order. Missing slugs are skipped.
+ * Series are listed newest first, by their latest published part.
+ */
 export function getAllSeries(): SeriesWithParts[] {
 	const posts = new Map(getBlogPosts().map((p) => [p.slug, p]));
 	return series
@@ -49,7 +52,13 @@ export function getAllSeries(): SeriesWithParts[] {
 				isComplete: s.status === "complete" && parts.length === plannedParts,
 			};
 		})
-		.filter((s) => s.parts.length > 0);
+		.filter((s) => s.parts.length > 0)
+		.sort((a, b) => latestDate(b) - latestDate(a));
+}
+
+/** Time of a series' newest published part, so the latest series lists first. */
+function latestDate(s: { parts: SeriesPart[] }) {
+	return Math.max(...s.parts.map((p) => new Date(p.date).getTime()));
 }
 
 export function getSeries(slug: string) {
