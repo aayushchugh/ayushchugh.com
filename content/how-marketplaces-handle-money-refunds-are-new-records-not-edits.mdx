@@ -1,0 +1,291 @@
+---
+title: "How Marketplaces Handle Money: Refunds Are New Records, Not Edits"
+publishedAt: "2026-12-21T17:00:00.000Z"
+summary: "Full and partial refunds in a marketplace, refunding after the seller was already paid, getting the money back from the seller, whether the platform fee comes back, and why a refund is a new record and never an edit."
+coverImage: "https://cdn.ayushchugh.com/article-covers/marketplace-v2-part-5-cover.png"
+ogImage: "https://cdn.ayushchugh.com/article-covers/marketplace-v2-part-5-cover.png"
+excerpt: "A refund is a new record that points at the sale. Never edit the original."
+category: Engineering
+topic: Payments
+---
+A marketplace is a platform where a buyer pays, and someone else, the seller, delivers: event tickets, rentals, freelance work. The platform sits in the middle, takes the payment, keeps a fee and later sends the rest to the seller. That last step is a **payout**: money moving from the seller's balance on the platform to their bank.
+
+This article is about what happens when a sale needs to be undone.
+
+*Part 5 of How Marketplaces Handle Money. You don't need the other parts to follow this one.*
+
+In a normal shop, a refund is simple. The shop got the money, the shop gives it back.
+
+In a marketplace, the money has already been split three ways. The buyer paid, the platform kept a fee, and the seller got the rest. Maybe the seller has even been paid out already.
+
+Picture booking a stay on a rental app, and the host cancels a week before your trip. You expect your money back straight away. But the app may have already sent the host their share.
+
+So a refund raises real questions:
+
+> **Who gives the money back, from where, and how do you keep a clean record of it?**
+
+---
+
+## 1. Full vs Partial Refunds
+
+There are two kinds of refunds.
+
+- **Full refund**: the buyer gets everything back. The sale is fully undone.
+- **Partial refund**: the buyer gets part of it back. One ticket out of three, a late delivery discount, a missing item.
+
+Partial refunds are where most bugs live. A sale can have **several** partial refunds over weeks, and the total of all of them must never go above what the buyer actually paid.
+
+> Sale: $50
+> Refund 1: $15
+> Refund 2: $20
+> Left to refund: **$15**
+
+If your code only checks "is this refund less than the sale?", it will happily let a third $20 refund through. Always check against **what's left**, not against the original amount.
+
+---
+
+## 2. A Refund Is a New Record
+
+This is the most important rule in this article.
+
+When a refund happens, it's tempting to just update the sale:
+
+```sql
+UPDATE sales SET amount = 35 WHERE id = 1;
+```
+
+Don't.
+
+Now nobody can tell what the buyer originally paid, when the refund happened, or why. Your reports from last month quietly change. Your numbers stop matching the payment processor's.
+
+Instead, keep the sale exactly as it was and add a refund that **points at it**:
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-5/01-refund-record.png" alt="A sale row stays unchanged while refund rows point at it, and the net amount is the sale minus all its refunds" />
+- The sale says what happened at the time of the sale
+- Each refund says what happened later, with its own amount, time and reason
+- The net amount is always **sale minus all its refunds**
+
+💡 Insight
+
+> Money records should only ever be **added**, never edited or deleted
+>
+> History you overwrite is history you can't explain later
+
+This is the same idea a ledger is built on. (A future series goes much deeper into it.)
+
+---
+
+## 3. Before Payout vs After Payout
+
+Here's where a marketplace gets harder than a normal shop.
+
+When the buyer pays, the seller's share usually sits in a **pending balance** for a while before it's paid out to their bank. When the refund lands decides how easy it is.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-5/02-refund-before-after-payout.png" alt="A refund before payout comes out of the seller's pending balance, a refund after payout pushes the seller's balance negative until future sales cover it" />
+**Before payout**
+
+The money is still on the platform. You take the seller's share out of their pending balance and return it to the buyer. Clean and simple.
+
+**After payout**
+
+The money is already in the seller's bank account. You can't pull it back from there. But the buyer still needs their refund.
+
+So usually:
+
+1. The platform refunds the buyer right away
+2. The seller's balance goes **negative** by their share
+3. That negative balance is **netted against their future sales** until it's back to zero
+
+If the seller never sells again, the platform is left holding that loss. That's why many marketplaces hold the seller's money for a while before paying it out, and why they track what each seller owes very carefully.
+
+---
+
+## 4. How This Looks on Stripe Connect
+
+With Stripe Connect and **destination charges** (the charge sits on the platform's account, not the seller's), the platform creates the charge and Stripe transfers the seller's share to their connected account.
+
+When you refund, two options matter:
+
+- `reverse_transfer: true` pulls the seller's share back from their connected account, in proportion to the refund. Without it, the **platform** pays the whole refund.
+- `refund_application_fee: true` gives back the platform's fee too, in proportion. Without it, the platform keeps its fee.
+
+You can also reverse a transfer on its own with a **transfer reversal**, when you need to pull money back from a seller outside of a refund.
+
+If the connected account doesn't have enough balance to cover the reversal, its balance can go negative. Stripe then recovers it from that account's future payments, and for most platform setups, the platform is on the hook if it never does.
+
+The point isn't to memorise the API. It's that **every refund needs two answers**: where the buyer's money comes from, and what happens to the platform's fee.
+
+---
+
+## 5. Does the Platform Fee Come Back?
+
+This is a business decision, not a technical one. But your code has to follow it every time.
+
+Common choices:
+
+- **Full refund, fee comes back**: the platform made no money on a sale that didn't happen
+- **Fee is kept**: the platform did its work (payment processing, support), so it keeps the fee
+- **Depends on who caused it**: seller cancelled the event? Seller pays. Buyer changed their mind? Different rule.
+
+Whatever you choose:
+
+> **Write the rule down once, and put it in one function**
+
+If three different parts of the code each decide this on their own, they will eventually disagree.
+
+Also remember: the payment processor usually **doesn't give back its own processing fee** on a refund. Someone absorbs that cost. Decide who.
+
+---
+
+## 6. Don't Refund Twice
+
+A support agent clicks "Refund". The page is slow. They click again.
+
+Or your server sends the refund request, the network times out, and your code retries.
+
+Without protection, the buyer gets two refunds. That's real money gone.
+
+The fix is an **idempotency key**: a unique id for each request, so running the same request twice has the same effect as running it once.
+
+- When a refund is requested, create a unique key for that request
+- Save it with the refund, with a unique constraint
+- Send the same key to the payment processor (Stripe accepts an `Idempotency-Key` header)
+
+If the same request arrives twice, the second one hits the unique key and does nothing.
+
+💡 Insight
+
+> Any action that moves money should be safe to run twice
+>
+> Assume every button will be double-clicked and every request retried
+
+---
+
+## 7. Final Mental Model
+
+A refund in a marketplace means answering:
+
+- How much → never more than what's left on the sale
+- From where → seller's pending balance, or a negative balance after payout
+- The fee → comes back or not, by one written rule
+- The record → a new row pointing at the sale, never an edit
+- Safety → an idempotency key so it only happens once
+
+So:
+
+> **A refund doesn't erase a sale**
+> **It adds a new fact on top of it**
+
+---
+
+## Final Thought
+
+Before you build a refund button, ask:
+
+> **If the seller has already been paid, who covers this refund, and how do we get it back?**
+
+If nobody can answer that, the platform is the one paying.
+
+---
+
+## What Comes Next
+
+A refund is the platform choosing to give money back.
+
+But sometimes the buyer skips you completely and goes straight to their bank. The bank takes the money back, and you have to prove the sale was real.
+
+> **[How Marketplaces Handle Money: Chargebacks and Who Pays for Them](/blog/how-marketplaces-handle-money-chargebacks-and-who-pays-for-them)**
+
+That's the next article in this series.
+
+---
+
+## Bonus
+
+You can build the core of a safe refund system in a few lines of SQL. Open SQLite (`sqlite3 shop.db`) and paste:
+
+```sql
+CREATE TABLE sales (
+  id INTEGER PRIMARY KEY,
+  seller_id TEXT NOT NULL,
+  amount INTEGER NOT NULL          -- in cents
+);
+
+CREATE TABLE refunds (
+  id INTEGER PRIMARY KEY,
+  sale_id INTEGER NOT NULL REFERENCES sales(id),
+  amount INTEGER NOT NULL CHECK (amount > 0),
+  idempotency_key TEXT NOT NULL UNIQUE
+);
+
+-- never refund more than what's left on the sale
+CREATE TRIGGER no_over_refund
+BEFORE INSERT ON refunds
+WHEN (SELECT COALESCE(SUM(amount), 0) FROM refunds WHERE sale_id = NEW.sale_id)
+     + NEW.amount > (SELECT amount FROM sales WHERE id = NEW.sale_id)
+BEGIN
+  SELECT RAISE(ABORT, 'refund is more than what is left on this sale');
+END;
+
+INSERT INTO sales (id, seller_id, amount) VALUES (1, 'seller_a', 5000), (2, 'seller_b', 2000);
+```
+
+Refund $15 on the first sale:
+
+```sql
+INSERT INTO refunds (sale_id, amount, idempotency_key) VALUES (1, 1500, 'refund-req-1');
+```
+
+Now "double-click" it by running the same line again. You'll get:
+
+```
+UNIQUE constraint failed: refunds.idempotency_key
+```
+
+Try to refund $40 more, which is more than the $35 left:
+
+```sql
+INSERT INTO refunds (sale_id, amount, idempotency_key) VALUES (1, 4000, 'refund-req-2');
+```
+
+```
+refund is more than what is left on this sale
+```
+
+Finally, see the net for each sale. Notice the `sales` table was never touched:
+
+```sql
+SELECT s.id, s.amount AS sold,
+       COALESCE(SUM(r.amount), 0) AS refunded,
+       s.amount - COALESCE(SUM(r.amount), 0) AS net
+FROM sales s
+LEFT JOIN refunds r ON r.sale_id = s.id
+GROUP BY s.id;
+```
+
+```
+id  sold  refunded  net
+1   5000  1500      3500
+2   2000  0         2000
+```
+
+Two constraints, one trigger, and the two most expensive refund bugs are gone.
+
+---
+
+## Other Gateways
+
+Stripe was the example here, but the same questions come up everywhere. With Razorpay Route, your main account is debited for the refund, and you get the seller's part back from their linked account with a reversal, by hand or with an auto-reverse setting. With Cashfree Easy Split, it depends on timing: before the split the customer is refunded directly, after the split but before settlement it comes out of the merchant and vendor balances, and after settlement it's adjusted against future settlements (or held if balances are low). Different names, same idea: decide where the money comes from, then record the refund as its own row.
+
+---
+
+## Further Reading
+
+**Stripe**
+- [Understand how charges work in a Connect integration (Refunds section)](https://docs.stripe.com/connect/charges)
+
+**Razorpay**
+- [Refund to Customers (Route)](https://razorpay.com/docs/payments/route/refund)
+
+**Cashfree**
+- [Refund Scenarios](https://www.cashfree.com/docs/payments/split/refund/scenarios)
