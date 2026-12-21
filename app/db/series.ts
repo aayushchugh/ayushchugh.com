@@ -14,6 +14,10 @@ export type SeriesPart = {
 export type SeriesWithParts = Series & {
 	parts: SeriesPart[];
 	totalMinutes: number;
+	/** Parts listed in the series data, published or not. */
+	plannedParts: number;
+	/** True only when the series is marked complete and every listed part is published. */
+	isComplete: boolean;
 };
 
 function toPart(post: BlogPost, index: number): SeriesPart {
@@ -36,10 +40,13 @@ export function getAllSeries(): SeriesWithParts[] {
 				.map((slug) => posts.get(slug))
 				.filter((p): p is BlogPost => Boolean(p))
 				.map(toPart);
+			const plannedParts = s.posts.length;
 			return {
 				...s,
 				parts,
 				totalMinutes: parts.reduce((sum, p) => sum + p.minutes, 0),
+				plannedParts,
+				isComplete: s.status === "complete" && parts.length === plannedParts,
 			};
 		})
 		.filter((s) => s.parts.length > 0);
@@ -70,4 +77,16 @@ export function formatTotal(minutes: number) {
 	const h = Math.floor(minutes / 60);
 	const m = minutes % 60;
 	return m ? `${h} hr ${m} min` : `${h} hr`;
+}
+
+function plural(n: number, word: string) {
+	return `${n} ${word}${n === 1 ? "" : "s"}`;
+}
+
+/** "9 parts" once a series is fully out, "1 of 9 parts" while parts are still coming. */
+export function partsLabel(s: Pick<SeriesWithParts, "parts" | "plannedParts" | "isComplete">) {
+	if (s.isComplete || s.parts.length >= s.plannedParts) {
+		return plural(s.parts.length, "part");
+	}
+	return `${s.parts.length} of ${plural(s.plannedParts, "part")}`;
 }

@@ -7,7 +7,12 @@ import {
 	SeriesPartList,
 } from "app/components/series-playlist";
 import { Container, SectionLabel } from "app/components/ui";
-import { formatTotal, getAllSeries, getSeries } from "app/db/series";
+import {
+	formatTotal,
+	getAllSeries,
+	getSeries,
+	partsLabel,
+} from "app/db/series";
 import { generateBreadcrumbJsonLd } from "app/utils/jsonLd";
 
 export function generateStaticParams() {
@@ -98,8 +103,8 @@ export default function SeriesPage({ params }) {
 					{s.description}
 				</p>
 				<p className="mt-6 font-mono text-caption uppercase text-muted">
-					{s.parts.length} parts · {formatTotal(s.totalMinutes)} ·{" "}
-					{s.status === "complete" ? "Complete" : "New parts coming"}
+					{partsLabel(s)} · {formatTotal(s.totalMinutes)} ·{" "}
+					{s.isComplete ? "Complete" : "New parts coming"}
 				</p>
 				<SeriesActions parts={s.parts} />
 			</Container>

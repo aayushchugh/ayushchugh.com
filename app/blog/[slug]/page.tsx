@@ -206,6 +206,7 @@ export default function Blog({ params }) {
 										part,
 									}),
 								)}
+								total={inSeries.series.plannedParts}
 								current={post.slug}
 							/>
 						)}

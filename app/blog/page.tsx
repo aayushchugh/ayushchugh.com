@@ -62,7 +62,7 @@ export const metadata: Metadata = {
 function seriesTag(slug: string) {
 	const found = getSeriesForPost(slug);
 	return found
-		? `Part ${found.part.part} of ${found.series.parts.length} · ${found.series.title}`
+		? `Part ${found.part.part} of ${found.series.plannedParts} · ${found.series.title}`
 		: undefined;
 }
 
