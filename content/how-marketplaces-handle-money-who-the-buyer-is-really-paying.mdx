@@ -1,0 +1,223 @@
+---
+title: "How Marketplaces Handle Money: Who the Buyer Is Really Paying"
+publishedAt: "2026-12-21T13:00:00.000Z"
+summary: "Follow one marketplace sale from checkout to payout, and learn why deciding the merchant of record, who the buyer is legally buying from, comes before any code because it decides who owes tax, handles disputes and issues refunds."
+coverImage: "https://cdn.ayushchugh.com/article-covers/marketplace-v2-part-1-cover.png"
+ogImage: "https://cdn.ayushchugh.com/article-covers/marketplace-v2-part-1-cover.png"
+excerpt: "Decide who the merchant of record is before you write any code."
+category: Engineering
+topic: Payments
+---
+Most apps have two parties: you and your customer. A customer pays, you get the money, done.
+
+A marketplace is different. It's a platform where a **buyer** pays, but someone else, the **seller**, delivers: an event ticket, a room for the night, a ride, a piece of freelance work. Apps like Airbnb, Uber and Etsy, and most ticketing apps, are marketplaces. The **platform** sits in the middle and usually takes a fee.
+
+That one change makes money much harder to get right. Every sale now touches three parties, and every refund, fee, tax and dispute has to be split between them.
+
+This article follows one sale from the buyer's card to the seller's bank, and covers the one decision you have to make before you write any code.
+
+> **In a marketplace, the hard part isn't taking a payment. It's deciding whose payment it is.**
+
+*Part 1 of How Marketplaces Handle Money. You don't need the other parts to follow this one.*
+
+---
+
+## 1. Let's Start With a Simple Question
+
+Say you buy a $50 concert ticket on a ticketing app. Who did you pay?
+
+It feels like you paid the band, or the venue, or whoever is selling the ticket. They bought the seller's ticket, the seller's room, the seller's handmade mug.
+
+But the card was charged by the **platform**. The platform's checkout page took the card. The platform's payment account received the money.
+
+So right after the payment:
+
+- The buyer's money is **with the platform**
+- The seller hasn't been paid anything yet
+- The platform owes most of that money to the seller
+
+That last line is the whole game. A marketplace is a business that is **always holding money that belongs to someone else**.
+
+---
+
+## 2. One Sale, End to End
+
+Let's follow one example sale: a $50 ticket, with a $5 platform fee.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-1/01-three-parties.png" alt="One $50 sale: the buyer pays the platform, the platform keeps a $5 fee, and the seller receives the remaining $45 later as a payout" />
+1. **Charge**: the buyer pays $50. The money lands with the platform's payment processor.
+2. **Split**: the platform's code decides $5 is its fee and $45 belongs to the seller.
+3. **Hold**: the $45 sits as the seller's balance. Nothing has left the system yet.
+4. **Payout**: later (days, or after the event), the $45 is sent to the seller's bank account.
+
+Notice that steps 1 and 4 can be days or weeks apart.
+
+During that gap, a lot can happen. The buyer asks for a refund. The buyer's bank opens a dispute. The event is cancelled. The seller's bank details turn out to be wrong.
+
+💡 Insight
+
+> A payment is one moment
+>
+> A marketplace sale is a **timeline**, and your system has to know where every dollar is at every point on it
+
+---
+
+## 3. The Three Parties Want Different Things
+
+Each party cares about something different:
+
+- **The buyer** wants to pay easily, get what they paid for, and get money back if something goes wrong
+- **The seller** wants to get paid fast and know exactly what they'll receive
+- **The platform** wants its fee, and doesn't want to lose money when something goes wrong
+
+Think of a food delivery app. You want your money back if the order never arrives. The restaurant wants to be paid for the food it already cooked. The app wants its fee either way.
+
+These pull against each other.
+
+Sellers want payouts **today**. But if the platform pays out today and the buyer gets a refund tomorrow, who covers it? The money is already in the seller's bank.
+
+This is why marketplaces hold funds, take reserves, and collect from sellers later. None of it is random. It's the platform managing the risk of holding someone else's money.
+
+---
+
+## 4. Who Is the Buyer Actually Buying From?
+
+Here's the most important question in marketplace payments:
+
+> **Who is the merchant of record?**
+
+The **merchant of record** is the business the buyer is legally buying from. It's usually the name on the buyer's card statement.
+
+There are two basic models:
+
+**Platform as merchant of record.** The platform sells to the buyer. The seller is more like a supplier. App stores work this way: you buy from the store, not from the developer.
+
+**Platform as facilitator.** The seller sells to the buyer. The platform just provides the checkout and takes a fee. Many service marketplaces work this way.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-1/02-merchant-of-record.png" alt="Merchant of record compared with facilitator: who the buyer buys from, who owes tax, who handles disputes and who issues refunds in each model" />
+### Key Understanding
+
+The merchant of record usually carries:
+
+- **Tax**: collecting and paying sales tax, VAT or GST on the sale
+- **Disputes**: answering chargebacks, and losing the money when they're lost
+- **Refunds**: being the one the buyer asks, and the one who pays
+- **Compliance**: receipts, consumer law, card network rules
+
+So choosing a model isn't a technical detail. It decides who owns every hard problem that comes later.
+
+---
+
+## 5. Why You Decide This Before Writing Code
+
+It's tempting to pick a payment setup that works and figure out the rest later.
+
+The problem is that the model shows up everywhere:
+
+- Which account the charge is created on
+- Whose name the buyer sees on their statement
+- Whose balance goes negative when a dispute is lost
+- Who has to register for tax, and where
+- What your terms of service say
+
+Changing it later means migrating live money, rewriting contracts, and sometimes re-onboarding every seller.
+
+💡 Insight
+
+> In most code, a wrong decision costs you a refactor
+>
+> In payments, a wrong decision costs you **real money that belongs to someone else**
+
+At work I build payments for a ticketing platform, and nearly every hard money question we hit traces back to this one: who is responsible for this sale?
+
+---
+
+## 6. The Platform Is Always in the Middle
+
+Even in the facilitator model, the platform rarely gets to step out of the way.
+
+- If a seller disappears after a dispute, the payment processor often comes to the **platform** for the money
+- If a seller's balance can't cover a refund, someone still has to refund the buyer
+- In many places, marketplace laws make the **platform** collect tax, even when it isn't the merchant of record (the series' part on taxes covers this)
+
+So whichever model you choose, design as if the platform will be asked to cover the gap. Because sometimes it will.
+
+---
+
+## 7. Final Mental Model
+
+A marketplace sale is:
+
+- Three parties → buyer, platform, seller
+- One charge → the platform collects the money
+- A split → fee for the platform, the rest for the seller
+- A hold → money waits as the seller's balance
+- A payout → money finally leaves to the seller's bank
+
+And over all of it, one decision:
+
+> **Who is the merchant of record?**
+> **That answer decides who owns tax, refunds and disputes**
+
+---
+
+## Final Thought
+
+Before you open the payment provider's docs, write one sentence:
+
+> **"The buyer is buying from \_\_\_\_\_, and if money goes missing, \_\_\_\_\_ pays."**
+
+If you can't fill in both blanks, you're not ready to pick an integration yet.
+
+---
+
+## What Comes Next
+
+Once you know who the merchant of record is (who the buyer is legally buying from), you have to actually move the money.
+
+With Stripe Connect, there are three different ways to charge a buyer and pay a seller, and they don't behave the same when things go wrong.
+
+> **[How Marketplaces Handle Money: Charging Buyers and Paying Sellers](/blog/how-marketplaces-handle-money-charging-buyers-and-paying-sellers)**
+
+That's the next article in the series.
+
+---
+
+## Bonus
+
+You can see the merchant of record model of apps you already use, without writing any code.
+
+Open your bank or card statement and find a few recent purchases from marketplaces: a ride, a food order, an app subscription, a holiday rental.
+
+For each one, look at the name on the statement:
+
+- If it shows the **platform's** name, the platform is most likely the merchant of record
+- If it shows the **seller's** name (sometimes with the platform's name next to it), the seller most likely is
+
+Then think about what happened the last time you needed a refund from that app. Who did you ask? Who actually sent the money back?
+
+You'll start to see the same pattern everywhere: the name on the statement is usually the one who deals with the problems.
+
+---
+
+## Other Gateways
+
+This article uses Stripe Connect as the example, but the same idea exists in other payment gateways. Razorpay calls it **Route**: it splits incoming payments between your sellers, which it calls Linked Accounts, using transfers and reversals, and lets you control when they settle. Cashfree calls it **Easy Split**: it collects the customer's payment, deducts the platform's commission and settles the rest to your vendors automatically.
+
+The names change, but the question in this article doesn't: who is the buyer really paying, and who is on the hook when something goes wrong?
+
+---
+
+## Further Reading
+
+**Stripe**
+
+- [Introduction to SaaS platforms and marketplaces with Connect](https://docs.stripe.com/connect/saas-platforms-and-marketplaces)
+
+**Razorpay**
+
+- [Razorpay Route](https://razorpay.com/docs/payments/route/)
+
+**Cashfree**
+
+- [Easy Split Overview](https://www.cashfree.com/docs/payments/split/overview)
