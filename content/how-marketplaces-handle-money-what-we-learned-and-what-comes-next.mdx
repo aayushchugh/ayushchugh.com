@@ -1,0 +1,133 @@
+---
+title: "How Marketplaces Handle Money: What We Learned and What Comes Next"
+publishedAt: "2026-12-21T20:00:00.000Z"
+summary: "The end of the series: seven rules for handling money in a marketplace, how they fit together across one sale's life, common mistakes, a launch checklist you can copy, and what comes next."
+coverImage: "https://cdn.ayushchugh.com/article-covers/marketplace-v2-outro-cover.png"
+ogImage: "https://cdn.ayushchugh.com/article-covers/marketplace-v2-outro-cover.png"
+excerpt: "Seven rules for marketplace money, a launch checklist, and what's next."
+category: Engineering
+topic: Payments
+---
+A marketplace is an app where a **buyer** pays, but someone else, the **seller**, delivers. A fan buys a concert ticket and an organizer runs the show. You order dinner and a restaurant cooks it. The **platform** in the middle takes the payment, keeps a fee and owes the rest to the seller.
+
+This series followed that money through every step of a sale. This last article pulls it together into seven rules you can use on any marketplace, with any payment provider.
+
+> **Most marketplace money bugs come from one decision made in the wrong place, or never made at all.**
+
+*The final article in a series on how marketplaces handle money. You don't need the earlier parts to follow this one.*
+
+---
+
+## 1. The Seven Rules
+
+Here's everything the series covered, one rule per part.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-outro/01-seven-rules.png" alt="The seven rules as a checklist: decide the merchant of record, pick the charge type by risk, use integer cents and one fee function, keep tax as its own line, refunds are new records, collect evidence and move money on the final outcome, reconcile every day" />
+1. **Decide who the merchant of record is before writing code.** The merchant of record is who the buyer is legally buying from. It decides who owes tax, who handles refunds and who loses money in a dispute.
+2. **Pick the charge type by who carries refunds and disputes.** A payment can sit on the seller's account or on the platform's. Whichever one holds it takes the hit when money goes back.
+3. **Store money as integer cents and do fee math in one function.** Decimals like 0.1 drift in code. Whole numbers don't. One function means one rounding rule.
+4. **Keep tax as its own line and save the rate and rule used.** Rates change. Old orders must still explain themselves years later.
+5. **A refund is a new record. Never edit the sale.** Editing hides what happened. Adding keeps history you can explain.
+6. **Collect evidence at sale time, and move seller money only on the final outcome.** Disputes are won with proof you saved before anyone asked.
+7. **Never trust one webhook. Reconcile against the processor every day.** Notifications get lost. A daily check finds what they missed.
+
+---
+
+## 2. How They Fit Together
+
+The rules aren't seven separate ideas. They follow one sale through its life.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-outro/02-money-lifecycle.png" alt="One sale's life: charge, split, tax, payout, refund, dispute and reconcile, with the rule that keeps each step correct" />
+Take a $50 concert ticket:
+
+- **Charge:** the fan pays. Rule 1 already decided whose name is on their card statement, and rule 2 decided whose account holds the money.
+- **Split:** the platform keeps a fee and the organizer's share waits. Rule 3 makes sure the numbers add up to the exact cent.
+- **Tax:** tax is added as its own line, with its rate and place saved (rule 4).
+- **Payout:** the organizer's share moves to their bank after the event.
+- **Refund:** the fan can't make it. A new refund record points at the sale (rule 5).
+- **Dispute:** another fan says they never got in. The ticket scan you saved at the door is your evidence (rule 6).
+- **Reconcile:** at the end of the day, every one of these steps is checked against the payment provider's records (rule 7).
+
+Each early decision makes the later ones easier. Get rule 1 wrong and every rule after it gets harder.
+
+💡 Insight
+
+> The best time to design for refunds, disputes and tax is before your first sale
+>
+> The second best time is before your hundredth
+
+---
+
+## 3. Common Mistakes
+
+These are the mistakes that show up again and again:
+
+- **Picking a charge type because the tutorial used it**, then finding out the platform pays for every dispute
+- **Storing money as floats** and finding a few cents missing in a monthly report
+- **Hardcoding one tax rate** and having to rewrite checkout when it changes
+- **Updating the sale row on refund**, so last month's numbers quietly change
+- **Paying the seller instantly**, then having no money to cover a refund or chargeback
+- **Treating webhooks as the truth**, and never noticing the one that didn't arrive
+
+None of them look like bugs on day one. All of them become bugs at scale.
+
+---
+
+## 4. A Checklist Before You Launch
+
+Copy this into your project notes and answer every line before real money flows:
+
+```
+[ ] Who is the merchant of record? (platform or seller)
+[ ] Which charge type, and who carries refunds and disputes?
+[ ] Are all amounts stored as integers in the smallest unit?
+[ ] Is there one function for all fee math, with one rounding rule?
+[ ] Is tax its own line, with rate, place and rule saved per order?
+[ ] Are refunds new records that point at the original sale?
+[ ] Is there a guard against refunding more than was paid?
+[ ] How long is seller money held before payout?
+[ ] What evidence is saved at sale time for disputes?
+[ ] What happens when a seller's balance can't cover what they owe?
+[ ] Are webhook handlers safe to run twice?
+[ ] Does a daily job compare your records with the processor's?
+```
+
+If any line is "we'll figure it out later", that's the line to work on first.
+
+---
+
+## 5. What Comes Next
+
+One idea kept coming back in this series: money records should only ever be **added**, never edited. Refunds add a record. Debts add a record. Corrections add a record.
+
+That idea has a name in accounting: a **double-entry ledger**. Every movement of money is written as two entries that always balance, so you can prove where every cent came from and where it went.
+
+The next series builds one from scratch: a wallet where balances are never just a number you edit, debts are tracked properly, and every movement can be explained.
+
+---
+
+## Final Thought
+
+Before you ship your next payment feature, ask yourself:
+
+> **If this money goes back, who pays, and how will I know it was recorded right?**
+
+If you can answer both, you've learned what this series was trying to teach.
+
+---
+
+## Other Gateways
+
+Everything here applies outside Stripe too. On Razorpay, marketplaces use Route: sellers are linked accounts, payments are split with transfers, and refunds come back from sellers with reversals. On Cashfree, Easy Split does the same with vendors, commissions and settlements. One difference to watch for: Cashfree's order amount is a decimal in rupees, not an integer in paise, so convert carefully at the edge of your code. The names change from gateway to gateway. The seven rules don't.
+
+## Further Reading
+
+- Stripe: [Introduction to SaaS platforms and marketplaces with Connect](https://docs.stripe.com/connect/saas-platforms-and-marketplaces)
+- Stripe: [Understand how charges work in a Connect integration](https://docs.stripe.com/connect/charges)
+- Stripe: [Payout reconciliation report](https://docs.stripe.com/reports/payout-reconciliation)
+- Razorpay: [Razorpay Route](https://razorpay.com/docs/payments/route/)
+- Razorpay: [Refund to Customers (Route)](https://razorpay.com/docs/payments/route/refund)
+- Razorpay: [View Reports (Route)](https://razorpay.com/docs/payments/route/reports)
+- Cashfree: [Easy Split Overview](https://www.cashfree.com/docs/payments/split/overview)
+- Cashfree: [Create Order](https://www.cashfree.com/docs/api-reference/payments/latest/orders/create)
+- Cashfree: [Reconciliation (Easy Split)](https://cashfree.com/docs/payments/split/reports/recon)
