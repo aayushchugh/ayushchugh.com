@@ -20,6 +20,8 @@ Maybe you've seen the other side of this yourself: a charge on your card stateme
 
 For a marketplace, that's painful. The money may already be split, the seller may already be paid out, and now you have a deadline to prove the sale was real.
 
+The ideas come first, in plain words, and they work with any payment provider. Near the end, there's a short section on how Stripe names each piece, followed by Razorpay and Cashfree.
+
 > **You win disputes with evidence you collected at the time of the sale, not with evidence you go looking for after**
 
 ---
@@ -42,13 +44,13 @@ The important part: **the bank decides, not you.** You can only send evidence an
 
 ## 2. The Lifecycle
 
-Every dispute goes through the same steps. On Stripe, you can see them as the dispute's `status`.
+Every dispute goes through the same steps.
 
-<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-6/01-dispute-lifecycle.png" alt="A dispute opens and the money plus a fee are pulled, it needs a response before a deadline, goes under review, and ends as won with the money returned or lost" />
+<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-6/01-dispute-lifecycle-v2.png" alt="A dispute opens and the money plus a fee are pulled, it needs a response before a deadline, goes under review, and ends as won with the money returned or lost" />
 1. **Opened**: the bank files the dispute. The disputed amount **and a dispute fee** are taken from your balance right away. You don't get to wait and see.
-2. **Needs response** (`needs_response`): you have until a deadline (Stripe shows it as `evidence_details.due_by`) to send evidence. Usually a week or two. Miss it and you lose automatically.
-3. **Under review** (`under_review`): the bank is looking at your evidence. This can take weeks, sometimes a couple of months.
-4. **Won or lost** (`won` / `lost`): if you win, the disputed amount comes back. If you lose, it's gone for good.
+2. **Needs response**: you have until a deadline to send evidence. Usually a week or two. Miss it and you lose automatically.
+3. **Under review**: the bank is looking at your evidence. This can take weeks, sometimes a couple of months.
+4. **Won or lost**: if you win, the disputed amount comes back. If you lose, it's gone for good.
 
 In many setups, the dispute fee isn't returned even if you win. Check your processor's terms.
 
@@ -62,12 +64,12 @@ In many setups, the dispute fee isn't returned even if you win. Check your proce
 
 ## 3. Who Pays in a Marketplace?
 
-It depends on the **charge type**: whether the charge sits on the seller's account or on the platform's. On Stripe Connect there are three:
+It depends on how the sale was charged: whether the charge sits on the seller's account or on the platform's. There are three common ways:
 
-- **Direct charges**: the seller's account made the charge, so the seller's account is usually debited for the dispute.
-- **Destination charges** and **separate charges and transfers**: the platform made the charge, so the **platform's** balance is debited first.
+- **Charge on the seller's account**: the seller's account made the charge, so the seller's account is usually debited for the dispute.
+- **Charge on the platform, forward the seller's share** and **charge now, pay sellers later**: the platform made the charge, so the **platform's** balance is debited first.
 
-In the second case, the platform is out of pocket, and then has to decide whether to recover the money from the seller (for example with a **transfer reversal**, which pulls back money already sent to the seller's account).
+In the second case, the platform is out of pocket, and then has to decide whether to recover the money from the seller (for example by pulling back money already sent to the seller's account).
 
 Most platforms pass the cost to the seller when the seller caused it (event cancelled, item never shipped), and absorb it when the platform caused it (fraud that the platform's checks missed). Whatever your rule is:
 
@@ -150,7 +152,7 @@ A dispute in a marketplace means:
 
 - The bank decides → you only send evidence
 - Money leaves at the start → plan for weeks of not knowing
-- Who pays → depends on your charge type and your written rule
+- Who pays → depends on how the sale was charged and your written rule
 - Seller money → moves only on the final outcome
 - Short balance → becomes a tracked debt, not a mystery negative number
 
@@ -211,13 +213,13 @@ function buildEvidence(sale) {
     .join("\n");
 
   return {
-    customer_name: sale.buyerName,
-    customer_email_address: sale.buyerEmail,
-    customer_purchase_ip: sale.buyerIp,
+    buyer_name: sale.buyerName,
+    buyer_email: sale.buyerEmail,
+    purchase_ip: sale.buyerIp,
     product_description: sale.item,
     service_date: sale.eventDate,
-    refund_policy_disclosure: `Buyer accepted the terms and refund policy at checkout on ${sale.termsAcceptedAt}.`,
-    access_activity_log: scans || "No tickets were scanned.",
+    refund_policy: `Buyer accepted the terms and refund policy at checkout on ${sale.termsAcceptedAt}.`,
+    usage_log: scans || "No tickets were scanned.",
   };
 }
 
@@ -232,27 +234,40 @@ Run `node evidence.js`:
 
 ```
 {
-  customer_name: 'Jane Doe',
-  customer_email_address: 'jane@example.com',
-  customer_purchase_ip: '203.0.113.7',
+  buyer_name: 'Jane Doe',
+  buyer_email: 'jane@example.com',
+  purchase_ip: '203.0.113.7',
   product_description: '2 x General Admission, Summer Music Night',
   service_date: '2026-11-14',
-  refund_policy_disclosure: 'Buyer accepted the terms and refund policy at checkout on 2026-10-02T10:15:00Z.',
-  access_activity_log: 'T-1 scanned at 2026-11-14T19:02:11Z (North gate)\n' +
+  refund_policy: 'Buyer accepted the terms and refund policy at checkout on 2026-10-02T10:15:00Z.',
+  usage_log: 'T-1 scanned at 2026-11-14T19:02:11Z (North gate)\n' +
     'T-2 scanned at 2026-11-14T19:02:40Z (North gate)'
 }
 All evidence fields filled
 ```
 
-The field names match Stripe's dispute evidence fields, so this object is close to what you'd send. Files like the receipt are uploaded separately.
+This object is close to what a payment processor asks for when you respond to a dispute. Files like the receipt are uploaded separately.
 
 Now try deleting `buyerIp` from the sale and run it again. The check at the bottom tells you exactly what's missing. Run that check on a few real sales, and you'll find out what your system isn't saving yet.
 
 ---
 
+## How Stripe Does It
+
+Everything above works the same with any provider. Here's how Stripe Connect names each piece, if you're building on Stripe.
+
+- **The lifecycle** shows up as the dispute's `status`: `needs_response`, `under_review`, then `won` or `lost`.
+- **The deadline** to send evidence is `evidence_details.due_by`.
+- **Charging on the seller's account** is a **direct charge**, so the seller's **connected account** (their Stripe account, linked to your platform) is usually debited for the dispute.
+- **Charging on the platform and forwarding the seller's share** is a **destination charge**, and **charging now and paying sellers later** is **separate charges and transfers**. With both, the platform's balance is debited first.
+- **Pulling back money already sent to the seller** is a **transfer reversal**.
+- **The evidence object** from the Bonus maps to Stripe's dispute evidence fields: `buyer_name` is `customer_name`, `buyer_email` is `customer_email_address`, `purchase_ip` is `customer_purchase_ip`, `refund_policy` is `refund_policy_disclosure` and `usage_log` is `access_activity_log`. `product_description` and `service_date` keep their names.
+
+---
+
 ## Other Gateways
 
-Stripe was the example here, and the shape is similar elsewhere. On Razorpay, you either accept a dispute (the customer is refunded) or contest it with documents; the bank decides, and a lost dispute is deducted from you as the merchant. On Cashfree, you get an email when a dispute opens, and the window to respond with evidence is short: 3 days, or 1 day for fraud disputes, and accepting or not responding means the customer is refunded. With a window that short, evidence saved at sale time isn't a nice extra. It's the only way to answer in time.
+Stripe isn't the only way to handle this, and the shape is similar elsewhere. On Razorpay, you either accept a dispute (the customer is refunded) or contest it with documents; the bank decides, and a lost dispute is deducted from you as the merchant. On Cashfree, you get an email when a dispute opens, and the window to respond with evidence is short: 3 days, or 1 day for fraud disputes, and accepting or not responding means the customer is refunded. With a window that short, evidence saved at sale time isn't a nice extra. It's the only way to answer in time.
 
 ---
 
