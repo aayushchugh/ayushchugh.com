@@ -12,6 +12,8 @@ A marketplace is a platform where a buyer pays, and someone else, the seller, de
 
 This article is about what happens when a sale needs to be undone.
 
+The ideas come first, in plain words, and they work with any payment provider. Near the end, there's a short section on how Stripe handles each piece, followed by Razorpay and Cashfree.
+
 *Part 5 of How Marketplaces Handle Money. You don't need the other parts to follow this one.*
 
 In a normal shop, a refund is simple. The shop got the money, the shop gives it back.
@@ -100,20 +102,20 @@ If the seller never sells again, the platform is left holding that loss. That's 
 
 ---
 
-## 4. How This Looks on Stripe Connect
+## 4. Getting the Seller's Share Back
 
-With Stripe Connect and **destination charges** (the charge sits on the platform's account, not the seller's), the platform creates the charge and Stripe transfers the seller's share to their connected account.
+Say the platform charges the buyer and then forwards the seller's share to them. That's a common way to set up a marketplace.
 
-When you refund, two options matter:
+When you refund, two choices matter:
 
-- `reverse_transfer: true` pulls the seller's share back from their connected account, in proportion to the refund. Without it, the **platform** pays the whole refund.
-- `refund_application_fee: true` gives back the platform's fee too, in proportion. Without it, the platform keeps its fee.
+- **Pull back the seller's share**, in proportion to the refund. If you don't, the **platform** pays the whole refund.
+- **Give back the platform's fee**, in proportion. If you don't, the platform keeps its fee.
 
-You can also reverse a transfer on its own with a **transfer reversal**, when you need to pull money back from a seller outside of a refund.
+You can also pull money back from a seller on its own, outside of a refund, when you need to.
 
-If the connected account doesn't have enough balance to cover the reversal, its balance can go negative. Stripe then recovers it from that account's future payments, and for most platform setups, the platform is on the hook if it never does.
+If the seller's balance doesn't have enough to cover it, their balance can go negative. That gets recovered from their future payments, and in most setups, the platform is on the hook if it never does.
 
-The point isn't to memorise the API. It's that **every refund needs two answers**: where the buyer's money comes from, and what happens to the platform's fee.
+The point isn't to memorise any one provider's API. It's that **every refund needs two answers**: where the buyer's money comes from, and what happens to the platform's fee.
 
 ---
 
@@ -149,7 +151,7 @@ The fix is an **idempotency key**: a unique id for each request, so running the 
 
 - When a refund is requested, create a unique key for that request
 - Save it with the refund, with a unique constraint
-- Send the same key to the payment processor (Stripe accepts an `Idempotency-Key` header)
+- Send the same key to the payment processor too, so it can catch the repeat on its side
 
 If the same request arrives twice, the second one hits the unique key and does nothing.
 
@@ -273,9 +275,22 @@ Two constraints, one trigger, and the two most expensive refund bugs are gone.
 
 ---
 
+## How Stripe Does It
+
+Everything above works the same with any provider. Here's how Stripe Connect handles each piece, if you're building on Stripe.
+
+- **Charging on the platform and forwarding the seller's share** is a **destination charge**. The charge sits on the platform's account, and Stripe transfers the seller's share to their **connected account** (the seller's Stripe account, linked to your platform).
+- **Pulling back the seller's share** is the `reverse_transfer: true` option on a refund. It reverses the transfer in proportion to the refund.
+- **Giving back the platform's fee** is the `refund_application_fee: true` option. The platform's cut is called an **application fee**.
+- **Pulling money back outside a refund** is a **transfer reversal**.
+- **A negative seller balance** can happen when the connected account can't cover the reversal. Stripe then recovers it from that account's future payments, and for most platform setups, the platform is on the hook if it never does.
+- **The idempotency key** goes in an `Idempotency-Key` header on the request.
+
+---
+
 ## Other Gateways
 
-Stripe was the example here, but the same questions come up everywhere. With Razorpay Route, your main account is debited for the refund, and you get the seller's part back from their linked account with a reversal, by hand or with an auto-reverse setting. With Cashfree Easy Split, it depends on timing: before the split the customer is refunded directly, after the split but before settlement it comes out of the merchant and vendor balances, and after settlement it's adjusted against future settlements (or held if balances are low). Different names, same idea: decide where the money comes from, then record the refund as its own row.
+Stripe isn't the only way to build this, and the same questions come up everywhere. With Razorpay Route, your main account is debited for the refund, and you get the seller's part back from their linked account with a reversal, by hand or with an auto-reverse setting. With Cashfree Easy Split, it depends on timing: before the split the customer is refunded directly, after the split but before settlement it comes out of the merchant and vendor balances, and after settlement it's adjusted against future settlements (or held if balances are low). Different names, same idea: decide where the money comes from, then record the refund as its own row.
 
 ---
 
