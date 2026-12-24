@@ -20,6 +20,8 @@ Most engineers treat tax as "multiply by a number and add it". That works until 
 
 A quick note before we start: this is about how to **model** tax in your system as an engineer, not tax advice. Which rules apply to your business is a question for an accountant.
 
+The ideas come first, in plain words, and they work with any payment provider. Near the end, there's a short section on how Stripe handles tax, followed by Razorpay and Cashfree.
+
 ---
 
 ## 1. Let's Start With What Tax Actually Is
@@ -145,7 +147,7 @@ Then old orders stay explainable forever, even after the rate changes.
 
 Keeping up with thousands of tax places and their changes is a full-time job for a whole team.
 
-That's why tax engines exist. **Stripe Tax** is one example, and there are others like Avalara. You send them what's being sold, its type and the place, and they return the rate and the amount.
+That's why **tax engines** exist. Some payment providers have one built in, and there are separate ones like Avalara. You send them what's being sold, its type and the place, and they return the rate and the amount.
 
 Your job is not to know every rate. It's to:
 
@@ -272,9 +274,20 @@ Now change the fee's tax rate and run it again. Only one line changes, and the i
 
 ---
 
+## How Stripe Does It
+
+Everything above works the same with any provider. Here's how it looks on Stripe.
+
+- **The tax engine** is **Stripe Tax**, Stripe's built-in one. You send it what's being sold and where, and it returns the rate and the amount.
+- **The platform collecting tax under marketplace facilitator rules** is covered too: Stripe Tax can collect tax when the platform is the one liable for it. Stripe's tax for marketplaces docs explain the setup.
+
+You still store its answer on each line, with the rate, place and rule, exactly as shown above.
+
+---
+
 ## Other Gateways
 
-This article used Stripe as the example, and Stripe Tax can collect tax when the platform is the one liable for it. Razorpay and Cashfree are different here. Their docs cover GST on the gateway's own fees (and, for Cashfree, TDS that may be deducted on payouts), not collecting tax on your sellers' sales. So with either of them, you'd pair the payment flow with a tax service or your own tax rules, and still store tax per line as shown above.
+Razorpay and Cashfree are different here. Their docs cover GST on the gateway's own fees (and, for Cashfree, TDS that may be deducted on payouts), not collecting tax on your sellers' sales. So with either of them, you'd pair the payment flow with a tax service or your own tax rules, and still store tax per line as shown above.
 
 ---
 
