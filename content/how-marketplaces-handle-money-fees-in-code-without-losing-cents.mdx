@@ -18,6 +18,8 @@ This article is about doing that math without losing cents:
 
 It sounds like simple math. It is simple math. That's exactly why it breaks in ways nobody notices until the numbers don't add up.
 
+The ideas come first, in plain words, and they work with any payment provider. Near the end, there's a short section on how Stripe handles amounts and fees, followed by Razorpay and Cashfree.
+
 *Part 3 of How Marketplaces Handle Money. You don't need the other parts to follow this one.*
 
 ---
@@ -27,7 +29,7 @@ It sounds like simple math. It is simple math. That's exactly why it breaks in w
 Every sale in a marketplace usually carries two fees, and they are not the same thing.
 
 - **Platform fee**: what **you** charge for running the marketplace. You decide it.
-- **Processing fee**: what the **payment processor** (like Stripe) charges to move the card payment. They decide it.
+- **Processing fee**: what the **payment processor** (the company that moves the card payment for you) charges. They decide it.
 
 The platform fee is your income. The processing fee is your cost.
 
@@ -103,7 +105,7 @@ So $50.00 becomes `5000` cents. ₹499.00 becomes `49900` paise.
 Integers are exact. Adding, subtracting and comparing them never drifts.
 
 <Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-3/02-float-vs-integer.png" alt="Floats drift: 0.1 + 0.2 gives 0.30000000000000004, while integer cents give exactly 30" />
-This is also what payment APIs expect. Stripe, for example, takes `amount: 5000` with `currency: "usd"` to mean $50.00.
+This is also what most payment APIs expect: an amount of `5000` with the currency set to US dollars means $50.00.
 
 A few rules that come with this:
 
@@ -277,6 +279,17 @@ all fee tests passed
 ```
 
 Look at the third test: a 5% fee on 9 cents is zero. Now try adding a minimum fee to `calculateFees` and write a test for it. That's the kind of edge case real marketplaces hit every day.
+
+---
+
+## How Stripe Does It
+
+Everything above works the same with any provider. Here's how it looks on Stripe.
+
+- **Whole numbers in the smallest unit** is how Stripe takes amounts: `amount: 5000` with `currency: "usd"` means $50.00.
+- **Currencies with no decimals or three decimals** are listed in Stripe's supported currencies docs, so look up the minor units there instead of assuming 2.
+- **The platform fee** is called an **application fee** in Stripe Connect: the platform's cut taken from a charge.
+- **The processing fee** is Stripe's own fee for moving the card payment, kept apart from your platform fee.
 
 ---
 
