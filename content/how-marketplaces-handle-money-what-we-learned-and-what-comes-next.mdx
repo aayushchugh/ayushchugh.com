@@ -10,7 +10,7 @@ topic: Payments
 ---
 A marketplace is an app where a **buyer** pays, but someone else, the **seller**, delivers. A fan buys a concert ticket and an organizer runs the show. You order dinner and a restaurant cooks it. The **platform** in the middle takes the payment, keeps a fee and owes the rest to the seller.
 
-This series followed that money through every step of a sale. This last article pulls it together into seven rules you can use on any marketplace, with any payment provider.
+This series followed that money through every step of a sale. This last article pulls it together into seven rules you can use on any marketplace, with any payment provider. Near the end, there's a short section on how Stripe names the main pieces, followed by Razorpay and Cashfree.
 
 > **Most marketplace money bugs come from one decision made in the wrong place, or never made at all.**
 
@@ -116,9 +116,21 @@ If you can answer both, you've learned what this series was trying to teach.
 
 ---
 
+## How Stripe Does It
+
+The rules don't depend on any provider. If you're building on Stripe, this is what the main pieces are called there:
+
+- **Seller accounts** are **connected accounts** in Stripe Connect.
+- **Charging on the seller's account** is a **direct charge**, and the platform's cut is an **application fee**.
+- **Charging on the platform and forwarding the seller's share** is a **destination charge**.
+- **Charging now and paying sellers later** is **separate charges and transfers**. If a seller was already paid and money has to come back, you reverse the transfer.
+- **The list of every money movement** you reconcile against is the **balance transactions** list.
+
+---
+
 ## Other Gateways
 
-Everything here applies outside Stripe too. On Razorpay, marketplaces use Route: sellers are linked accounts, payments are split with transfers, and refunds come back from sellers with reversals. On Cashfree, Easy Split does the same with vendors, commissions and settlements. One difference to watch for: Cashfree's order amount is a decimal in rupees, not an integer in paise, so convert carefully at the edge of your code. The names change from gateway to gateway. The seven rules don't.
+The same ideas work on other gateways. On Razorpay, marketplaces use Route: sellers are linked accounts, payments are split with transfers, and refunds come back from sellers with reversals. On Cashfree, Easy Split does the same with vendors, commissions and settlements. One difference to watch for: Cashfree's order amount is a decimal in rupees, not an integer in paise, so convert carefully at the edge of your code. The names change from gateway to gateway. The seven rules don't.
 
 ## Further Reading
 
