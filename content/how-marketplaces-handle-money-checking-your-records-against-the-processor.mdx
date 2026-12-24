@@ -13,11 +13,13 @@ A marketplace is a platform where a buyer pays, and someone else, the seller, de
 Money moves in a lot of directions there: charges, fees, taxes, transfers to sellers, payouts to their banks, refunds, disputes. Every one of those movements is recorded in **two places**:
 
 - Your database
-- Your payment processor (Stripe, in our examples)
+- Your payment processor
 
 Most of the time they agree. But "most of the time" isn't good enough for money.
 
 You already do a tiny version of this yourself. When you check your bank app at the end of the month and match each line to something you remember buying, you're reconciling. A marketplace has to do the same thing, every day, for thousands of payments.
+
+The ideas come first, in plain words, and they work with any payment provider. Near the end, there's a short section on where Stripe keeps each piece, followed by Razorpay and Cashfree.
 
 *Part 7 of How Marketplaces Handle Money. You don't need the other parts to follow this one.*
 
@@ -52,7 +54,7 @@ They're fast, and you should use them. But they have rules you have to design fo
 - **Late**: an event can arrive seconds or hours after it happened
 - **Twice**: the same event can be delivered more than once
 - **Out of order**: "payment refunded" can arrive before "payment succeeded"
-- **Never**: if your server was down, deliveries are retried for a while (Stripe retries for up to three days), and then they stop
+- **Never**: if your server was down, deliveries are retried for a while, and then they stop
 
 So two rules for every webhook handler:
 
@@ -71,10 +73,10 @@ So two rules for every webhook handler:
 
 Webhooks are the fast path. Reconciliation is the slow path that catches what the fast path dropped.
 
-<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-7/01-webhook-vs-reconciliation.png" alt="Webhooks update your database within seconds but can be missed, while a daily reconciliation job compares everything and catches what was missed" />
+<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-7/01-webhook-vs-reconciliation-v2.png" alt="Webhooks update your database within seconds but can be missed, while a daily reconciliation job compares everything and catches what was missed" />
 Once a day (or every hour, if you're big enough), a job does this:
 
-1. Pull everything the processor recorded for that period. On Stripe, the **balance transactions** list is the best source: every charge, refund, fee, transfer, dispute and payout that touched your balance, with exact amounts.
+1. Pull everything the processor recorded for that period. The best source is the processor's list of every money movement on your balance: every charge, refund, fee, transfer, dispute and payout, with exact amounts.
 2. Pull everything your database recorded for the same period.
 3. Match them up by id.
 4. Report every record that doesn't match.
@@ -87,11 +89,11 @@ That's it. It's not clever. It's just thorough.
 
 When the two disagree, who's right?
 
-For **money that actually moved**, the processor is. If Stripe says a refund of $20 happened, it happened, whatever your database says.
+For **money that actually moved**, the processor is. If the processor says a refund of $20 happened, it happened, whatever your database says.
 
-For **what the money was for**, you are. Stripe doesn't know which ticket, which seller, which order. That's your data.
+For **what the money was for**, you are. The processor doesn't know which ticket, which seller, which order. That's your data.
 
-So reconciliation isn't "copy Stripe into our database". It's:
+So reconciliation isn't "copy the processor's records into our database". It's:
 
 > **Does every money movement at the processor have a matching record on our side, with the same amount and status?**
 
@@ -178,20 +180,20 @@ Here's the core of a reconciliation job in about 30 lines of Python. Create `rec
 ```python
 # What your database says happened yesterday
 ours = [
-    {"id": "ch_1", "amount": 5000, "status": "succeeded"},
-    {"id": "ch_2", "amount": 2000, "status": "succeeded"},
-    {"id": "ch_3", "amount": 1500, "status": "succeeded"},
-    {"id": "ch_5", "amount": 3000, "status": "pending"},
-    {"id": "ch_6", "amount": 1000, "status": "succeeded"},
+    {"id": "pay_1", "amount": 5000, "status": "succeeded"},
+    {"id": "pay_2", "amount": 2000, "status": "succeeded"},
+    {"id": "pay_3", "amount": 1500, "status": "succeeded"},
+    {"id": "pay_5", "amount": 3000, "status": "pending"},
+    {"id": "pay_6", "amount": 1000, "status": "succeeded"},
 ]
 
 # What the payment processor says happened yesterday
 theirs = [
-    {"id": "ch_1", "amount": 5000, "status": "succeeded"},
-    {"id": "ch_2", "amount": 2500, "status": "succeeded"},
-    {"id": "ch_4", "amount": 4000, "status": "succeeded"},
-    {"id": "ch_5", "amount": 3000, "status": "failed"},
-    {"id": "ch_6", "amount": 1000, "status": "succeeded"},
+    {"id": "pay_1", "amount": 5000, "status": "succeeded"},
+    {"id": "pay_2", "amount": 2500, "status": "succeeded"},
+    {"id": "pay_4", "amount": 4000, "status": "succeeded"},
+    {"id": "pay_5", "amount": 3000, "status": "failed"},
+    {"id": "pay_6", "amount": 1000, "status": "succeeded"},
 ]
 
 def reconcile(ours, theirs):
@@ -218,22 +220,33 @@ print(f"{len(problems)} mismatches out of {len(set(r['id'] for r in ours + their
 Run `python3 reconcile.py`:
 
 ```
-ch_2: amount differs: ours 2000, theirs 2500
-ch_3: missing at processor
-ch_4: missing in our database
-ch_5: status differs: ours pending, theirs failed
+pay_2: amount differs: ours 2000, theirs 2500
+pay_3: missing at processor
+pay_4: missing in our database
+pay_5: status differs: ours pending, theirs failed
 4 mismatches out of 6 records
 ```
 
-One of each kind. In a real job, `ours` comes from a database query and `theirs` from the processor's API (on Stripe, the balance transactions list for the day), and the output goes to an alert instead of the terminal.
+One of each kind. In a real job, `ours` comes from a database query and `theirs` from the processor's API (its list of money movements for the day), and the output goes to an alert instead of the terminal.
 
 The logic doesn't get much more complicated than this. The hard part is running it every single day.
 
 ---
 
+## How Stripe Does It
+
+Everything above works the same with any provider. Here's where each piece lives on Stripe, if you're building on it.
+
+- **Webhooks**: Stripe sends events to your webhook endpoint. If your server is down, it retries delivery for up to three days, and then it stops.
+- **The processor's list of money movements** is the **balance transactions** list. It has every charge, refund, fee, transfer, dispute and payout that touched your balance, with exact amounts, so it's the best source for the daily job.
+- **In the Bonus script**, `theirs` would be the balance transactions list for the day.
+- For payouts, Stripe also has a **payout reconciliation report**, linked below.
+
+---
+
 ## Other Gateways
 
-Stripe was the example here, but every gateway gives you the raw material for this job. Razorpay Route has transfer, reversal and settlement reports for linked accounts that you can export or pull through the API. Cashfree Easy Split has a vendor reconciliation report and API that list vendor transactions, adjustments, settlements and refunds, each with a settlement ID, time and UTR (the bank's reference number for the transfer). The script in the Bonus works the same way with any of them: one list from your database, one from the gateway, compared every day.
+Every gateway gives you the raw material for this job. Razorpay Route has transfer, reversal and settlement reports for linked accounts that you can export or pull through the API. Cashfree Easy Split has a vendor reconciliation report and API that list vendor transactions, adjustments, settlements and refunds, each with a settlement ID, time and UTR (the bank's reference number for the transfer). The script in the Bonus works the same way with any of them: one list from your database, one from the gateway, compared every day.
 
 ---
 
