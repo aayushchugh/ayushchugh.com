@@ -1,7 +1,7 @@
 ---
 title: "How Marketplaces Handle Money: Charging Buyers and Paying Sellers"
 publishedAt: "2026-12-24T15:00:00.000Z"
-summary: "The three ways a marketplace can charge buyers and pay sellers with Stripe Connect, who carries refunds and disputes in each, how sellers are onboarded and verified, and how payouts and holds work."
+summary: "The three ways a marketplace can charge buyers and pay sellers, who carries refunds and disputes in each, how sellers are verified, and how payouts and holds work, with how Stripe Connect names each piece at the end."
 coverImage: "https://cdn.ayushchugh.com/article-covers/marketplace-v2-part-2-cover.png"
 ogImage: "https://cdn.ayushchugh.com/article-covers/marketplace-v2-part-2-cover.png"
 excerpt: "Pick the charge type by who carries refunds and disputes, not by what's easiest to build."
@@ -14,7 +14,7 @@ This article is about the plumbing behind that: where the charge is created, how
 
 One term comes up a lot. The **merchant of record** is the business the buyer is legally buying from, usually the name on their card statement. It decides who carries refunds and disputes.
 
-We'll use Stripe Connect as the example, because it's widely used and its docs are public. Other providers use different names, but the ideas are the same.
+The ideas come first, in plain words, and they work with any payment provider. Near the end, there's a short section on how Stripe names each piece, followed by Razorpay and Cashfree.
 
 > **There's more than one way to charge a buyer and pay a seller, and they only look the same until something goes wrong**
 
@@ -26,12 +26,12 @@ We'll use Stripe Connect as the example, because it's widely used and its docs a
 
 Picture a home rental app. You pay for two nights at someone's flat. The app takes your card, but the money is really for the host.
 
-In Stripe Connect, every seller (here, every host) gets a **connected account**. It's a Stripe account that belongs to the seller but is linked to your platform.
+To make that work, the payment provider gives every seller (here, every host) an account of their own. It belongs to the seller, but it's linked to your platform, so your platform can send money to it.
 
 So now there are two kinds of accounts:
 
 - **The platform account** → yours
-- **Connected accounts** → one per seller
+- **Seller accounts** → one per seller
 
 When a buyer pays, the question is:
 
@@ -43,40 +43,40 @@ There are three answers.
 
 ## 2. The Three Ways to Charge
 
-<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-2/01-charge-types.png" alt="Direct charges, destination charges, and separate charges and transfers compared: which account the charge is created on, who pays the processing fees, and who carries refunds and disputes" />
-**Direct charges.** The charge is created **on the seller's connected account**. The platform takes its cut as an **application fee**. The buyer is paying the seller directly, and the platform is clearly a facilitator.
+<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-2/01-charge-types-v2.png" alt="Three ways to charge compared: charging on the seller's account, charging on the platform's account and forwarding the seller's share, and charging now and paying sellers later. For each: which account the charge lives on, who pays the processing fees, and who carries refunds and disputes" />
+**Charge on the seller's account.** The charge is created **on the seller's account**, and the platform takes its cut as a fee from that charge. The buyer is paying the seller directly, and the platform is clearly a facilitator.
 
-**Destination charges.** The charge is created **on the platform's account**, and part of it is automatically sent to the seller's connected account. The platform is in the middle, so the platform carries the risk.
+**Charge on the platform, forward the seller's share.** The charge is created **on the platform's account**, and the seller's share is automatically sent to the seller's account as part of the same payment. The platform is in the middle, so the platform carries the risk.
 
-**Separate charges and transfers.** The platform charges the buyer on its own account. Later, as a separate step, it creates one or more **transfers** to sellers. This is the most flexible: you can split one charge across several sellers, or wait before paying anyone.
+**Charge now, pay sellers later.** The platform charges the buyer on its own account. Later, as a separate step, it sends one or more **transfers** to sellers. This is the most flexible: you can split one charge across several sellers, or wait before paying anyone.
 
 ---
 
 ## 3. Who Carries the Risk
 
-The three types differ mostly in **who loses money when something goes wrong**.
+The three ways differ mostly in **who loses money when something goes wrong**.
 
-With **direct charges**:
+When the charge is on the **seller's account**:
 
-- The seller's account pays the processing fees by default
+- The seller pays the processing fees
 - Refunds and disputes come out of the seller's balance
-- The platform mostly gets its application fee and steps aside
+- The platform mostly gets its fee and steps aside
 
-With **destination charges** and **separate charges and transfers**:
+When the charge is on the **platform's account** (forwarding, or paying later):
 
-- The platform's account pays the processing fees
+- The platform pays the processing fees
 - Refunds and disputes hit the **platform's** balance first
-- If the seller has already been paid, the platform has to get that money back (for example, by reversing a transfer)
+- If the seller has already been paid, the platform has to get that money back (for example, by reversing the transfer)
 
 💡 Insight
 
-> The charge type isn't just an API choice
+> How you charge isn't just a technical choice
 >
 > It's a decision about **whose balance goes negative first**
 
 That's why the takeaway of this article is:
 
-> **Pick the charge type by who carries refunds and disputes, not by which one is easiest to code**
+> **Pick how you charge by who carries refunds and disputes, not by which way is easiest to code**
 
 ---
 
@@ -84,9 +84,9 @@ That's why the takeaway of this article is:
 
 | If this is true | Consider | Why | Watch out for |
 |---|---|---|---|
-| Sellers are real businesses that handle their own customers | Direct charges | The seller carries fees, refunds and disputes | Less control over checkout and payout timing |
-| The platform is the brand buyers trust, one seller per order | Destination charges | Simple, with the platform in control | The platform covers refunds and disputes first |
-| One order pays several sellers, or you pay later | Separate charges and transfers | Full control over who gets paid, and when | More code, and you track every transfer yourself |
+| Sellers are real businesses that handle their own customers | Charge on the seller's account | The seller carries fees, refunds and disputes | Less control over checkout and payout timing |
+| The platform is the brand buyers trust, one seller per order | Charge on the platform, forward the share | Simple, with the platform in control | The platform covers refunds and disputes first |
+| One order pays several sellers, or you pay later | Charge now, pay sellers later | Full control over who gets paid, and when | More code, and you track every transfer yourself |
 | You're not sure who the merchant of record is | Stop | Decide that first | Everything else depends on it |
 
 This isn't the only way to decide. But if your choice contradicts your answer to "who pays when money goes missing", something is wrong.
@@ -99,19 +99,19 @@ Before a seller can be paid, the payment provider has to know who they are.
 
 This is called **KYC** (know your customer). Banks and regulators require it, so you can't skip it.
 
-<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-2/02-seller-onboarding.png" alt="Seller onboarding: the seller signs up, their identity is verified, they can accept payments, they can receive payouts, money is held until the risk has passed, then the first payout goes out" />
-In Stripe, a connected account has flags that tell you what it's allowed to do:
+<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-2/02-seller-onboarding-v2.png" alt="Seller onboarding: the seller signs up, their identity is verified, they can accept payments, they can receive payouts, money is held until the risk has passed, then the first payout goes out" />
+A provider usually tracks two separate things for each seller account:
 
-- `charges_enabled` → can it accept payments?
-- `payouts_enabled` → can money be sent to its bank?
+- Can it **accept payments**?
+- Can money be **paid out to its bank**?
 
-These can change **after** onboarding. Stripe may ask for more information later, for example when a seller's volume grows. If the seller doesn't provide it, payouts can be paused.
+These can change **after** onboarding. The provider may ask for more information later, for example when a seller's volume grows. If the seller doesn't provide it, payouts can be paused.
 
 ### Key Understanding
 
 Never assume a seller who was verified yesterday can still be paid today.
 
-Listen for account update events (webhooks), store the current state, and show sellers clearly when something is missing. Most "where is my money?" support tickets are really "your account needs more information".
+Listen for the provider's account update events (webhooks), store the current state, and show sellers clearly when something is missing. Most "where is my money?" support tickets are really "your account needs more information".
 
 ---
 
@@ -121,7 +121,7 @@ A **payout** is money leaving the payment provider and landing in the seller's b
 
 It's different from a transfer:
 
-- **Transfer** → moves money from the platform's balance to a seller's balance, inside Stripe
+- **Transfer** → moves money from the platform's balance to a seller's balance, inside the provider
 - **Payout** → moves money from a balance to a real bank account
 
 Payouts can run on a schedule (daily, weekly, monthly) or be triggered manually by the platform.
@@ -142,7 +142,7 @@ So platforms often **hold** the seller's money until the risk has mostly passed:
 - After the item is delivered
 - After a return window closes
 
-You can do this by delaying transfers (with separate charges and transfers) or by controlling the payout schedule.
+You can do this by delaying transfers (when you charge now and pay sellers later) or by controlling the payout schedule.
 
 💡 Insight
 
@@ -168,18 +168,18 @@ Moving money in a marketplace is:
 
 So:
 
-> **The charge type decides who takes the hit**
+> **How you charge decides who takes the hit**
 > **The payout timing decides how big the hit can be**
 
 ---
 
 ## Final Thought
 
-Before choosing a charge type, ask:
+Before choosing how to charge, ask:
 
 > **When a buyer gets their money back, whose balance does it come out of?**
 
-If the answer surprises you, pick a different charge type now, while it's still cheap.
+If the answer surprises you, pick a different way now, while it's still cheap.
 
 ---
 
@@ -238,6 +238,21 @@ Run `node balance.js`:
 ```
 
 Before the first event, nothing can be paid out. Two days after it, that event's sales become available. Try changing `HOLD_DAYS` and see how long the seller waits.
+
+---
+
+## How Stripe Does It
+
+Everything above works the same with any provider. Here's how Stripe Connect names each piece, if you're building on Stripe.
+
+- **Seller accounts** are **connected accounts**: Stripe accounts that belong to the seller and are linked to your platform account.
+- **Charging on the seller's account** is a **direct charge**. The platform's cut is an **application fee**.
+- **Charging on the platform and forwarding the seller's share** is a **destination charge**.
+- **Charging now and paying sellers later** is called **separate charges and transfers**. You create the charge, then create **transfers** to connected accounts when you're ready.
+- **Can it accept payments, can it be paid out** are two flags on each connected account: `charges_enabled` and `payouts_enabled`. Stripe can ask for more information later and turn either one off, and it sends account update events (webhooks) when that happens.
+- **Pending and available** are the two parts of a Stripe balance. Payouts move available money to the seller's bank, on a schedule or when you trigger them.
+
+With direct charges, the connected account pays Stripe's fees by default, and refunds and disputes come out of its balance. With destination charges and separate charges and transfers, they hit the platform's balance first. If a seller was already paid, you get the money back by reversing the transfer.
 
 ---
 
