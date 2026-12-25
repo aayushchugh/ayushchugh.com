@@ -6,7 +6,7 @@ import { TweetComponent } from "./tweet";
 import { highlight } from "sugar-high";
 import React from "react";
 import CodeBlock from "./code-block";
-import { slugify } from "../db/blog";
+import { getBlogPosts, slugify } from "../db/blog";
 
 function Table({ data }) {
 	let headers = data.headers.map((header, index) => (
@@ -39,8 +39,25 @@ function MarkdownTable(props) {
 	);
 }
 
+// Slugs of posts that exist in /content. Read once per server process.
+let publishedSlugs: Set<string> | null = null;
+function isPublishedPost(slug: string) {
+	if (!publishedSlugs) {
+		publishedSlugs = new Set(getBlogPosts().map((post) => post.slug));
+	}
+	return publishedSlugs.has(slug);
+}
+
 function CustomLink(props) {
 	let href = props.href;
+
+	// A link to a blog post that isn't published yet (for example a later part
+	// of a series) shows as plain text, so readers never land on a 404.
+	// It becomes a link by itself once that post is added.
+	const blogMatch = href.match(/^\/blog\/([^/?#]+)\/?(?:[?#].*)?$/);
+	if (blogMatch && !isPublishedPost(blogMatch[1])) {
+		return <>{props.children}</>;
+	}
 
 	if (href.startsWith("/")) {
 		return (
