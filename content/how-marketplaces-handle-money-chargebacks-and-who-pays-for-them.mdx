@@ -1,0 +1,283 @@
+---
+title: "How Marketplaces Handle Money: Chargebacks and Who Pays for Them"
+publishedAt: "2026-12-21T18:00:00.000Z"
+summary: "What a chargeback is, the dispute lifecycle and deadlines, who pays in a marketplace depending on the charge type, collecting from a seller with an empty balance, and the evidence to save at checkout to win disputes."
+coverImage: "https://cdn.ayushchugh.com/article-covers/marketplace-v2-part-6-cover.png"
+ogImage: "https://cdn.ayushchugh.com/article-covers/marketplace-v2-part-6-cover.png"
+excerpt: "Collect your evidence at sale time, and only move seller money on the final outcome."
+category: Engineering
+topic: Payments
+---
+A marketplace is a platform where a buyer pays, and someone else, the seller, delivers: event tickets, rentals, freelance work. The platform sits in the middle, takes the payment, keeps a fee and later pays the seller.
+
+Usually, if a buyer wants money back, they ask for a refund and the platform decides. A dispute is different.
+
+*Part 6 of How Marketplaces Handle Money. You don't need the other parts to follow this one.*
+
+The buyer doesn't ask you. They go straight to **their bank** and say "I don't recognise this charge" or "I never got what I paid for". The bank takes the money back first and asks questions later.
+
+Maybe you've seen the other side of this yourself: a charge on your card statement from a name you didn't recognise, and a "dispute this transaction" button in your banking app. That one button is where this whole article starts.
+
+For a marketplace, that's painful. The money may already be split, the seller may already be paid out, and now you have a deadline to prove the sale was real.
+
+The ideas come first, in plain words, and they work with any payment provider. Near the end, there's a short section on how Stripe names each piece, followed by Razorpay and Cashfree.
+
+> **You win disputes with evidence you collected at the time of the sale, not with evidence you go looking for after**
+
+---
+
+## 1. What a Chargeback Actually Is
+
+When a buyer disputes a card payment, their bank (the card issuer) reverses it. That reversal is called a **chargeback**.
+
+Common reasons buyers give:
+
+- **Fraudulent**: "I didn't make this purchase" (often a stolen card, sometimes a buyer who forgot)
+- **Product not received**: "I paid and got nothing"
+- **Not as described**: "What I got wasn't what was promised"
+- **Duplicate**: "I was charged twice"
+- **Subscription cancelled**: "I cancelled and was still charged"
+
+The important part: **the bank decides, not you.** You can only send evidence and wait.
+
+---
+
+## 2. The Lifecycle
+
+Every dispute goes through the same steps.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-6/01-dispute-lifecycle-v2.png" alt="A dispute opens and the money plus a fee are pulled, it needs a response before a deadline, goes under review, and ends as won with the money returned or lost" />
+1. **Opened**: the bank files the dispute. The disputed amount **and a dispute fee** are taken from your balance right away. You don't get to wait and see.
+2. **Needs response**: you have until a deadline to send evidence. Usually a week or two. Miss it and you lose automatically.
+3. **Under review**: the bank is looking at your evidence. This can take weeks, sometimes a couple of months.
+4. **Won or lost**: if you win, the disputed amount comes back. If you lose, it's gone for good.
+
+In many setups, the dispute fee isn't returned even if you win. Check your processor's terms.
+
+💡 Insight
+
+> The money leaves at the **start** of a dispute, not at the end
+>
+> Your system has to handle "money gone, outcome unknown" for weeks
+
+---
+
+## 3. Who Pays in a Marketplace?
+
+It depends on how the sale was charged: whether the charge sits on the seller's account or on the platform's. There are three common ways:
+
+- **Charge on the seller's account**: the seller's account made the charge, so the seller's account is usually debited for the dispute.
+- **Charge on the platform, forward the seller's share** and **charge now, pay sellers later**: the platform made the charge, so the **platform's** balance is debited first.
+
+In the second case, the platform is out of pocket, and then has to decide whether to recover the money from the seller (for example by pulling back money already sent to the seller's account).
+
+Most platforms pass the cost to the seller when the seller caused it (event cancelled, item never shipped), and absorb it when the platform caused it (fraud that the platform's checks missed). Whatever your rule is:
+
+> **Write it down before your first dispute, not during it**
+
+---
+
+## 4. Only Move Seller Money on the Final Outcome
+
+Here's a mistake that's easy to make.
+
+A dispute opens. Your code immediately takes the disputed amount from the seller's balance. Six weeks later, you win. Now you have to remember to give it back, and explain to the seller why their balance jumped around.
+
+A cleaner rule:
+
+- When a dispute **opens**: record it, freeze what you might need (for example, hold that seller's next payout), but don't charge the seller yet
+- When a dispute is **lost**: now charge the seller, by the rule from section 3
+- When a dispute is **won**: nothing to undo, just release the hold
+
+The platform carries the uncertainty for a few weeks. The seller only sees money move once, when the answer is final.
+
+---
+
+## 5. When the Seller's Balance Is Empty
+
+You lost the dispute. The seller should pay. But their balance is zero, or less than what they owe.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-6/02-short-balance.png" alt="After a lost dispute, if the seller's balance covers the amount it is settled right away, and if it is short, the rest becomes a debt that is collected from future sales" />
+Don't just push their balance into a big negative number and hope.
+
+Instead:
+
+1. Take what their balance can cover now
+2. Record the rest as a **debt**: its own record, with the amount, the reason and the dispute it came from
+3. Collect it from their **future earnings**, before paying anything out
+4. Mark the debt as paid only when it's fully collected
+
+This way you can always answer: "Who owes us what, and why?" That's very hard to answer from a single negative balance.
+
+A future series in this blog builds exactly this, with a proper ledger.
+
+---
+
+## 6. Evidence: Collect It at Sale Time
+
+When the dispute arrives, it's usually weeks after the sale. Logs have rotated. Nobody remembers anything.
+
+So save what you'll need **when the sale happens**:
+
+- **Receipt**: what was bought, for how much, when
+- **Terms accepted**: the buyer agreed to your terms and refund policy, with a timestamp
+- **Proof of delivery or use**: a tracking number, a download log, or for an event, a **ticket scan** at the door
+- **Buyer details**: name, email, IP address, device, billing address if you have it
+- **Communication**: any messages between the buyer and the seller or support
+
+For "I didn't make this purchase" disputes, a ticket scanned at the door or a product downloaded from the buyer's account is often the strongest thing you can show.
+
+💡 Insight
+
+> A dispute is a test of your data model
+>
+> If proof wasn't saved at the time, it doesn't exist
+
+---
+
+## 7. Prevent Them in the First Place
+
+The cheapest dispute is the one that never opens.
+
+- **Clear statement descriptor**: the name on the buyer's bank statement should be one they recognise. "Unknown charge" is the top reason for fraud disputes.
+- **Easy refunds**: if getting a refund from you is hard, buyers go to their bank instead. Think of a food order that never arrived: if the delivery app makes refunds a two-tap thing, almost nobody calls their bank. A refund costs less than a dispute.
+- **Fraud checks**: use your processor's risk tools, and be careful with large first orders from new accounts.
+- **Clear communication**: confirmation emails, reminders before an event or a renewal.
+
+---
+
+## 8. Final Mental Model
+
+A dispute in a marketplace means:
+
+- The bank decides → you only send evidence
+- Money leaves at the start → plan for weeks of not knowing
+- Who pays → depends on how the sale was charged and your written rule
+- Seller money → moves only on the final outcome
+- Short balance → becomes a tracked debt, not a mystery negative number
+
+So:
+
+> **Disputes are won at checkout**
+> **by saving the right proof before anyone asks for it**
+
+---
+
+## Final Thought
+
+Pick any sale in your database from three months ago and ask:
+
+> **If this buyer disputed it today, what could we prove?**
+
+If the answer is "not much", that's your next piece of work.
+
+---
+
+## What Comes Next
+
+Refunds, disputes, fees, payouts. Money is moving in a lot of directions, and every movement is recorded in two places: your database and your payment processor.
+
+What happens when those two disagree?
+
+> **[How Marketplaces Handle Money: Checking Your Records Against the Processor](/blog/how-marketplaces-handle-money-checking-your-records-against-the-processor)**
+
+That's the next article in this series.
+
+---
+
+## Bonus
+
+Here's a small habit that pays off the first time a dispute arrives: a function that builds the evidence from data you already saved.
+
+Create `evidence.js`:
+
+```js
+// What you saved at the time of the sale
+const sale = {
+  id: "sale_1042",
+  buyerName: "Jane Doe",
+  buyerEmail: "jane@example.com",
+  buyerIp: "203.0.113.7",
+  item: "2 x General Admission, Summer Music Night",
+  eventDate: "2026-11-14",
+  termsAcceptedAt: "2026-10-02T10:15:00Z",
+  ticketScans: [
+    { ticket: "T-1", scannedAt: "2026-11-14T19:02:11Z", gate: "North" },
+    { ticket: "T-2", scannedAt: "2026-11-14T19:02:40Z", gate: "North" },
+  ],
+};
+
+function buildEvidence(sale) {
+  const scans = sale.ticketScans
+    .map((s) => `${s.ticket} scanned at ${s.scannedAt} (${s.gate} gate)`)
+    .join("\n");
+
+  return {
+    buyer_name: sale.buyerName,
+    buyer_email: sale.buyerEmail,
+    purchase_ip: sale.buyerIp,
+    product_description: sale.item,
+    service_date: sale.eventDate,
+    refund_policy: `Buyer accepted the terms and refund policy at checkout on ${sale.termsAcceptedAt}.`,
+    usage_log: scans || "No tickets were scanned.",
+  };
+}
+
+const evidence = buildEvidence(sale);
+console.log(evidence);
+
+const missing = Object.entries(evidence).filter(([, v]) => !v).map(([k]) => k);
+console.log(missing.length ? `Missing: ${missing.join(", ")}` : "All evidence fields filled");
+```
+
+Run `node evidence.js`:
+
+```
+{
+  buyer_name: 'Jane Doe',
+  buyer_email: 'jane@example.com',
+  purchase_ip: '203.0.113.7',
+  product_description: '2 x General Admission, Summer Music Night',
+  service_date: '2026-11-14',
+  refund_policy: 'Buyer accepted the terms and refund policy at checkout on 2026-10-02T10:15:00Z.',
+  usage_log: 'T-1 scanned at 2026-11-14T19:02:11Z (North gate)\n' +
+    'T-2 scanned at 2026-11-14T19:02:40Z (North gate)'
+}
+All evidence fields filled
+```
+
+This object is close to what a payment processor asks for when you respond to a dispute. Files like the receipt are uploaded separately.
+
+Now try deleting `buyerIp` from the sale and run it again. The check at the bottom tells you exactly what's missing. Run that check on a few real sales, and you'll find out what your system isn't saving yet.
+
+---
+
+## How Stripe Does It
+
+Everything above works the same with any provider. Here's how Stripe Connect names each piece, if you're building on Stripe.
+
+- **The lifecycle** shows up as the dispute's `status`: `needs_response`, `under_review`, then `won` or `lost`.
+- **The deadline** to send evidence is `evidence_details.due_by`.
+- **Charging on the seller's account** is a **direct charge**, so the seller's **connected account** (their Stripe account, linked to your platform) is usually debited for the dispute.
+- **Charging on the platform and forwarding the seller's share** is a **destination charge**, and **charging now and paying sellers later** is **separate charges and transfers**. With both, the platform's balance is debited first.
+- **Pulling back money already sent to the seller** is a **transfer reversal**.
+- **The evidence object** from the Bonus maps to Stripe's dispute evidence fields: `buyer_name` is `customer_name`, `buyer_email` is `customer_email_address`, `purchase_ip` is `customer_purchase_ip`, `refund_policy` is `refund_policy_disclosure` and `usage_log` is `access_activity_log`. `product_description` and `service_date` keep their names.
+
+---
+
+## Other Gateways
+
+Stripe isn't the only way to handle this, and the shape is similar elsewhere. On Razorpay, you either accept a dispute (the customer is refunded) or contest it with documents; the bank decides, and a lost dispute is deducted from you as the merchant. On Cashfree, you get an email when a dispute opens, and the window to respond with evidence is short: 3 days, or 1 day for fraud disputes, and accepting or not responding means the customer is refunded. With a window that short, evidence saved at sale time isn't a nice extra. It's the only way to answer in time.
+
+---
+
+## Further Reading
+
+**Stripe**
+- [Disputes on Connect platforms](https://docs.stripe.com/connect/disputes)
+
+**Razorpay**
+- [About Disputes](https://razorpay.com/docs/payments/disputes)
+
+**Cashfree**
+- [Disputes Overview](https://www.cashfree.com/docs/payments/manage/disputes/overview)
