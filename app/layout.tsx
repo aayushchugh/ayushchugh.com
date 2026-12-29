@@ -12,24 +12,18 @@ import { getSortedBlogPosts } from "./db/blog";
 import { projects } from "./data/projects";
 import { GoogleAnalytics } from "@next/third-parties/google";
 
-import { PreloadResources } from "./preload";
 import Footer from "./components/footer";
 
 export const metadata: Metadata = {
 	metadataBase: new URL("https://ayushchugh.com"),
 	title: {
-		default: "Ayush Chugh · Building. Shipping. Learning.",
+		default: "Ayush Chugh · Software Engineer and Team Lead, India",
 		template: "%s · Ayush Chugh",
 	},
 	description:
 		"Ayush Chugh is a Software Engineer from India specializing in React, Next.js, TypeScript & Node.js. Explore projects, blog posts, and professional experience.",
-	alternates: {
-		types: {
-			"application/rss+xml": "https://ayushchugh.com/rss",
-		},
-	},
 	openGraph: {
-		title: "Ayush Chugh · Building. Shipping. Learning.",
+		title: "Ayush Chugh · Software Engineer and Team Lead, India",
 		description:
 			"Software Engineer from India specializing in React, Next.js, TypeScript & Node.js. Explore projects, blog posts, and professional experience.",
 		url: "https://ayushchugh.com",
@@ -57,7 +51,7 @@ export const metadata: Metadata = {
 		},
 	},
 	twitter: {
-		title: "Ayush Chugh · Building. Shipping. Learning.",
+		title: "Ayush Chugh · Software Engineer and Team Lead, India",
 		card: "summary_large_image",
 		creator: "@aayushchugh",
 		site: "@aayushchugh",
@@ -126,6 +120,13 @@ export default function RootLayout({
 				{/* Sets the theme class before paint. */}
 				<script dangerouslySetInnerHTML={{ __html: themeScript }} />
 				<link rel="describedby" href="/llms.txt" />
+				{/* Here, not in metadata: a page's own alternates would replace it. */}
+				<link
+					rel="alternate"
+					type="application/rss+xml"
+					title="Ayush Chugh's Blog"
+					href="https://ayushchugh.com/rss"
+				/>
 				<script
 					type="application/ld+json"
 					dangerouslySetInnerHTML={{
@@ -160,7 +161,6 @@ export default function RootLayout({
 				<CommandMenu posts={posts} projects={projectItems} />
 				<SectionTracker />
 				<Toaster />
-				<PreloadResources />
 			</body>
 			{process.env.GOOGLE_ANALYTICS_ID &&
 				process.env.NODE_ENV === "production" && (

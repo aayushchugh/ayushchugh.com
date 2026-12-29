@@ -35,10 +35,14 @@ export default function BlogList({
 		filter === "All"
 			? posts.filter((p) => p.slug !== latestSlug)
 			: posts.filter((p) => p.category === filter);
-	const shown = filtered.slice(0, limit);
+	// Every post stays in the HTML so crawlers can follow it; rows past the
+	// limit are only hidden.
+	const visible = new Set(filtered.slice(0, limit).map((p) => p.slug));
 	const years = Array.from(
-		new Set(shown.map((p) => new Date(p.date).getFullYear())),
+		new Set(filtered.map((p) => new Date(p.date).getFullYear())),
 	);
+	const yearPosts = (year: number) =>
+		filtered.filter((p) => new Date(p.date).getFullYear() === year);
 
 	return (
 		<>
@@ -85,22 +89,27 @@ export default function BlogList({
 						{filter === "All" ? posts.length : filtered.length}
 					</SectionLabel>
 					{years.map((year) => (
-						<div key={year} className="mt-6">
+						<div
+							key={year}
+							className={cx(
+								"mt-6",
+								!yearPosts(year).some((p) => visible.has(p.slug)) && "hidden",
+							)}
+						>
 							<p className="pb-3 font-mono text-label text-fg">{year}</p>
 							<ul className="border-t border-line">
-								{shown
-									.filter((p) => new Date(p.date).getFullYear() === year)
-									.map((p) => (
-										<PostRow
-											key={p.slug}
-											slug={p.slug}
-											title={p.title}
-											date={p.date}
-											meta={`${p.minutes} min`}
-											excerpt={p.excerpt}
-											tag={p.series}
-										/>
-									))}
+								{yearPosts(year).map((p) => (
+									<PostRow
+										key={p.slug}
+										className={visible.has(p.slug) ? undefined : "hidden"}
+										slug={p.slug}
+										title={p.title}
+										date={p.date}
+										meta={`${p.minutes} min`}
+										excerpt={p.excerpt}
+										tag={p.series}
+									/>
+								))}
 							</ul>
 						</div>
 					))}

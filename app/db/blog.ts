@@ -4,6 +4,8 @@ import path from "path";
 type Metadata = {
 	title: string;
 	publishedAt: string;
+	/** Set when a post changes in a way readers should know about. Falls back to publishedAt. */
+	updatedAt?: string;
 	summary: string;
 	/** Short one-liner for lists. Falls back to summary. */
 	excerpt?: string;
@@ -76,6 +78,12 @@ function getMDXData(dir: string): BlogPost[] {
 
 export function getBlogPosts() {
 	return getMDXData(path.join(process.cwd(), "content"));
+}
+
+/** True for a slug that has a post in /content. Takes the slug as written in a URL. */
+export function isPublishedPost(slug: string) {
+	const file = `${decodeURIComponent(slug)}.mdx`;
+	return getMDXFiles(path.join(process.cwd(), "content")).includes(file);
 }
 
 /** Newest first. */

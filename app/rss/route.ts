@@ -1,4 +1,4 @@
-import { getBlogPosts } from "../db/blog";
+import { type getBlogPosts, getSortedBlogPosts } from "../db/blog";
 
 const SITE_URL = process.env.APP_URL || "https://ayushchugh.com";
 const BLOG_URL = `${SITE_URL}/blog`;
@@ -37,17 +37,17 @@ const generateRSSFeed = (posts: ReturnType<typeof getBlogPosts>) => {
             <guid>${postUrl}</guid>
             <pubDate>${new Date(metadata.publishedAt).toUTCString()}</pubDate>
             
+            <description><![CDATA[
+              ${
+								metadata.coverImage
+									? `<img src="${metadata.coverImage}" alt="${metadata.title} Cover Image"/>`
+									: ""
+							}
+              <p>${metadata.summary}</p>
+            ]]></description>
             ${
-							metadata.coverImage &&
-							`
-              <!-- Inline image in the description -->
-              <description><![CDATA[
-                <img src="${metadata.coverImage}" alt="${
-								metadata.title
-							} Cover Image"/>
-                <p>${metadata.summary}</p>
-              ]]></description>
-              
+							metadata.coverImage
+								? `
               <!-- Enclosure for feed readers that look for enclosure tags -->
               <enclosure url="${
 								metadata.coverImage
@@ -66,6 +66,7 @@ const generateRSSFeed = (posts: ReturnType<typeof getBlogPosts>) => {
 								} Cover Image]]></media:title>
               </media:content>
               `
+								: ""
 						}
           </item>`;
 		})
@@ -86,7 +87,7 @@ const generateRSSFeed = (posts: ReturnType<typeof getBlogPosts>) => {
 };
 
 export const GET = async (req: Request) => {
-	const posts = getBlogPosts();
+	const posts = getSortedBlogPosts();
 	const rss = generateRSSFeed(posts);
 
 	return new Response(rss, {

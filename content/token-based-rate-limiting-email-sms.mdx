@@ -162,7 +162,7 @@ export const emailRateLimiter = new EmailRateLimiterService(10, 10);
 5. When tokens refill (via `refillTokens()`), `processWaiters()` is triggered and resolves waiters in priority order.
 6. This ensures we never send more than our allowed rate, while still using the queue for burst smoothing.
 
-<Image src="https://cdn.ayushchugh.com/blogs/rate-limiting-email-sms.png" />
+<Image src="https://cdn.ayushchugh.com/blogs/rate-limiting-email-sms.png" alt="Flowchart of the rate limiter: a message is sent if a token is free, otherwise it waits in a high or low priority queue, and the high priority queue is served first" />
 
 ## Why this works?
 

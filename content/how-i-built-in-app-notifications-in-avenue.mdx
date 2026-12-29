@@ -16,7 +16,7 @@ We'll stay at the system design level so you can follow along even if you've nev
 
 ## Overall system design
 
-<Image src={"https://cdn.ayushchugh.com/blogs/in-app-notifications-avenue/overall-architecture.png"}/>
+<Image src={"https://cdn.ayushchugh.com/blogs/in-app-notifications-avenue/overall-architecture.png"} alt="Notification system architecture: product events go to one notification service, which saves to a notification store, works out the recipients and sends real-time and push alerts"/>
 
 ## The problem we were solving
 
@@ -242,7 +242,7 @@ When they tap a notification we decide what to do from the type and the data: op
 
 Push uses the same central service and the same pipeline. When we don't skip push the service calls our push delivery layer with the payload. That layer adds the right links and talks to the external push provider. We store device tokens through the API and register them when the user logs in and unregister when they log out. On the dashboard we ask for notification permission once they're logged in and not on a public page, then send the token to our backend. So in-app notifications and push share the same "create notification" path. The only difference is the delivery channel: real-time when they're in the app, push when they're not.
 
-<Image src={"https://cdn.ayushchugh.com/blogs/in-app-notifications-avenue/push-notification.jpg"}/>
+<Image src={"https://cdn.ayushchugh.com/blogs/in-app-notifications-avenue/push-notification.jpg"} alt="Push notification from Avenue saying a $10.00 ticket was sold for Multi Day event"/>
 
 ## Why we did it this way
 

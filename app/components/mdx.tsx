@@ -6,7 +6,7 @@ import { TweetComponent } from "./tweet";
 import { highlight } from "sugar-high";
 import React from "react";
 import CodeBlock from "./code-block";
-import { slugify } from "../db/blog";
+import { isPublishedPost, slugify } from "../db/blog";
 
 function Table({ data }) {
 	let headers = data.headers.map((header, index) => (
@@ -41,6 +41,13 @@ function MarkdownTable(props) {
 
 function CustomLink(props) {
 	let href = props.href;
+
+	// Links to posts that aren't published yet show as plain text, and turn into
+	// links by themselves once the post is in /content.
+	const post = href.match(/^\/blog\/([^/?#]+)/);
+	if (post && !isPublishedPost(post[1])) {
+		return <>{props.children}</>;
+	}
 
 	if (href.startsWith("/")) {
 		return (
