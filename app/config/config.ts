@@ -25,7 +25,7 @@ export const config = {
 	tagline: "Building. Shipping. Learning.",
 	headline: "Software engineer. Team lead at Avenue Ticketing.",
 	intro:
-		"I’m from Chandigarh, India. I lead a team of developers building a ticketing platform for event organisers and attendees.",
+		"I’m Ayush Chugh, from Chandigarh, India. I lead a team of developers building a ticketing platform for event organisers and attendees.",
 	cdn: "https://cdn.ayushchugh.com/portfolio",
 	/** Set to a hosted PDF to make "Download PDF" a direct download; otherwise it opens the print dialog. */
 	resumePdf: "" as string,

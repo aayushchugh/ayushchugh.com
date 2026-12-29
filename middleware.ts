@@ -4,9 +4,13 @@ import type { NextRequest } from "next/server";
 export function middleware(request: NextRequest) {
 	const host = request.headers.get("host") || "";
 	if (host.startsWith("www.")) {
-		const newUrl = new URL(request.url);
-		newUrl.host = host.replace("www.", "");
-		return NextResponse.redirect(newUrl, 301);
+		// Behind nginx, request.url carries the app's internal protocol and port,
+		// so build the redirect from the public address instead.
+		const { pathname, search } = request.nextUrl;
+		return NextResponse.redirect(
+			`https://ayushchugh.com${pathname}${search}`,
+			301,
+		);
 	}
 }
 

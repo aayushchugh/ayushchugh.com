@@ -31,6 +31,7 @@ export async function generateMetadata({
 	let {
 		title,
 		publishedAt: publishedTime,
+		updatedAt: modifiedTime = publishedTime,
 		summary: description,
 	} = post.metadata;
 	let ogImage = post.metadata.ogImage
@@ -49,6 +50,7 @@ export async function generateMetadata({
 			description,
 			type: "article",
 			publishedTime,
+			modifiedTime,
 			url: `https://ayushchugh.com/blog/${post.slug}`,
 			images: [
 				{
@@ -103,7 +105,7 @@ export default function Blog({ params }) {
 		"@type": "BlogPosting",
 		headline: post.metadata.title,
 		datePublished: post.metadata.publishedAt,
-		dateModified: post.metadata.publishedAt,
+		dateModified: post.metadata.updatedAt ?? post.metadata.publishedAt,
 		description: post.metadata.summary,
 		image: post.metadata.ogImage || post.metadata.coverImage,
 		url,

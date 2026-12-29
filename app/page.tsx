@@ -15,7 +15,7 @@ import { ButtonLink, Container, Responsive, SectionLabel } from "./components/ui
 
 export const metadata: Metadata = {
 	metadataBase: new URL("https://ayushchugh.com"),
-	title: "Ayush Chugh · Building. Shipping. Learning.",
+	title: "Ayush Chugh · Software Engineer and Team Lead, India",
 	description:
 		"Ayush Chugh is a Software Engineer from Chandigarh, India specializing in React, Next.js, TypeScript & Node.js. Team Lead at Avenue Ticketing.",
 	keywords: [
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 		canonical: "/",
 	},
 	openGraph: {
-		title: "Ayush Chugh · Building. Shipping. Learning.",
+		title: "Ayush Chugh · Software Engineer and Team Lead, India",
 		description:
 			"Software Engineer from Chandigarh, India specializing in React, Next.js, TypeScript & Node.js. Team Lead at Avenue Ticketing.",
 		url: "https://ayushchugh.com",
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
 	},
 	twitter: {
 		card: "summary_large_image",
-		title: "Ayush Chugh · Building. Shipping. Learning.",
+		title: "Ayush Chugh · Software Engineer and Team Lead, India",
 		description:
 			"Software Engineer from Chandigarh, India specializing in React, Next.js, TypeScript & Node.js. Team Lead at Avenue Ticketing.",
 		images: ["https://cdn.ayushchugh.com/portfolio/og/home.png"],
