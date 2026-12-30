@@ -1,0 +1,263 @@
+---
+title: "How Marketplaces Handle Money: Checking Your Records Against the Processor"
+publishedAt: "2026-12-21T19:00:00.000Z"
+summary: "Why your database and your payment processor disagree, why webhooks alone are not enough, how a daily reconciliation job compares the two, the four kinds of mismatch and what each one usually means."
+coverImage: "https://cdn.ayushchugh.com/article-covers/marketplace-v2-part-7-cover.png"
+ogImage: "https://cdn.ayushchugh.com/article-covers/marketplace-v2-part-7-cover.png"
+excerpt: "Never trust one webhook. Check your records against the processor every day."
+category: Engineering
+topic: Payments
+---
+A marketplace is a platform where a buyer pays, and someone else, the seller, delivers: event tickets, rentals, freelance work. The platform sits in the middle, takes the payment, keeps a fee and pays the seller later.
+
+Money moves in a lot of directions there: charges, fees, taxes, transfers to sellers, payouts to their banks, refunds, disputes. Every one of those movements is recorded in **two places**:
+
+- Your database
+- Your payment processor
+
+Most of the time they agree. But "most of the time" isn't good enough for money.
+
+You already do a tiny version of this yourself. When you check your bank app at the end of the month and match each line to something you remember buying, you're reconciling. A marketplace has to do the same thing, every day, for thousands of payments.
+
+The ideas come first, in plain words, and they work with any payment provider. Near the end, there's a short section on where Stripe keeps each piece, followed by Razorpay and Cashfree.
+
+*Part 7 of How Marketplaces Handle Money. You don't need the other parts to follow this one.*
+
+This article is about the habit that catches what everything else misses:
+
+> **Regularly check that your records and the processor's records say the same thing, and treat every difference as a bug**
+
+---
+
+## 1. Why Would They Ever Disagree?
+
+You call the API, it says success, you save it. How could the two drift apart?
+
+A few everyday ways:
+
+- Your server charged the card, then **crashed before saving** the result
+- The processor did something **on its own**: a dispute opened, a payout failed, a refund was made from the dashboard by a teammate
+- A **webhook** telling you about it never arrived, or arrived twice
+- A **bug** saved the wrong amount, or the wrong status
+- Someone **edited a row by hand** to "fix" something
+
+Each of these is rare. Across thousands of transactions a month, rare things happen every week.
+
+---
+
+## 2. Webhooks Are Not Enough
+
+Webhooks are how the processor tells you that something happened: a payment succeeded, a dispute was created, a payout was paid.
+
+They're fast, and you should use them. But they have rules you have to design for:
+
+- **Late**: an event can arrive seconds or hours after it happened
+- **Twice**: the same event can be delivered more than once
+- **Out of order**: "payment refunded" can arrive before "payment succeeded"
+- **Never**: if your server was down, deliveries are retried for a while, and then they stop
+
+So two rules for every webhook handler:
+
+1. **Make it idempotent**: save each event's id, and if you've seen it before, do nothing
+2. **Don't trust the order**: when an event arrives, fetch the latest state of the object from the processor instead of assuming what came before
+
+💡 Insight
+
+> A webhook is a hint that something changed
+>
+> Not a guarantee that you'll hear about every change
+
+---
+
+## 3. Reconciliation: The Safety Net
+
+Webhooks are the fast path. Reconciliation is the slow path that catches what the fast path dropped.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-7/01-webhook-vs-reconciliation-v2.png" alt="Webhooks update your database within seconds but can be missed, while a daily reconciliation job compares everything and catches what was missed" />
+Once a day (or every hour, if you're big enough), a job does this:
+
+1. Pull everything the processor recorded for that period. The best source is the processor's list of every money movement on your balance: every charge, refund, fee, transfer, dispute and payout, with exact amounts.
+2. Pull everything your database recorded for the same period.
+3. Match them up by id.
+4. Report every record that doesn't match.
+
+That's it. It's not clever. It's just thorough.
+
+---
+
+## 4. Who Is the Source of Truth?
+
+When the two disagree, who's right?
+
+For **money that actually moved**, the processor is. If the processor says a refund of $20 happened, it happened, whatever your database says.
+
+For **what the money was for**, you are. The processor doesn't know which ticket, which seller, which order. That's your data.
+
+So reconciliation isn't "copy the processor's records into our database". It's:
+
+> **Does every money movement at the processor have a matching record on our side, with the same amount and status?**
+
+---
+
+## 5. The Four Kinds of Mismatch
+
+Almost every difference falls into one of four buckets, and each one usually means something specific.
+
+<Image src="https://cdn.ayushchugh.com/article-diagrams/marketplace-part-7/02-mismatch-types.png" alt="Four mismatch types: missing in your database, missing at the processor, amount differs, and status differs, each with what it usually means" />
+- **Missing in your database**: money moved, you have no record. Usually a crash after the API call, a missed webhook, or an action someone took in the dashboard.
+- **Missing at the processor**: you recorded money that never moved. Usually you saved before the API call succeeded, or a test record got into production.
+- **Amount differs**: both exist, different numbers. Usually a fee or currency bug, rounding (for example mixing floats and whole cents), or a partial refund that only one side knows about.
+- **Status differs**: both exist, different states. Usually a missed or out-of-order webhook. You say "pending", the processor says "failed".
+
+Each bucket points you to where the bug lives.
+
+---
+
+## 6. Alert, Investigate, Fix. Never Silently "Correct"
+
+It's tempting to make the job fix things automatically: if the amounts differ, overwrite ours with theirs.
+
+Don't.
+
+A mismatch is a **symptom**. If you quietly overwrite it, the bug that caused it keeps running, and you lose the evidence of what went wrong.
+
+Instead:
+
+1. **Alert** a human with the list of mismatches
+2. **Investigate** each one and find the cause
+3. **Fix the cause** in the code
+4. **Fix the record** by adding a correcting entry with a reason, not by editing the old one (the same way a refund is a new record that points at the sale, never an edit to it)
+
+A healthy system has zero mismatches most days. When one appears, it's worth someone's attention.
+
+💡 Insight
+
+> The goal of reconciliation isn't clean numbers
+>
+> It's finding the bugs that made them dirty
+
+---
+
+## 7. Final Mental Model
+
+Keeping your money data honest means:
+
+- Webhooks → fast updates, idempotent, order-independent
+- Reconciliation → a regular job that compares everything
+- Source of truth → the processor for what moved, you for what it was for
+- Mismatches → four kinds, each pointing to a kind of bug
+- Fixes → find the cause, add a correcting record, never overwrite
+
+So:
+
+> **If you can't prove your records match the processor's**
+> **you don't really know how much money you have**
+
+---
+
+## Final Thought
+
+Ask your team:
+
+> **If one webhook went missing yesterday, how would we find out?**
+
+If the answer is "a seller would email us", you need a reconciliation job.
+
+---
+
+## What Comes Next
+
+That's the last of the individual parts. The next article closes the series: the key ideas from all seven parts, how they fit together into one flow of money, and what comes after.
+
+> **[How Marketplaces Handle Money: What We Learned and What Comes Next](/blog/how-marketplaces-handle-money-what-we-learned-and-what-comes-next)**
+
+---
+
+## Bonus
+
+Here's the core of a reconciliation job in about 30 lines of Python. Create `reconcile.py`:
+
+```python
+# What your database says happened yesterday
+ours = [
+    {"id": "pay_1", "amount": 5000, "status": "succeeded"},
+    {"id": "pay_2", "amount": 2000, "status": "succeeded"},
+    {"id": "pay_3", "amount": 1500, "status": "succeeded"},
+    {"id": "pay_5", "amount": 3000, "status": "pending"},
+    {"id": "pay_6", "amount": 1000, "status": "succeeded"},
+]
+
+# What the payment processor says happened yesterday
+theirs = [
+    {"id": "pay_1", "amount": 5000, "status": "succeeded"},
+    {"id": "pay_2", "amount": 2500, "status": "succeeded"},
+    {"id": "pay_4", "amount": 4000, "status": "succeeded"},
+    {"id": "pay_5", "amount": 3000, "status": "failed"},
+    {"id": "pay_6", "amount": 1000, "status": "succeeded"},
+]
+
+def reconcile(ours, theirs):
+    a = {r["id"]: r for r in ours}
+    b = {r["id"]: r for r in theirs}
+    problems = []
+    for id in sorted(a.keys() | b.keys()):
+        if id not in b:
+            problems.append((id, "missing at processor"))
+        elif id not in a:
+            problems.append((id, "missing in our database"))
+        elif a[id]["amount"] != b[id]["amount"]:
+            problems.append((id, f"amount differs: ours {a[id]['amount']}, theirs {b[id]['amount']}"))
+        elif a[id]["status"] != b[id]["status"]:
+            problems.append((id, f"status differs: ours {a[id]['status']}, theirs {b[id]['status']}"))
+    return problems
+
+problems = reconcile(ours, theirs)
+for id, problem in problems:
+    print(f"{id}: {problem}")
+print(f"{len(problems)} mismatches out of {len(set(r['id'] for r in ours + theirs))} records")
+```
+
+Run `python3 reconcile.py`:
+
+```
+pay_2: amount differs: ours 2000, theirs 2500
+pay_3: missing at processor
+pay_4: missing in our database
+pay_5: status differs: ours pending, theirs failed
+4 mismatches out of 6 records
+```
+
+One of each kind. In a real job, `ours` comes from a database query and `theirs` from the processor's API (its list of money movements for the day), and the output goes to an alert instead of the terminal.
+
+The logic doesn't get much more complicated than this. The hard part is running it every single day.
+
+---
+
+## How Stripe Does It
+
+Everything above works the same with any provider. Here's where each piece lives on Stripe, if you're building on it.
+
+- **Webhooks**: Stripe sends events to your webhook endpoint. If your server is down, it retries delivery for up to three days, and then it stops.
+- **The processor's list of money movements** is the **balance transactions** list. It has every charge, refund, fee, transfer, dispute and payout that touched your balance, with exact amounts, so it's the best source for the daily job.
+- **In the Bonus script**, `theirs` would be the balance transactions list for the day.
+- For payouts, Stripe also has a **payout reconciliation report**, linked below.
+
+---
+
+## Other Gateways
+
+Every gateway gives you the raw material for this job. Razorpay Route has transfer, reversal and settlement reports for linked accounts that you can export or pull through the API. Cashfree Easy Split has a vendor reconciliation report and API that list vendor transactions, adjustments, settlements and refunds, each with a settlement ID, time and UTR (the bank's reference number for the transfer). The script in the Bonus works the same way with any of them: one list from your database, one from the gateway, compared every day.
+
+---
+
+## Further Reading
+
+**Stripe**
+- [Payout reconciliation report](https://docs.stripe.com/reports/payout-reconciliation)
+- [Receive Stripe events in your webhook endpoint](https://docs.stripe.com/webhooks)
+
+**Razorpay**
+- [View Reports (Route)](https://razorpay.com/docs/payments/route/reports)
+
+**Cashfree**
+- [Reconciliation (Easy Split)](https://cashfree.com/docs/payments/split/reports/recon)
